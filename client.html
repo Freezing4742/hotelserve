@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HotelServe — гость</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#16A05C">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#1b1d29;background:#e5ece2;display:flex;justify-content:center}
+.ph{width:100%;max-width:430px;min-height:100vh;background:#F6F7F9;display:flex;flex-direction:column;position:relative;overflow:hidden}
+/* ---- заголовки ---- */
+.ab{position:relative;overflow:hidden;background:linear-gradient(135deg,#1DAE69,#0C8049);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:11px}
+.ab small{opacity:.92;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;display:block}
+.ab b{font-size:17px;font-weight:800}
+.plm{position:absolute;right:-14px;top:-18px;width:86px;color:#fff;opacity:.16;transform:rotate(20deg)}
+.bk{flex:none;width:34px;height:34px;border-radius:11px;border:0;background:rgba(255,255,255,.24);color:#fff;font-size:19px;font-weight:800;cursor:pointer}
+.lng{flex:none;height:34px;padding:0 11px;border-radius:11px;border:0;background:rgba(255,255,255,.24);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+/* ---- верхняя полоса + фото отеля ---- */
+.topbar{display:flex;align-items:center;gap:10px;padding:15px 16px 12px;background:#F6F7F9}
+.tbleaf{width:22px;height:30px;color:#1DAE69;flex:none}
+.tbname{font-size:17px;font-weight:800;color:#15592F;flex:1;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{position:relative;width:40px;height:40px;border-radius:13px;border:0;background:#EAF3DD;color:#15934F;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.badge{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#F3C34B;border:2px solid #fff}
+.cover{position:relative;margin:2px 16px 0;height:190px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#1DAE69,#0C8049)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.coverph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#eafff2}
+.coverph svg{width:36px;height:50px;opacity:.85}
+.coverph span{font-size:13px;font-weight:700;opacity:.92}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.55))}
+.cap{position:absolute;left:16px;bottom:13px;color:#fff}
+.cap small{font-weight:700;font-size:12px;opacity:.95}
+.cap b{display:block;font-size:22px;font-weight:800;margin-top:2px;text-shadow:0 2px 6px rgba(0,0,0,.3)}
+.roompill{position:absolute;left:16px;top:13px;background:rgba(255,255,255,.9);color:#15592F;font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px}
+/* ---- тело ---- */
+.bd{padding:16px;display:flex;flex-direction:column;gap:13px;flex:1;overflow:auto}
+.h{font-size:18px;font-weight:800;margin:0}
+.mut{font-size:13px;color:#7b7f8a;font-weight:500;line-height:1.5}
+.lbl{font-size:11px;font-weight:800;color:#9aa0ab;text-transform:uppercase;letter-spacing:.5px}
+.fld{border:1px solid #e3e5ea;border-radius:13px;padding:13px;font-size:15px;font-weight:600;background:#fff;width:100%;font-family:inherit}
+/* ---- плитки категорий ---- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:2px}
+.tile{position:relative;border:0;border-radius:18px;padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;background:linear-gradient(180deg,#24C577 0%,#0F8F5A 100%);color:#fff;font-family:inherit;cursor:pointer;text-align:left;box-shadow:0 6px 16px rgba(16,60,38,.17);transition:transform .05s,box-shadow .15s}
+.tile:active{transform:scale(.985)}
+.tile .tic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);color:#fff}
+.tile .tic svg{width:25px;height:25px}
+.tile .tn{font-size:15px;font-weight:800;line-height:1.2;color:#fff}
+.tile.tphoto{background-color:#0F8F5A}
+.tile.tphoto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.52) 100%);border-radius:18px}
+.tile.tphoto>*{position:relative;z-index:1}
+.tile.tphoto .tic{background:rgba(255,255,255,.26)}
+.tile.tphoto .tn{text-shadow:0 1px 6px rgba(0,0,0,.5)}
+/* ---- карточки ---- */
+.card{border:1px solid #eef0f3;background:#fff;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:9px;box-shadow:0 3px 12px rgba(20,20,40,.05)}
+.cov{border-radius:15px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.cov span{font-size:52px;filter:drop-shadow(0 5px 9px rgba(0,0,0,.18))}
+.cardbody{padding:2px 6px 6px;display:flex;flex-direction:column;gap:5px}
+.cardfoot{display:flex;align-items:center;gap:10px;margin-top:3px}
+.row{display:flex;align-items:center;gap:11px}
+.nm{font-size:16px;font-weight:800}
+.price{font-size:15px;font-weight:800;color:#15592F}
+.price .free{color:#1aa06a}
+.free{color:#1aa06a;font-weight:800}
+.btn{border:0;border-radius:14px;padding:13px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;width:100%}
+.btn.sm{width:auto;padding:11px 18px;border-radius:13px;font-size:14px;margin-left:auto}
+.bp{background:#16A05C;color:#fff}.bo{background:#fff;color:#0E7F4E;border:1.6px solid #16A05C}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.6px solid #e3e5ea;background:#fff;color:#44474f;border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.on{background:#16A05C;color:#fff;border-color:#16A05C}
+.tag{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;align-self:flex-start}
+.faqtoggle{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:8px 2px;font-weight:800;font-size:13.5px;color:#55693F;margin-top:2px}
+.faqtoggle>span:first-child{flex:1}
+.faqlist{display:flex;flex-direction:column;gap:7px}
+.faqc{border:1px solid #eef0f3;background:#fff;border-radius:13px;overflow:hidden;box-shadow:0 2px 7px rgba(20,20,40,.04)}
+.faqq{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 13px;font-family:inherit;font-weight:700;font-size:14px;width:100%}
+.faqpm{color:#16A05C;font-size:18px;font-weight:700}
+.faqa{font-size:13px;color:#7b7f8a;font-weight:500;line-height:1.45;padding:0 13px 11px}
+.t-new{background:#FEF0D6;color:#9a6f16}.t-acc{background:#E3EFFB;color:#1B5FA8}.t-done{background:#E3F5EC;color:#11663F}
+.cancelbtn{margin-left:auto;border:1.4px solid #e6bdbd;background:#fff;color:#c0392b;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.morelink{all:unset;cursor:pointer;color:#0E7F4E;font-weight:800;font-size:13px;margin-top:-1px}
+.diet{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;z-index:1;background:rgba(255,255,255,.93)}
+.diet-veg{color:#2e9e5b}.diet-vegan{color:#1f8a4b}.diet-meat{color:#b0502e}.diet-fish{color:#2277b0}
+.aboutlink{all:unset;display:block;margin:16px auto 8px;text-align:center;font-size:12px;color:#9aa0ab;font-weight:700;cursor:pointer;border-bottom:1px dotted #c3c8d1;width:fit-content;padding-bottom:1px}
+.atext{font-size:14px;color:#3a3d49;font-weight:600;line-height:1.5;white-space:pre-wrap}
+/* ---- шторка счёта ---- */
+.sheetwrap{position:absolute;inset:0;background:rgba(10,12,22,.45);display:flex;align-items:flex-end;z-index:9}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:10px 18px 24px;display:flex;flex-direction:column;gap:12px;animation:up .25s ease}
+.grab{width:42px;height:5px;border-radius:3px;background:#e3e5ea;align-self:center;margin:4px 0 6px}
+.debtbig{font-size:32px;font-weight:800;color:#1b1d29}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.toast{position:absolute;left:16px;right:16px;bottom:16px;background:#1b1d29;color:#fff;padding:14px 16px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center;z-index:20}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="ph" id="ph"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CFG='hotelcfg-v1', CLI='hotelclient-v1', ORD='hotelorders-v1';
+const ROOM='201';
+function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
+function cstate(){ try{ return JSON.parse(localStorage.getItem(CLI)||'{}'); }catch(e){ return {}; } }
+function csave(c){ localStorage.setItem(CLI, JSON.stringify(c)); }
+function orders(){ try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
+function osave(a){ localStorage.setItem(ORD, JSON.stringify(a)); }
+
+// ---- локализация (RU/EN; прочие — англ. временно) ----
+const T={
+ ru:{installTitle:'Как установить',step0:'Шаг 0 · выберите язык',intro:'Приложение открывается в браузере и добавляется на экран телефона — тогда работает как обычное приложение.',whichphone:'Какой у вас телефон?',ok:'OK, понятно',
+  androidInstr:'<b>Android</b><div class="mut">1. Откройте ссылку в Chrome.<br>2. Меню ⋮ → «Добавить на главный экран».<br>3. Запускайте с иконки.</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. Откройте в Safari.<br>2. «Поделиться» → «На экран Домой».<br>3. Откройте и разрешите уведомления.</div>',
+  signin:'Вход',welcome:'Добро пожаловать в',loginHint:'Логин и пароль выдаёт администратор при заселении.',login:'Логин',password:'Пароль',enter:'Войти',
+  qrLine:'или отсканируйте QR-код с визитки — логин и пароль не нужны',family:'👪 Один вход — для всей семьи',familySub:'По одному логину входят несколько человек.',
+  gm:'Доброе утро',gd:'Добрый день',ge:'Добрый вечер',roomN:'Номер',photoHint:'Фото отеля добавит администратор',
+  services:'Услуги',secOtel:'Услуги отеля',secRest:'Ресторан',secBf:'Завтрак и ужин',secExt:'Сторонние',
+  wallet:'Ваш счёт',noDebt:'Задолженности нет',cash:'наличными, снимает администратор',paid:'Я оплатил',close:'Закрыть',
+  myReq:'Мои заявки',hotelServices:'Услуги по отелю',free:'Бесплатно',
+  stNew:'отправлено · ждёт отклика',stAcc:'принято · ',stDone:'оказано ✓',order:'Заказать',cancel:'Отменить',more:'Подробнее',
+  restHead:'Ресторан · 08:00–22:00 · доставка в номер 300 LKR',bfHint:'Выберите завтрак — подадим в номер или в ресторане.',chooseTime:'Время подачи',notNeeded:'Завтрак не потребуется',
+  extHead:'Сторонние услуги',extDesc:'Внешние услуги от проверенных исполнителей. Выберите карточку — заявка уйдёт исполнителю, он свяжется с вами.',extOther:'Другое — своя заявка',aboutTitle:'О приложении',abLicense:'Лицензия',abDev:'Разработчик / связь',abTerms:'Условия использования',extWhat:'Что нужно (напр. трансфер в аэропорт)',extPhone:'Ваш телефон, +94 ...',extContact:'Как с вами связаться',justCall:'Просто звонок',extSend:'Отправить исполнителю',
+  photos:'Фото',faqTitle:'Информация об услугах',
+  tSent:'Заявка отправлена персоналу',tCancel:'Заявка отменена',tOrdered:'Заказ отправлен',tBfNo:'Отмечено: завтрак не потребуется',tBfOk:'Завтрак подтверждён',tExtPhone:'Укажите телефон',tExtSent:'Отправлено исполнителю',tPaid:'Отмечено «оплатил» — ждёт подтверждения администратора',tDone:'🔔 Услуга оказана: '},
+ en:{installTitle:'How to install',step0:'Step 0 · choose a language',intro:'Open the app in your browser and add it to your home screen — then it works like a normal app.',whichphone:'Which phone do you have?',ok:'OK, got it',
+  androidInstr:'<b>Android</b><div class="mut">1. Open the link in Chrome.<br>2. Menu ⋮ → “Add to Home screen”.<br>3. Launch from the icon.</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. Open in Safari.<br>2. “Share” → “Add to Home Screen”.<br>3. Open it and allow notifications.</div>',
+  signin:'Sign in',welcome:'Welcome to',loginHint:'The administrator gives you a login and password at check-in.',login:'Login',password:'Password',enter:'Sign in',
+  qrLine:'or scan the QR code on your card — no login or password needed',family:'👪 One login — for the whole family',familySub:'Several people can sign in with one login.',
+  gm:'Good morning',gd:'Good afternoon',ge:'Good evening',roomN:'Room',photoHint:'The hotel photo is added by the admin',
+  services:'Services',secOtel:'Hotel services',secRest:'Restaurant',secBf:'Breakfast & dinner',secExt:'External',
+  wallet:'Your balance',noDebt:'No balance due',cash:'cash, cleared by the administrator',paid:'I paid',close:'Close',
+  myReq:'My requests',hotelServices:'Hotel services',free:'Free',
+  stNew:'sent · awaiting response',stAcc:'accepted · ',stDone:'done ✓',order:'Order',cancel:'Cancel',more:'Details',
+  restHead:'Restaurant · 08:00–22:00 · room delivery 300 LKR',bfHint:'Choose a breakfast — served to your room or in the restaurant.',chooseTime:'Serving time',notNeeded:'Breakfast not needed',
+  extHead:'External services',extDesc:'External services from trusted providers. Pick a card — the request goes to the provider, who will contact you.',extOther:'Other — custom request',aboutTitle:'About',abLicense:'License',abDev:'Developer / contact',abTerms:'Terms of use',extWhat:'What you need (e.g. airport transfer)',extPhone:'Your phone, +94 ...',extContact:'How to reach you',justCall:'Just a call',extSend:'Send to provider',
+  photos:'Photos',faqTitle:'About our services',
+  tSent:'Request sent to staff',tCancel:'Request cancelled',tOrdered:'Order sent',tBfNo:'Noted: breakfast not needed',tBfOk:'Breakfast confirmed',tExtPhone:'Enter a phone number',tExtSent:'Sent to provider',tPaid:'Marked as paid — awaiting administrator confirmation',tDone:'🔔 Service provided: '}
+,
+ si:{installTitle:'ස්ථාපනය කරන ආකාරය',step0:'පියවර 0 · භාෂාව තෝරන්න',intro:'යෙදුම බ්‍රවුසරයේ විවෘත වී මුල් තිරයට එක් කෙරේ — එවිට සාමාන්‍ය යෙදුමක් සේ ක්‍රියා කරයි.',whichphone:'ඔබේ දුරකථනය කුමක්ද?',ok:'හරි, තේරුණා',
+  androidInstr:'<b>Android</b><div class="mut">1. සබැඳිය Chrome හි විවෘත කරන්න.<br>2. මෙනුව ⋮ → «මුල් තිරයට එක් කරන්න».<br>3. අයිකනයෙන් ආරම්භ කරන්න.</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. Safari හි විවෘත කරන්න.<br>2. «බෙදාගන්න» → «මුල් තිරයට එක් කරන්න».<br>3. විවෘත කර දැනුම්දීම්වලට අවසර දෙන්න.</div>',
+  signin:'පිවිසෙන්න',welcome:'සාදරයෙන් පිළිගනිමු',loginHint:'පිවිසුම් නම සහ මුරපදය පැමිණීමේදී පරිපාලක ලබා දෙයි.',login:'පිවිසුම් නම',password:'මුරපදය',enter:'පිවිසෙන්න',
+  qrLine:'නැතහොත් කාඩ්පතේ QR කේතය ස්කෑන් කරන්න — පිවිසුමක් හෝ මුරපදයක් අවශ්‍ය නැත',family:'👪 එක් පිවිසුමක් — මුළු පවුලටම',familySub:'එක් පිවිසුමකින් කිහිප දෙනෙකුට පිවිසිය හැක.',
+  gm:'සුබ උදෑසනක්',gd:'සුබ දවසක්',ge:'සුබ සැන්දෑවක්',roomN:'කාමරය',photoHint:'හෝටල් ඡායාරූපය පරිපාලක එක් කරයි',
+  services:'සේවා',secOtel:'හෝටල් සේවා',secRest:'අවන්හල',secBf:'උදේ ආහාරය සහ රාත්‍රී ආහාරය',secExt:'බාහිර',
+  wallet:'ඔබේ ගිණුම',noDebt:'ගෙවීමට නැත',cash:'මුදලින්, පරිපාලක අය කරයි',paid:'මම ගෙව්වා',close:'වසන්න',
+  myReq:'මගේ ඉල්ලීම්',hotelServices:'හෝටල් සේවා',free:'නොමිලේ',
+  stNew:'යවා ඇත · පිළිතුරක් බලාපොරොත්තුවෙන්',stAcc:'පිළිගත් · ',stDone:'සිදු කළා ✓',order:'ඇණවුම් කරන්න',cancel:'අවලංගු කරන්න',more:'විස්තර',
+  restHead:'අවන්හල · 08:00–22:00 · කාමරයට ගෙන්වාගැනීම 300 LKR',bfHint:'උදේ ආහාරය තෝරන්න — කාමරයට හෝ අවන්හලේදී.',chooseTime:'පිළිගැන්වීමේ වේලාව',notNeeded:'උදේ ආහාරය අවශ්‍ය නැත',
+  extHead:'බාහිර සේවා',extDesc:'විශ්වාසනීය සැපයුම්කරුවන්ගේ බාහිර සේවා. කාඩ්පතක් තෝරන්න — ඉල්ලීම සැපයුම්කරුට යයි, ඔහු ඔබ හා සම්බන්ධ වේ.',extOther:'වෙනත් — ඔබේම ඉල්ලීම',aboutTitle:'යෙදුම ගැන',abLicense:'බලපත්‍රය',abDev:'සංවර්ධක / සම්බන්ධතා',abTerms:'භාවිත කොන්දේසි',extWhat:'ඔබට අවශ්‍ය දේ (උදා. ගුවන්තොටුපල ප්‍රවාහනය)',extPhone:'ඔබේ දුරකථනය, +94 ...',extContact:'ඔබ හා සම්බන්ධ වන ආකාරය',justCall:'ඇමතුමක් පමණයි',extSend:'සැපයුම්කරුට යවන්න',
+  photos:'ඡායාරූප',faqTitle:'සේවා පිළිබඳ තොරතුරු',
+  tSent:'ඉල්ලීම කාර්ය මණ්ඩලයට යවන ලදී',tCancel:'ඉල්ලීම අවලංගු කළා',tOrdered:'ඇණවුම යවන ලදී',tBfNo:'සටහන්: උදේ ආහාරය අවශ්‍ය නැත',tBfOk:'උදේ ආහාරය තහවුරු කළා',tExtPhone:'දුරකථන අංකයක් ඇතුළු කරන්න',tExtSent:'සැපයුම්කරුට යවන ලදී',tPaid:'ගෙවූ ලෙස සටහන් — පරිපාලක තහවුරු කිරීම බලාපොරොත්තුවෙන්',tDone:'🔔 සේවය සිදු කළා: '},
+ es:{installTitle:'Cómo instalar',step0:'Paso 0 · elija el idioma',intro:'La aplicación se abre en el navegador y se añade a la pantalla de inicio — así funciona como una app normal.',whichphone:'¿Qué teléfono tiene?',ok:'De acuerdo',
+  androidInstr:'<b>Android</b><div class="mut">1. Abra el enlace en Chrome.<br>2. Menú ⋮ → «Añadir a pantalla de inicio».<br>3. Ábrala desde el icono.</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. Abra en Safari.<br>2. «Compartir» → «Añadir a inicio».<br>3. Ábrala y permita las notificaciones.</div>',
+  signin:'Entrar',welcome:'Bienvenido a',loginHint:'El administrador le da usuario y contraseña al registrarse.',login:'Usuario',password:'Contraseña',enter:'Entrar',
+  qrLine:'o escanee el código QR de la tarjeta — sin usuario ni contraseña',family:'👪 Un acceso — para toda la familia',familySub:'Varias personas pueden entrar con un solo acceso.',
+  gm:'Buenos días',gd:'Buenas tardes',ge:'Buenas noches',roomN:'Habitación',photoHint:'La foto del hotel la añade el administrador',
+  services:'Servicios',secOtel:'Servicios del hotel',secRest:'Restaurante',secBf:'Desayuno y cena',secExt:'Externos',
+  wallet:'Su cuenta',noDebt:'Sin saldo pendiente',cash:'en efectivo, lo cobra el administrador',paid:'He pagado',close:'Cerrar',
+  myReq:'Mis solicitudes',hotelServices:'Servicios del hotel',free:'Gratis',
+  stNew:'enviado · esperando respuesta',stAcc:'aceptado · ',stDone:'realizado ✓',order:'Pedir',cancel:'Cancelar',more:'Detalles',
+  restHead:'Restaurante · 08:00–22:00 · entrega a la habitación 300 LKR',bfHint:'Elija un desayuno — servido en su habitación o en el restaurante.',chooseTime:'Hora de servicio',notNeeded:'No necesito desayuno',
+  extHead:'Servicios externos',extDesc:'Servicios externos de proveedores de confianza. Elija una tarjeta — la solicitud va al proveedor, que le contactará.',extOther:'Otro — solicitud propia',aboutTitle:'Acerca de la app',abLicense:'Licencia',abDev:'Desarrollador / contacto',abTerms:'Condiciones de uso',extWhat:'Qué necesita (p. ej. traslado al aeropuerto)',extPhone:'Su teléfono, +94 ...',extContact:'Cómo contactarle',justCall:'Solo una llamada',extSend:'Enviar al proveedor',
+  photos:'Fotos',faqTitle:'Información de los servicios',
+  tSent:'Solicitud enviada al personal',tCancel:'Solicitud cancelada',tOrdered:'Pedido enviado',tBfNo:'Anotado: sin desayuno',tBfOk:'Desayuno confirmado',tExtPhone:'Indique un teléfono',tExtSent:'Enviado al proveedor',tPaid:'Marcado como pagado — esperando confirmación del administrador',tDone:'🔔 Servicio realizado: '},
+ fr:{installTitle:'Comment installer',step0:'Étape 0 · choisissez la langue',intro:'L’application s’ouvre dans le navigateur et s’ajoute à l’écran d’accueil — elle fonctionne alors comme une vraie app.',whichphone:'Quel téléphone avez-vous ?',ok:'OK, compris',
+  androidInstr:'<b>Android</b><div class="mut">1. Ouvrez le lien dans Chrome.<br>2. Menu ⋮ → « Ajouter à l’écran d’accueil ».<br>3. Lancez depuis l’icône.</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. Ouvrez dans Safari.<br>2. « Partager » → « Sur l’écran d’accueil ».<br>3. Ouvrez et autorisez les notifications.</div>',
+  signin:'Connexion',welcome:'Bienvenue à',loginHint:'L’administrateur vous donne un identifiant et un mot de passe à l’arrivée.',login:'Identifiant',password:'Mot de passe',enter:'Se connecter',
+  qrLine:'ou scannez le QR code de la carte — sans identifiant ni mot de passe',family:'👪 Un accès — pour toute la famille',familySub:'Plusieurs personnes peuvent se connecter avec un seul accès.',
+  gm:'Bonjour',gd:'Bon après-midi',ge:'Bonsoir',roomN:'Chambre',photoHint:'La photo de l’hôtel est ajoutée par l’administrateur',
+  services:'Services',secOtel:'Services de l’hôtel',secRest:'Restaurant',secBf:'Petit-déjeuner et dîner',secExt:'Externes',
+  wallet:'Votre compte',noDebt:'Aucun solde dû',cash:'en espèces, encaissé par l’administrateur',paid:'J’ai payé',close:'Fermer',
+  myReq:'Mes demandes',hotelServices:'Services de l’hôtel',free:'Gratuit',
+  stNew:'envoyé · en attente de réponse',stAcc:'accepté · ',stDone:'effectué ✓',order:'Commander',cancel:'Annuler',more:'Détails',
+  restHead:'Restaurant · 08:00–22:00 · livraison en chambre 300 LKR',bfHint:'Choisissez un petit-déjeuner — servi en chambre ou au restaurant.',chooseTime:'Heure de service',notNeeded:'Pas de petit-déjeuner',
+  extHead:'Services externes',extDesc:'Services externes de prestataires de confiance. Choisissez une carte — la demande part au prestataire, qui vous contactera.',extOther:'Autre — demande libre',aboutTitle:'À propos',abLicense:'Licence',abDev:'Développeur / contact',abTerms:'Conditions d’utilisation',extWhat:'Ce qu’il vous faut (ex. transfert aéroport)',extPhone:'Votre téléphone, +94 ...',extContact:'Comment vous joindre',justCall:'Juste un appel',extSend:'Envoyer au prestataire',
+  photos:'Photos',faqTitle:'Informations sur les services',
+  tSent:'Demande envoyée au personnel',tCancel:'Demande annulée',tOrdered:'Commande envoyée',tBfNo:'Noté : pas de petit-déjeuner',tBfOk:'Petit-déjeuner confirmé',tExtPhone:'Indiquez un téléphone',tExtSent:'Envoyé au prestataire',tPaid:'Marqué comme payé — en attente de confirmation de l’administrateur',tDone:'🔔 Service effectué : '},
+ de:{installTitle:'So installieren',step0:'Schritt 0 · Sprache wählen',intro:'Die App öffnet sich im Browser und wird zum Startbildschirm hinzugefügt — dann läuft sie wie eine normale App.',whichphone:'Welches Telefon haben Sie?',ok:'OK, verstanden',
+  androidInstr:'<b>Android</b><div class="mut">1. Öffnen Sie den Link in Chrome.<br>2. Menü ⋮ → „Zum Startbildschirm hinzufügen“.<br>3. Über das Symbol starten.</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. In Safari öffnen.<br>2. „Teilen“ → „Zum Home-Bildschirm“.<br>3. Öffnen und Benachrichtigungen erlauben.</div>',
+  signin:'Anmelden',welcome:'Willkommen im',loginHint:'Login und Passwort erhalten Sie beim Check-in vom Administrator.',login:'Login',password:'Passwort',enter:'Anmelden',
+  qrLine:'oder scannen Sie den QR-Code auf der Karte — ohne Login und Passwort',family:'👪 Ein Zugang — für die ganze Familie',familySub:'Mehrere Personen können sich mit einem Zugang anmelden.',
+  gm:'Guten Morgen',gd:'Guten Tag',ge:'Guten Abend',roomN:'Zimmer',photoHint:'Das Hotelfoto fügt der Administrator hinzu',
+  services:'Services',secOtel:'Hotelservice',secRest:'Restaurant',secBf:'Frühstück & Abendessen',secExt:'Extern',
+  wallet:'Ihr Konto',noDebt:'Kein offener Betrag',cash:'bar, wird vom Administrator abgerechnet',paid:'Ich habe bezahlt',close:'Schließen',
+  myReq:'Meine Anfragen',hotelServices:'Hotelservice',free:'Kostenlos',
+  stNew:'gesendet · wartet auf Antwort',stAcc:'angenommen · ',stDone:'erledigt ✓',order:'Bestellen',cancel:'Stornieren',more:'Details',
+  restHead:'Restaurant · 08:00–22:00 · Zimmerlieferung 300 LKR',bfHint:'Wählen Sie ein Frühstück — serviert im Zimmer oder im Restaurant.',chooseTime:'Servierzeit',notNeeded:'Kein Frühstück nötig',
+  extHead:'Externe Dienste',extDesc:'Externe Dienste von geprüften Anbietern. Wählen Sie eine Karte — die Anfrage geht an den Anbieter, der Sie kontaktiert.',extOther:'Anderes — eigene Anfrage',aboutTitle:'Über die App',abLicense:'Lizenz',abDev:'Entwickler / Kontakt',abTerms:'Nutzungsbedingungen',extWhat:'Was Sie brauchen (z. B. Flughafentransfer)',extPhone:'Ihre Telefonnummer, +94 ...',extContact:'Wie erreichen wir Sie',justCall:'Nur ein Anruf',extSend:'An Anbieter senden',
+  photos:'Fotos',faqTitle:'Informationen zu den Services',
+  tSent:'Anfrage ans Personal gesendet',tCancel:'Anfrage storniert',tOrdered:'Bestellung gesendet',tBfNo:'Notiert: kein Frühstück',tBfOk:'Frühstück bestätigt',tExtPhone:'Telefonnummer angeben',tExtSent:'An Anbieter gesendet',tPaid:'Als bezahlt markiert — wartet auf Bestätigung des Administrators',tDone:'🔔 Service erbracht: '},
+ ar:{installTitle:'كيفية التثبيت',step0:'الخطوة 0 · اختر اللغة',intro:'يفتح التطبيق في المتصفح ويُضاف إلى الشاشة الرئيسية — فيعمل مثل تطبيق عادي.',whichphone:'ما هو هاتفك؟',ok:'حسنًا، فهمت',
+  androidInstr:'<b>Android</b><div class="mut">1. افتح الرابط في Chrome.<br>2. القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية».<br>3. ابدأ من الأيقونة.</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. افتح في Safari.<br>2. «مشاركة» ← «إضافة إلى الشاشة الرئيسية».<br>3. افتحه واسمح بالإشعارات.</div>',
+  signin:'تسجيل الدخول',welcome:'مرحبًا بك في',loginHint:'يمنحك المسؤول اسم الدخول وكلمة المرور عند تسجيل الوصول.',login:'اسم الدخول',password:'كلمة المرور',enter:'دخول',
+  qrLine:'أو امسح رمز QR من البطاقة — دون اسم دخول أو كلمة مرور',family:'👪 دخول واحد — للعائلة كلها',familySub:'يمكن لعدة أشخاص الدخول باسم دخول واحد.',
+  gm:'صباح الخير',gd:'طاب يومك',ge:'مساء الخير',roomN:'غرفة',photoHint:'يضيف المسؤول صورة الفندق',
+  services:'الخدمات',secOtel:'خدمات الفندق',secRest:'المطعم',secBf:'الفطور والعشاء',secExt:'خارجية',
+  wallet:'حسابك',noDebt:'لا يوجد مبلغ مستحق',cash:'نقدًا، يحصّله المسؤول',paid:'لقد دفعت',close:'إغلاق',
+  myReq:'طلباتي',hotelServices:'خدمات الفندق',free:'مجاني',
+  stNew:'أُرسل · بانتظار الرد',stAcc:'مقبول · ',stDone:'تم ✓',order:'اطلب',cancel:'إلغاء',more:'التفاصيل',
+  restHead:'المطعم · 08:00–22:00 · توصيل للغرفة 300 LKR',bfHint:'اختر الفطور — يُقدّم في غرفتك أو في المطعم.',chooseTime:'وقت التقديم',notNeeded:'لا حاجة للفطور',
+  extHead:'الخدمات الخارجية',extDesc:'خدمات خارجية من مزوّدين موثوقين. اختر بطاقة — يصل الطلب إلى المزوّد وسيتواصل معك.',extOther:'أخرى — طلب خاص',aboutTitle:'حول التطبيق',abLicense:'الرخصة',abDev:'المطوّر / التواصل',abTerms:'شروط الاستخدام',extWhat:'ما تحتاجه (مثل نقل المطار)',extPhone:'هاتفك، +94 ...',extContact:'كيف نتواصل معك',justCall:'مكالمة فقط',extSend:'إرسال إلى المزوّد',
+  photos:'الصور',faqTitle:'معلومات عن الخدمات',
+  tSent:'أُرسل الطلب إلى الطاقم',tCancel:'أُلغي الطلب',tOrdered:'أُرسل الطلب',tBfNo:'سُجّل: لا حاجة للفطور',tBfOk:'تم تأكيد الفطور',tExtPhone:'أدخل رقم الهاتف',tExtSent:'أُرسل إلى المزوّد',tPaid:'وُسم كمدفوع — بانتظار تأكيد المسؤول',tDone:'🔔 تم تقديم الخدمة: '},
+ zh:{installTitle:'如何安装',step0:'第 0 步 · 选择语言',intro:'应用在浏览器中打开并添加到主屏幕 — 之后就像普通应用一样使用。',whichphone:'您用的是哪种手机？',ok:'好的，明白了',
+  androidInstr:'<b>Android</b><div class="mut">1. 在 Chrome 中打开链接。<br>2. 菜单 ⋮ →「添加到主屏幕」。<br>3. 从图标启动。</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. 在 Safari 中打开。<br>2.「分享」→「添加到主屏幕」。<br>3. 打开并允许通知。</div>',
+  signin:'登录',welcome:'欢迎来到',loginHint:'入住时管理员会提供登录名和密码。',login:'登录名',password:'密码',enter:'登录',
+  qrLine:'或扫描卡片上的二维码 — 无需登录名和密码',family:'👪 一个账号 — 全家共用',familySub:'多人可用一个账号登录。',
+  gm:'早上好',gd:'下午好',ge:'晚上好',roomN:'房间',photoHint:'酒店照片由管理员添加',
+  services:'服务',secOtel:'酒店服务',secRest:'餐厅',secBf:'早餐和晚餐',secExt:'外部',
+  wallet:'您的账户',noDebt:'无欠款',cash:'现金，由管理员收取',paid:'我已付款',close:'关闭',
+  myReq:'我的请求',hotelServices:'酒店服务',free:'免费',
+  stNew:'已发送 · 等待回应',stAcc:'已接受 · ',stDone:'已完成 ✓',order:'下单',cancel:'取消',more:'详情',
+  restHead:'餐厅 · 08:00–22:00 · 送餐到房间 300 LKR',bfHint:'选择早餐 — 送到房间或在餐厅享用。',chooseTime:'送餐时间',notNeeded:'不需要早餐',
+  extHead:'外部服务',extDesc:'来自可信供应商的外部服务。选择一张卡片 — 请求将发送给供应商，他会与您联系。',extOther:'其他 — 自定义请求',aboutTitle:'关于应用',abLicense:'许可证',abDev:'开发者 / 联系',abTerms:'使用条款',extWhat:'您需要什么（如机场接送）',extPhone:'您的电话，+94 ...',extContact:'如何联系您',justCall:'仅来电',extSend:'发送给供应商',
+  photos:'照片',faqTitle:'服务信息',
+  tSent:'请求已发送给工作人员',tCancel:'请求已取消',tOrdered:'订单已发送',tBfNo:'已记录：不需要早餐',tBfOk:'早餐已确认',tExtPhone:'请输入电话',tExtSent:'已发送给供应商',tPaid:'已标记为已付款 — 等待管理员确认',tDone:'🔔 服务已完成： '},
+ ja:{installTitle:'インストール方法',step0:'ステップ 0 · 言語を選択',intro:'アプリはブラウザで開き、ホーム画面に追加します — すると通常のアプリのように使えます。',whichphone:'お使いの端末は？',ok:'OK、了解',
+  androidInstr:'<b>Android</b><div class="mut">1. Chrome でリンクを開きます。<br>2. メニュー ⋮ →「ホーム画面に追加」。<br>3. アイコンから起動します。</div>',
+  iosInstr:'<b>iPhone</b><div class="mut">1. Safari で開きます。<br>2.「共有」→「ホーム画面に追加」。<br>3. 開いて通知を許可します。</div>',
+  signin:'サインイン',welcome:'ようこそ',loginHint:'チェックイン時に管理者がログインとパスワードをお渡しします。',login:'ログイン',password:'パスワード',enter:'サインイン',
+  qrLine:'またはカードの QR コードをスキャン — ログインとパスワードは不要',family:'👪 1つのログイン — 家族みんなで',familySub:'1つのログインで複数人がサインインできます。',
+  gm:'おはようございます',gd:'こんにちは',ge:'こんばんは',roomN:'部屋',photoHint:'ホテルの写真は管理者が追加します',
+  services:'サービス',secOtel:'ホテルサービス',secRest:'レストラン',secBf:'朝食と夕食',secExt:'外部',
+  wallet:'お客様の残高',noDebt:'未払いはありません',cash:'現金、管理者が精算します',paid:'支払いました',close:'閉じる',
+  myReq:'リクエスト',hotelServices:'ホテルサービス',free:'無料',
+  stNew:'送信済み · 応答待ち',stAcc:'受付 · ',stDone:'完了 ✓',order:'注文',cancel:'キャンセル',more:'詳細',
+  restHead:'レストラン · 08:00–22:00 · 客室配達 300 LKR',bfHint:'朝食をお選びください — 客室またはレストランでご提供。',chooseTime:'提供時間',notNeeded:'朝食は不要',
+  extHead:'外部サービス',extDesc:'信頼できる業者の外部サービス。カードを選ぶと、リクエストが業者に送られ、担当者から連絡します。',extOther:'その他 — 自由リクエスト',aboutTitle:'アプリについて',abLicense:'ライセンス',abDev:'開発者 / 連絡先',abTerms:'利用規約',extWhat:'ご要望（例：空港送迎）',extPhone:'電話番号、+94 ...',extContact:'ご連絡方法',justCall:'電話のみ',extSend:'業者に送信',
+  photos:'写真',faqTitle:'サービスのご案内',
+  tSent:'スタッフにリクエストを送信しました',tCancel:'リクエストをキャンセルしました',tOrdered:'注文を送信しました',tBfNo:'記録：朝食不要',tBfOk:'朝食を確定しました',tExtPhone:'電話番号を入力してください',tExtSent:'業者に送信しました',tPaid:'支払い済みとして記録 — 管理者の確認待ち',tDone:'🔔 サービス完了： '}
+};
+function curLang(){ const c=cstate(); return c.lang || (cfg().hotel&&cfg().hotel.lang) || 'si'; }
+function L(k){ const d=T[curLang()]||T.en; return (d&&d[k]!==undefined)?d[k]:(T.en[k]!==undefined?T.en[k]:k); }
+function setLang(l){ const c=cstate(); c.lang=l; csave(c); }
+
+const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=p=>parseInt(String(p==null?'':p).replace(/\D/g,''))||0;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const LANG={si:'සිංහල',es:'Español',fr:'Français',ru:'Русский',en:'English',de:'Deutsch',ar:'العربية',zh:'中文',ja:'日本語'};
+const EMO={food:'🍽️',drink:'🍹',brk:'🥐',laundry:'🧺',clean:'🧹',linen:'🛏️',car:'🚗',spa:'💆'};
+const ICONS={
+ bell:'<path d="M12 6.4a6 6 0 0 1 6 6V17l1.5 1.6a.55.55 0 0 1-.4.95H4.9a.55.55 0 0 1-.4-.95L6 17v-4.6a6 6 0 0 1 6-6Z"/><path d="M9.9 20.4a2.1 2.1 0 0 0 4.2 0"/><path d="M12 3.4v3"/>',
+ dish:'<path d="M7 3v7.2M5 3v4.4A1.8 1.8 0 0 0 6.8 9.2M9 3v4.4A1.8 1.8 0 0 1 7.2 9.2M7 10.4V21"/><path d="M16.6 3c-1.5.3-2.6 2.5-2.6 5.3 0 2.3 1 3.6 2 3.9V21"/>',
+ cup:'<path d="M5 9.5h10.5V14A4.5 4.5 0 0 1 11 18.5H9.5A4.5 4.5 0 0 1 5 14V9.5Z"/><path d="M15.5 10.6h2.2a2.4 2.4 0 0 1 0 4.8h-2.2"/><path d="M8.3 6.3c-.5-.9.5-1.7 0-2.6M11.3 6.3c-.5-.9.5-1.7 0-2.6"/>',
+ car:'<path d="M5.3 15.3 6.8 11a2 2 0 0 1 1.9-1.3h6.6a2 2 0 0 1 1.9 1.3l1.5 4.3"/><path d="M4.6 15.3h14.8v3.1a.8.8 0 0 1-.8.8h-1.1a.8.8 0 0 1-.8-.8v-.6H7.3v.6a.8.8 0 0 1-.8.8H5.4a.8.8 0 0 1-.8-.8v-3.1Z"/><circle cx="7.7" cy="15.2" r="1.15"/><circle cx="16.3" cy="15.2" r="1.15"/>'
+};
+function ic(id){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[id]||'')+'</svg>'; }
+const TINTS=['#FFB36B','#8FD3FF','#9FE0B6','#B49CFF','#FF9FB2','#FFD36B','#7CC6FF','#FFC97A'];
+const DIET={veg:{t:'🥬 Вег'},vegan:{t:'🌱 Веган'},meat:{t:'🥩 Мясо'},fish:{t:'🐟 Рыба'}};
+const leaf='<svg class="plm" viewBox="0 0 92 132" aria-hidden="true"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/><path d="M46 10V124" stroke="#fff" stroke-width="3" stroke-opacity=".5"/></svg>';
+
+// ---- демо-набор с «фото»-обложками (пока нет своих данных из конструктора) ----
+const DEMO={
+ otel:[
+  {e:'🧺',name:'Прачечная',price:'800',short:'Стирка до 5 кг',long:'Сдайте бельё до 11:00 — вернём к вечеру того же дня. Деликатные ткани — по согласованию.',tint:'#7CC6FF'},
+  {e:'👔',name:'Глажка одежды',price:'500',short:'До 5 вещей',long:'Погладим рубашки, брюки, платья. Срочная глажка — за 1 час.',tint:'#B49CFF'},
+  {e:'🧹',name:'Уборка номера',price:'0',short:'Ежедневно 10:00–14:00',long:'Полная уборка, замена полотенец. Табличка «не беспокоить» — пропускаем.',tint:'#9FE0B6'},
+  {e:'🛏️',name:'Смена постельного белья',price:'0',short:'По запросу',long:'Меняем раз в 3 дня и по вашему запросу.',tint:'#FFC97A'},
+  {e:'💆',name:'СПА-массаж',price:'4 500',short:'60 минут',long:'Расслабляющий массаж в спа-зоне отеля. Запись по времени.',tint:'#FF9FB2'},
+  {e:'🚗',name:'Трансфер',price:'3 500',short:'Аэропорт / город',long:'Комфортный автомобиль с водителем. Укажите время и направление.',tint:'#8FD3FF'},
+  {e:'🍽️',name:'Ужин на террасе',price:'2 500',short:'Ужин при свечах',long:'Романтический ужин на террасе с видом на океан. Бронируйте заранее.',tint:'#FFB36B'}
+ ],
+ rest:[
+  {e:'🍝',name:'Паста Карбонара',price:'1 900',short:'Бекон, сливки, пармезан',long:'Классическая римская паста: спагетти, обжаренный бекон панчетта, сливочно-яичный соус и свежемолотый пармезан. Подаётся горячей, порция ~320 г.',diet:'meat',tint:'#FFC97A'},
+  {e:'🐟',name:'Рыба на гриле',price:'2 400',short:'Свежий улов дня с овощами',long:'Филе свежей рыбы дневного улова на гриле, с лимоном, травами и овощами-гриль. Лёгкое блюдо без лишнего масла. Уточните, если нужна острота.',diet:'fish',tint:'#8FD3FF'},
+  {e:'🍛',name:'Куриное карри',price:'2 100',short:'Острое карри с рисом басмати',long:'Курица в ароматном карри со специями, кокосовым молоком и рисом басмати. Остроту отрегулируем по вашему вкусу.',diet:'meat',tint:'#FFB36B'},
+  {e:'🥘',name:'Овощное карри',price:'1 500',short:'Овощи, кокос, рис — без продуктов животного происхождения',long:'Сезонные овощи в кокосовом карри с рисом. Полностью веганское блюдо, без молочных продуктов и яиц.',diet:'vegan',tint:'#9FE0B6'},
+  {e:'🥗',name:'Греческий салат',price:'1 200',short:'Овощи, фета, оливки',long:'Помидоры, огурцы, болгарский перец, красный лук, маслины каламата и сыр фета, заправка оливковым маслом и орегано.',diet:'veg',tint:'#9FE0B6'},
+  {e:'🍕',name:'Пицца Маргарита',price:'1 700',short:'Томаты, моцарелла, базилик',long:'Тонкое тесто, томатный соус, моцарелла и свежий базилик. Диаметр 30 см. Можно добавить ингредиенты по запросу.',diet:'veg',tint:'#FFB36B'},
+  {e:'🍹',name:'Свежий сок',price:'600',short:'Манго / ананас / папайя',long:'Свежевыжатый сок из тропических фруктов на выбор: манго, ананас или папайя. Без сахара, со льдом. Объём 400 мл.',diet:'vegan',tint:'#FFD36B'},
+  {e:'🍰',name:'Чизкейк',price:'900',short:'Нью-Йорк, с ягодным соусом',long:'Нежный чизкейк «Нью-Йорк» на песочной основе с ягодным соусом. Порция ~140 г.',diet:'veg',tint:'#FF9FB2'}
+ ],
+ bf:[
+  {e:'🥐',name:'Континентальный',price:'0',short:'Выпечка, масло, джем, кофе/чай, фрукты',long:'Свежая выпечка (круассан, булочки), масло и джем, нарезка сыра, йогурт, сезонные фрукты, кофе или чай, сок. Лёгкий европейский завтрак.',tint:'#FFC97A'},
+  {e:'🍳',name:'Английский',price:'0',short:'Яйца, бекон, сосиски, тосты, фасоль',long:'Горячий сытный завтрак: яичница или омлет, бекон, сосиски, тушёная фасоль, жареные томаты, тосты. Кофе или чай.',tint:'#FFB36B'},
+  {e:'🍜',name:'Азиатский',price:'0',short:'Рис, карри, роти, тропические фрукты',long:'Шри-ланкийский завтрак: рис с далом и карри, роти, самбол, тропические фрукты. Для любителей местной кухни. Острота — по запросу.',tint:'#9FE0B6'}
+ ],
+ ext:[
+  {e:'✈️',name:'Трансфер в аэропорт',price:'8 000',short:'Комфортный автомобиль с водителем',long:'Трансфер отель ↔ аэропорт Коломбо на легковом авто с водителем, время в пути ~2,5 ч. Цена за машину до 3 пассажиров.',tint:'#8FD3FF'},
+  {e:'🗺️',name:'Экскурсия по острову',price:'по запросу',short:'Галле, чайные плантации, сафари',long:'Индивидуальные экскурсии с гидом: форт Галле, Сигирия, чайные плантации Эллы, сафари Яла. Маршрут и цена — под ваши даты.',tint:'#9FE0B6'},
+  {e:'🚗',name:'Аренда авто с водителем',price:'12 000 / день',short:'Машина с водителем на весь день',long:'Автомобиль с англо/русскоговорящим водителем на день. Топливо включено, маршрут любой по острову.',tint:'#FFB36B'},
+  {e:'🛺',name:'Тук-тук по городу',price:'1 500',short:'Поездка по городу и к пляжу',long:'Колоритный тук-тук для коротких поездок. Быстро и недорого, оплата по факту.',tint:'#FFD36B'},
+  {e:'🧭',name:'Частный гид',price:'по запросу',short:'Сопровождение и перевод',long:'Персональный гид-переводчик на полдня или день: храмы, рынки, покупки, помощь с языком.',tint:'#B49CFF'},
+  {e:'🩺',name:'Вызов врача',price:'по запросу',short:'Врач в отель, круглосуточно',long:'Вызов врача в номер при необходимости, круглосуточно. Оплата по тарифу клиники.',tint:'#FF9FB2'}
+ ],
+ faq:[
+  {q:'Смена постельного белья',a:'Меняем раз в 3 дня и по вашему запросу.'},
+  {q:'Уборка номера',a:'Ежедневно с 10:00 до 14:00. Табличка «не беспокоить» — пропускаем.'},
+  {q:'Время заезда и выезда',a:'Заезд с 14:00, выезд до 12:00. Поздний выезд — по возможности.'}
+ ]
+};
+function getOtel(){
+ const c=(cfg().services)||[];
+ const list = c.length ? c.map(x=>({e:x.e||EMO[x.icon]||'🛎️',name:x.name,price:x.price,short:x.short||'',long:x.long||'',tint:'',photo:x.photo||'',diet:x.diet||''})) : DEMO.otel.slice();
+ list.forEach((it,i)=>{ it._i=i; if(!it.tint) it.tint=TINTS[i%TINTS.length]; });
+ return list;
+}
+function getList(s){ if(s==='rest')return DEMO.rest; if(s==='bf')return DEMO.bf; if(s==='ext')return DEMO.ext; return getOtel(); }
+const ORDERCAT={otel:'отель',rest:'ресторан',bf:'завтрак',ext:'сторонние'};
+function priceLabel(p){ p=String(p||''); if(/[a-zа-яё]/i.test(p)) return esc(p); const n=num(p); return n===0?('<span class="free">'+L('free')+'</span>'):esc(p)+' LKR'; }
+
+let view='install', plat='android', openFaq=-1, sel=0, sec='otel', detSec='otel', debtOpen=false, bfTime='08:30', faqShow=false, dietFilter='all', aboutOpen=false, langOpen=false;
+const ph=document.getElementById('ph');
+function hotelName(){ return (cfg().hotel && cfg().hotel.name) || 'Отель'; }
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }
+function go(v){ view=v; render(); }
+function greeting(){ const h=new Date().getHours(); if(h<12)return L('gm'); if(h<18)return L('gd'); return L('ge'); }
+
+function render(){
+  let html, home=false;
+  if(view==='install') html=vInstall();
+  else if(view==='login') html=vLogin();
+  else if(view==='detail') html=vDetail();
+  else if(view==='cat') html=vCat();
+  else { html=vHome(); home=true; }
+  ph.innerHTML=html+(langOpen?langSheet():'');
+  if(home) notifyDone();
+  wire();
+}
+function langSheet(){
+  const langs=(cfg().langs&&cfg().langs.length)?cfg().langs:['si','en','ru'];
+  return `<div class="sheetwrap" data-close><div class="sheet" id="sheet">
+    <div class="h" style="text-align:center;margin:2px 0">${L('step0')}</div>
+    <div class="chips" style="justify-content:center">${langs.map(l=>`<button class="chip${curLang()===l?' on':''}" data-pl="${l}">${LANG[l]||l}</button>`).join('')}</div>
+    <button class="btn bo" data-close>${L('close')}</button>
+  </div></div>`;
+}
+function bar(title,sub,back,showLang){
+  return `<div class="ab">${leaf}${back?`<button class="bk" id="back">←</button>`:''}<div style="flex:1"><small>${esc(sub)}</small><b>${esc(title)}</b></div>${showLang?`<button class="lng" id="lng">🌐 ${curLang().toUpperCase()}</button>`:''}</div>`;
+}
+function vInstall(){
+  const langs=(cfg().langs&&cfg().langs.length)?cfg().langs:['si','es','fr','ru','en','de','ar','zh','ja'];
+  return bar(L('installTitle'),'HotelServe · 1')+`<div class="bd">
+    <div class="lbl">${L('step0')}</div>
+    <div class="chips">${langs.map(l=>`<button class="chip${curLang()===l?' on':''}" data-lang="${l}">${LANG[l]}</button>`).join('')}</div>
+    <div class="mut">${L('intro')}</div>
+    <div class="lbl">${L('whichphone')}</div>
+    <div class="chips"><button class="chip${plat==='android'?' on':''}" data-plat="android">🤖 Android</button><button class="chip${plat==='ios'?' on':''}" data-plat="ios">🍏 iPhone</button></div>
+    <div class="card" id="instr" style="padding:14px"></div>
+    <button class="btn bp" id="ok">${L('ok')}</button>
+  </div>`;
+}
+function instrText(){ return plat==='android'?L('androidInstr'):L('iosInstr'); }
+function vLogin(){
+  return bar(L('signin'),hotelName(),false,true)+`<div class="bd" style="justify-content:center;gap:16px">
+    <div class="h">${L('welcome')} ${esc(hotelName())}</div>
+    <div class="mut">${L('loginHint')}</div>
+    <div class="lbl">${L('login')}</div><input class="fld" value="room-201">
+    <div class="lbl">${L('password')}</div><input class="fld" type="password" value="123456">
+    <button class="btn bp" id="login">${L('enter')}</button>
+    <div class="mut" style="text-align:center">${L('qrLine')}</div>
+    <div class="card" style="background:#EAF3DD;border-color:#d2e6bf;padding:14px"><b class="nm">${L('family')}</b><div class="mut">${L('familySub')}</div></div>
+  </div>`;
+}
+function myOrders(){ return orders().filter(o=>o.room===ROOM).sort((a,b)=>b.ts-a.ts); }
+function debt(){ return myOrders().filter(o=>o.status==='done'&&!o.paid).reduce((n,o)=>n+num(o.price),0); }
+function statusTag(o){
+  if(o.status==='new') return '<span class="tag t-new">'+L('stNew')+'</span>';
+  if(o.status==='accepted') return '<span class="tag t-acc">'+L('stAcc')+esc(o.offer||'')+'</span>';
+  return '<span class="tag t-done">'+L('stDone')+'</span>';
+}
+const TILES=[
+ ['otel','bell','linear-gradient(135deg,#1FB06C 0%,#0B8E86 55%,#0C7C7C 100%)'],
+ ['rest','dish','linear-gradient(135deg,#F0B24A 0%,#E08235 55%,#C8662C 100%)'],
+ ['bf','cup','linear-gradient(135deg,#3CC07E 0%,#17A06A 55%,#0F8E74 100%)'],
+ ['ext','car','linear-gradient(135deg,#2FB4CC 0%,#2186B4 55%,#1E6FA8 100%)']
+];
+function heroHeader(d){
+  const photo=(cfg().hotel&&cfg().hotel.photo)||'';
+  const cover = photo ? `<img src="${esc(photo)}" alt="">` : `<div class="coverph"><svg viewBox="0 0 92 132"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg><span>${L('photoHint')}</span></div>`;
+  return `<div class="topbar">
+    <svg class="tbleaf" viewBox="0 0 92 132"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg>
+    <div class="tbname">${esc(hotelName())}</div>
+    <button class="ic" id="lng" title="RU/EN">🌐</button>
+    <button class="ic" id="wallet">💳${d>0?'<i class="badge"></i>':''}</button>
+  </div>
+  <div class="cover">${cover}<div class="scrim"></div><div class="roompill">${L('roomN')} ${ROOM}</div><div class="cap"><small>${greeting()}</small><b>${esc(hotelName())}</b></div></div>`;
+}
+function tilesGrid(){
+  const gp=(cfg().groupPhotos)||{};
+  return `<div class="tiles">`+TILES.map(t=>{ const ph=gp[t[0]]; return `<button class="tile${ph?' tphoto':''}" data-sec="${t[0]}"${ph?` style="background-image:url('${esc(ph)}');background-size:cover;background-position:center"`:''}><span class="tic">${ic(t[1])}</span><span class="tn">${L('sec'+cap(t[0]))}</span></button>`; }).join('')+`</div>`;
+}
+function myReqBlock(){
+  const mine=myOrders(); if(!mine.length) return '';
+  return '<div class="lbl" style="margin-top:4px">'+L('myReq')+'</div>'+mine.map(o=>`<div class="card" style="padding:13px"><div class="row"><span style="font-size:24px">${o.emoji||'🛎️'}</span><div class="nm" style="flex:1">${esc(o.name)}</div><div class="price">${priceLabel(o.price)}</div></div><div style="display:flex;align-items:center;gap:8px">${statusTag(o)}${o.status==='new'?`<button class="cancelbtn" data-cancel="${o.id}">${L('cancel')}</button>`:''}</div></div>`).join('');
+}
+function vHome(){
+  const d=debt();
+  return heroHeader(d)+`<div class="bd">
+    ${tilesGrid()}
+    ${myReqBlock()}
+    ${faqBlock()}
+    ${aboutBlock()}
+  </div>`+(debtOpen?debtSheet(d):'')+(aboutOpen?aboutSheet():'');
+}
+function debtSheet(d){
+  return `<div class="sheetwrap" data-close><div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="lbl">${L('wallet')}</div>
+    <div class="debtbig">${d.toLocaleString('ru')} LKR</div>
+    <div class="mut">${d>0?('≈ $'+Math.round(d/310)+' · '+L('cash')):L('noDebt')}</div>
+    ${d>0?`<button class="btn bp" id="paid">${L('paid')}</button>`:''}
+    <button class="btn bo" data-close>${L('close')}</button>
+  </div></div>`;
+}
+function itemCard(it,cat,i){
+  const free=num(it.price)===0;
+  const dietb = it.diet&&DIET[it.diet]?`<span class="diet diet-${it.diet}">${DIET[it.diet].t}</span>`:'';
+  const cov = it.photo ? `<div class="cov" style="height:132px" data-detail="${i}">${dietb}<img src="${esc(it.photo)}" style="width:100%;height:100%;object-fit:cover" alt=""></div>` : `<div class="cov" style="height:132px;background:linear-gradient(135deg,${it.tint},${it.tint}bb)" data-detail="${i}">${dietb}<span>${it.e||'🛎️'}</span></div>`;
+  return `<div class="card">${cov}
+    <div class="cardbody">
+      <div class="nm" data-detail="${i}" style="cursor:pointer">${esc(it.name)}</div>
+      <div class="mut">${esc(it.short||'')}</div>
+      ${it.long?`<button class="morelink" data-detail="${i}">${L('more')} →</button>`:''}
+      <div class="cardfoot"><div class="price">${priceLabel(it.price)}</div>
+      <button class="btn bp sm" data-add data-name="${esc(it.name)}" data-price="${esc(it.price||'0')}" data-emoji="${it.e||''}" data-cat="${cat}">${L('order')}</button></div>
+    </div></div>`;
+}
+function catBf(){
+  const times=['07:30','08:30','09:30'];
+  return `<div class="mut">${L('bfHint')}</div>
+    <div class="lbl">${L('chooseTime')}</div>
+    <div class="chips" id="bftimes">${times.map(t=>`<button class="chip${bfTime===t?' on':''}" data-bftime="${t}">${t}</button>`).join('')}</div>
+    ${DEMO.bf.map((it,i)=>itemCard(it,'завтрак',i)).join('')}
+    <button class="btn bo" data-bfno>${L('notNeeded')}</button>`;
+}
+function catExt(){
+  const cards=DEMO.ext.map((it,i)=>itemCard(it,'сторонние',i)).join('');
+  return `<div class="mut">${L('extDesc')}</div>
+    ${cards}
+    <div class="lbl" style="margin-top:8px">${L('extOther')}</div>
+    <input class="fld" id="x_name" placeholder="${L('extWhat')}">
+    <input class="fld" id="x_phone" placeholder="${L('extPhone')}">
+    <div class="lbl">${L('extContact')}</div>
+    <div class="chips"><button class="chip on" data-msg="wa">WhatsApp</button><button class="chip" data-msg="tg">Telegram</button><button class="chip" data-msg="no">${L('justCall')}</button></div>
+    <button class="btn bp" id="x_send">${L('extSend')}</button>`;
+}
+function vCat(){
+  let body='';
+  if(sec==='rest'){
+    const filters=[['all','Все'],['veg','🥬 Вег'],['vegan','🌱 Веган'],['meat','🥩 Мясо'],['fish','🐟 Рыба']];
+    const fchips='<div class="chips">'+filters.map(f=>`<button class="chip${dietFilter===f[0]?' on':''}" data-diet="${f[0]}">${f[1]}</button>`).join('')+'</div>';
+    const items=DEMO.rest.filter(it=>dietFilter==='all'||it.diet===dietFilter);
+    body=`<div class="mut">${L('restHead')}</div>`+fchips+(items.length?items.map(it=>itemCard(it,'ресторан',DEMO.rest.indexOf(it))).join(''):'<div class="mut" style="text-align:center;padding:14px">В этой категории пока нет блюд.</div>');
+  }
+  else if(sec==='bf') body=catBf();
+  else if(sec==='ext') body=catExt();
+  else body=getOtel().map((it,i)=>itemCard(it,'отель',i)).join('');
+  return bar(L('sec'+cap(sec)),hotelName(),true,true)+`<div class="bd">${body}</div>`;
+}
+function vDetail(){
+  const list=getList(detSec); const s=list[sel]||list[0];
+  const oc=ORDERCAT[detSec]||'отель';
+  return bar(s.name,hotelName(),true,true)+`<div class="bd">
+    <div class="cov" style="height:190px;background:linear-gradient(135deg,${s.tint},${s.tint}bb)"><span style="font-size:76px">${s.e}</span></div>
+    <div class="row"><div class="h" style="flex:1">${esc(s.name)}</div><div class="price" style="font-size:18px">${priceLabel(s.price)}</div></div>
+    ${s.short?`<div class="mut" style="font-weight:700;color:#3a3d49;font-size:14px">${esc(s.short)}</div>`:''}
+    ${s.long?`<div class="mut">${esc(s.long)}</div>`:''}
+    <button class="btn bp" data-add data-name="${esc(s.name)}" data-price="${esc(s.price||'0')}" data-emoji="${s.e||''}" data-cat="${oc}">${L('order')}</button>
+  </div>`;
+}
+function faqBlock(){
+  const faq=(cfg().faq&&cfg().faq.length)?cfg().faq:DEMO.faq;
+  if(!faq.length) return '';
+  return `<button class="faqtoggle" id="faqtoggle"><span>${L('faqTitle')}</span><span class="faqpm">${faqShow?'−':'+'}</span></button>`+(faqShow?'<div class="faqlist">'+faq.map((f,i)=>`<div class="faqc"><button class="faqq" data-faq="${i}"><span style="flex:1">${esc(f.q)}</span><span class="faqpm">${openFaq===i?'−':'+'}</span></button>${openFaq===i?`<div class="faqa">${esc(f.a)}</div>`:''}</div>`).join('')+'</div>':'');
+}
+function aboutBlock(){ return '<button class="aboutlink" id="aboutopen">'+L('aboutTitle')+'</button>'; }
+function aboutSheet(){
+  const a=cfg().about||{};
+  const row=(label,val)=> val?`<div><div class="lbl">${label}</div><div class="atext">${esc(val)}</div></div>`:'';
+  return `<div class="sheetwrap" data-close><div class="sheet" id="sheet">
+    <div class="h" style="text-align:center;margin:2px 0">${L('aboutTitle')}</div>
+    <div style="text-align:center;font-weight:800;color:#0E7F4E;font-size:15px">HotelServe${a.version?' · '+esc(a.version):''}</div>
+    ${row(L('abLicense'),a.license)}
+    ${row(L('abDev'),(a.developer||'')+(a.contact?' · '+a.contact:''))}
+    ${row(L('abTerms'),a.terms)}
+    <button class="btn bo" data-close>${L('close')}</button>
+  </div></div>`;
+}
+function notifyDone(){
+  const c=cstate(); const seen=c.seenDone||[];
+  const fresh=myOrders().filter(o=>o.status==='done'&&seen.indexOf(o.id)<0);
+  if(fresh.length){ toast(L('tDone')+fresh[0].name); c.seenDone=seen.concat(fresh.map(o=>o.id)); csave(c); }
+}
+function addOrder(o){ const a=orders(); a.push(Object.assign({id:Date.now()+Math.floor(Math.random()*1000),room:ROOM,cat:'отель',status:'new',offer:'',ts:Date.now()},o)); osave(a); }
+function wire(){
+  const b=document.getElementById('back'); if(b) b.onclick=()=>{ if(view==='detail') go('cat'); else if(view==='cat') go('home'); else if(view==='login') go('install'); else go('home'); };
+  const lng=document.getElementById('lng'); if(lng) lng.onclick=()=>{ langOpen=true; render(); };
+  document.querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>{ setLang(x.dataset.pl); langOpen=false; render(); });
+  const wal=document.getElementById('wallet'); if(wal) wal.onclick=()=>{ debtOpen=true; render(); };
+  const abo=document.getElementById('aboutopen'); if(abo) abo.onclick=()=>{ aboutOpen=true; render(); };
+  document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>{ debtOpen=false; aboutOpen=false; langOpen=false; render(); });
+  const sh=document.getElementById('sheet'); if(sh) sh.onclick=e=>e.stopPropagation();
+  const p=document.getElementById('paid'); if(p) p.onclick=()=>{ toast(L('tPaid')); debtOpen=false; render(); };
+  document.querySelectorAll('[data-sec]').forEach(x=>x.onclick=()=>{ sec=x.dataset.sec; go('cat'); });
+  document.querySelectorAll('[data-detail]').forEach(x=>x.onclick=()=>{ sel=+x.dataset.detail; detSec=sec; go('detail'); });
+  document.querySelectorAll('[data-diet]').forEach(x=>x.onclick=()=>{ dietFilter=x.dataset.diet; render(); });
+  document.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{
+    const c=x.dataset.cat; let name=x.dataset.name;
+    if(c==='завтрак'){ name='Завтрак · '+name+' · '+bfTime; }
+    addOrder({ name:name, price:x.dataset.price||'0', emoji:x.dataset.emoji||'', cat:(c||'отель') });
+    go('home'); toast(c==='ресторан'?L('tOrdered'):(c==='завтрак'?L('tBfOk'):L('tSent')));
+  });
+  document.querySelectorAll('[data-bftime]').forEach(x=>x.onclick=()=>{ bfTime=x.dataset.bftime; document.querySelectorAll('[data-bftime]').forEach(y=>y.classList.remove('on')); x.classList.add('on'); });
+  const bfno=document.querySelector('[data-bfno]'); if(bfno) bfno.onclick=()=>{ toast(L('tBfNo')); };
+  document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{ setLang(x.dataset.lang); render(); });
+  document.querySelectorAll('[data-plat]').forEach(x=>x.onclick=()=>{plat=x.dataset.plat;render();});
+  const ins=document.getElementById('instr'); if(ins) ins.innerHTML=instrText();
+  const ok=document.getElementById('ok'); if(ok) ok.onclick=()=>go('login');
+  const lg=document.getElementById('login'); if(lg) lg.onclick=()=>go('home');
+  document.querySelectorAll('[data-msg]').forEach(x=>x.onclick=()=>{ document.querySelectorAll('[data-msg]').forEach(y=>y.classList.remove('on')); x.classList.add('on'); });
+  const xs=document.getElementById('x_send'); if(xs) xs.onclick=()=>{ const nm=(document.getElementById('x_name')||{}).value||L('extHead'); const phone=(document.getElementById('x_phone')||{}).value||''; if(!phone){ toast(L('tExtPhone')); return; } addOrder({name:nm+' ('+L('secExt')+')',price:'0',emoji:'🚕',cat:'сторонние',phone:phone}); go('home'); toast(L('tExtSent')); };
+  document.querySelectorAll('[data-cancel]').forEach(x=>x.onclick=()=>{ const id=+x.dataset.cancel; osave(orders().filter(o=>!(o.room===ROOM&&o.id===id))); toast(L('tCancel')); render(); });
+  const ftog=document.getElementById('faqtoggle'); if(ftog) ftog.onclick=()=>{ faqShow=!faqShow; if(!faqShow) openFaq=-1; render(); };
+  document.querySelectorAll('[data-faq]').forEach(x=>x.onclick=()=>{ const i=+x.dataset.faq; openFaq = openFaq===i?-1:i; render(); });
+}
+window.addEventListener('focus', ()=>{ if(view==='home') render(); });
+window.addEventListener('storage', ()=>{ if(view==='home'||view==='cat'||view==='detail') render(); });
+(function(){ const m=location.search.match(/[?&]qr=([^&]+)/); if(m){ try{ atob(decodeURIComponent(m[1])); view='home'; }catch(e){} } })();
+// На время активной разработки кэш отключён: снимаем старый service worker и чистим кэши, чтобы правки были видны сразу.
+if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); }
+if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); }
+render();
+</script>
+</body>
+</html>
