@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HotelServe — персонал</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:#15351D;display:flex;justify-content:center}
+.ph{width:100%;max-width:430px;min-height:100vh;background:#F2F0D6;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.ab{position:relative;overflow:hidden;background:linear-gradient(135deg,#15592F,#1C6B3A);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:11px}
+.ab small{opacity:.9;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;display:block}
+.ab b{font-size:17px;font-weight:800}
+.plm{position:absolute;right:-14px;top:-18px;width:86px;color:#fff;opacity:.15;transform:rotate(20deg)}
+.logout{background:rgba(255,255,255,.18);border:0;color:#fff;font-family:inherit;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;cursor:pointer}
+.rolebar{padding:9px 16px 0;font-size:12.5px;color:#5E7A5F;font-weight:600}
+.rolebar b{color:#15592F}
+.tabs{display:flex;gap:7px;padding:12px 14px 0;flex-wrap:wrap}
+.tb{border:0;border-radius:11px;padding:9px 12px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#e3e8cd;color:#5E7A5F}
+.tb.on{background:#15592F;color:#fff}
+.bd{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:auto}
+.h{font-size:18px;font-weight:800;margin:0}
+.mut{font-size:13px;color:#5E7A5F;font-weight:500;line-height:1.45}
+.lbl{font-size:11px;font-weight:800;color:#7E8E6B;text-transform:uppercase;letter-spacing:.4px}
+.fld{border:1px solid #cfd8c6;background:#fff;border-radius:12px;padding:12px;font-size:15px;font-weight:600;font-family:inherit;width:100%}
+.card{border:1px solid #e7ebcf;background:#fff;border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px}
+.row{display:flex;align-items:center;gap:11px}
+.th{width:46px;height:46px;border-radius:12px;flex:none;background:linear-gradient(135deg,#d6e8bf,#eee0ad);display:flex;align-items:center;justify-content:center}
+.th svg{width:26px;height:26px;color:#15592F}
+.nm{font-size:15px;font-weight:700}
+.pr{font-size:14px;font-weight:800;color:#15592F;margin-left:auto}
+.rm{font-size:12px;font-weight:700;color:#1B5FA8;background:#E3EFFB;border-radius:999px;padding:2px 9px}
+.btn{border:0;border-radius:13px;padding:12px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;width:100%}
+.bp{background:#1E7A42;color:#fff}.ba{background:#D99A2B;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid #cfe0b8;background:#fff;color:#2F4A33;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;align-self:flex-start}
+.t-acc{background:#E3EFFB;color:#1B5FA8}.t-done{background:#E3F5EC;color:#11663F}
+.cat{font-size:11px;font-weight:800;color:#8a6d2b;background:#F6ECCF;border-radius:999px;padding:2px 9px}
+.empty{text-align:center;color:#8a9778;font-weight:600;padding:30px 0}
+.err{color:#C0392B;font-weight:700;font-size:13px;display:none}
+.toast{position:absolute;left:16px;right:16px;bottom:16px;background:#15351D;color:#fff;padding:13px 16px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="ph" id="ph"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CFG='hotelcfg-v1', ORD='hotelorders-v1', STF='hotelstaff-v1';
+function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
+function orders(){ try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
+function osave(a){ localStorage.setItem(ORD, JSON.stringify(a)); }
+function sstate(){ try{ return JSON.parse(localStorage.getItem(STF)||'{}'); }catch(e){ return {}; } }
+function ssave(s){ localStorage.setItem(STF, JSON.stringify(s)); }
+const BASE={food:'<path d="M13 11v9a4 4 0 0 0 8 0v-9M17 11v26"/><path d="M34 11c-3 0-5 5-5 11h5zM34 22v15"/>',drink:'<path d="M15 14h18l-2 18a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z"/><path d="M19 14c1-3 9-3 10 0"/>',brk:'<path d="M13 22h17v6a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8z"/><path d="M30 23h3a4 4 0 0 1 0 8h-3"/><path d="M18 12c-2 2 2 3 0 5M24 12c-2 2 2 3 0 5"/>',laundry:'<path d="M19 11l-8 5 3.5 6 4-2.5V37h15V19.5l4 2.5 3.5-6-8-5h-4.5a4 4 0 0 1-8 0z"/>',clean:'<path d="M20 21h9v15a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3z"/><path d="M20 21v-5h5v5M25 13h7M25 16.5h5"/>',linen:'<path d="M9 20v17M9 30h30v7M39 37V28a4 4 0 0 0-4-4H20v6"/><rect x="12" y="25" width="7" height="5" rx="2"/>',car:'<path d="M12 31l3-9a3 3 0 0 1 3-2h12a3 3 0 0 1 3 2l3 9"/><path d="M9 31h30v6h-4M9 37v-6"/><circle cx="16" cy="37" r="2.4"/><circle cx="32" cy="37" r="2.4"/>',spa:'<path d="M24 37c-9 0-14-5-14-5s4-7 14-7 14 7 14 7-5 5-14 5z"/>'};
+function svg(id){return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+(BASE[id]||BASE.food)+'</svg>';}
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const leaf='<svg class="plm" viewBox="0 0 92 132" aria-hidden="true"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/><path d="M46 10V124" stroke="#fff" stroke-width="3" stroke-opacity=".5"/></svg>';
+const TIMES=['15 мин','30 мин','1 час','2 часа','4 часа','6 часов','завтра утром','сегодня к вечеру','завтра к вечеру'];
+const CATLABEL={'отель':'Услуги отеля','ресторан':'Ресторан','завтрак':'Завтрак/ужин','сторонние':'Сторонние'};
+
+const ph=document.getElementById('ph');
+function hotelName(){ return (cfg().hotel && cfg().hotel.name) || 'Отель'; }
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1700); }
+
+/* ---- аккаунты и роли ---- */
+function accounts(){
+  const c=cfg(); const out=[];
+  if(c.admin && c.admin.login) out.push({login:c.admin.login, pwd:c.admin.pwd, role:'Админ', name:'Администратор'});
+  (c.staff||[]).forEach(s=>{ if(s.login) out.push({login:s.login, pwd:s.pwd, role:s.role, name:s.name}); });
+  return out;
+}
+function routedRole(o){
+  if(o.role) return o.role;
+  const r=(cfg().routing && cfg().routing.rules) || [];
+  const byIdx=i=>(r[i] && r[i].role) || 'Ресепшн';
+  const cat=o.cat||'отель';
+  if(cat==='ресторан') return byIdx(2);
+  if(cat==='завтрак')  return byIdx(1);
+  if(cat==='сторонние')return byIdx(4);
+  return byIdx(0); // услуги по отелю
+}
+function canSee(role,o){
+  if(role==='Админ') return true;
+  const recAll = !cfg().routing || cfg().routing.receptionAll!==false;
+  if(role==='Ресепшн' && recAll) return true;
+  return routedRole(o)===role;
+}
+
+/* ---- вход ---- */
+function loginView(){
+  const logins=accounts().map(a=>a.login).filter(Boolean);
+  return `<div class="ab">${leaf}<div><small>HotelServe · ${esc(hotelName())}</small><b>Вход для персонала</b></div></div>
+   <div class="bd">
+    <div class="card">
+      <div class="lbl">Логин</div><input class="fld" id="in_login" autocomplete="username" placeholder="например, staff-1">
+      <div class="lbl">Пароль</div><input class="fld" id="in_pwd" type="password" autocomplete="current-password" placeholder="пароль">
+      <button class="btn bp" id="do_login">Войти</button>
+      <div class="err" id="login_err">Неверный логин или пароль</div>
+    </div>
+    <div class="mut">Доступные логины: <b>${logins.length?logins.map(esc).join(', '):'— создайте в конструкторе → «Персонал»'}</b>.<br>Логины и пароли задаются в конструкторе (вкладки «Персонал» и «Отель»).</div>
+   </div>`;
+}
+function wireLogin(){
+  const run=()=>{
+    const l=(document.getElementById('in_login').value||'').trim();
+    const p=(document.getElementById('in_pwd').value||'');
+    const a=accounts().find(x=>x.login===l && String(x.pwd)===p);
+    if(!a){ document.getElementById('login_err').style.display='block'; return; }
+    const s=sstate(); s.auth={login:a.login,role:a.role,name:a.name}; s.tab='all'; ssave(s); render();
+    toast('Вход выполнен · '+(a.name||a.role));
+  };
+  document.getElementById('do_login').onclick=run;
+  document.getElementById('in_pwd').addEventListener('keydown',e=>{ if(e.key==='Enter') run(); });
+}
+
+/* ---- доска заявок ---- */
+function render(){
+  const auth=sstate().auth;
+  if(!auth){ ph.innerHTML=loginView(); wireLogin(); return; }
+  const role=auth.role;
+  const isRec=(role==='Ресепшн'||role==='Админ');
+  const tab=sstate().tab||'all';
+  const visible=orders().filter(o=>canSee(role,o)).sort((a,b)=>a.ts-b.ts);
+  notifyNew(visible);
+
+  let body;
+  if(tab==='долги' && isRec){
+    body=debtsView(visible);
+  } else {
+    let list=visible;
+    if(isRec && tab!=='all') list=visible.filter(o=>(o.cat||'отель')===tab);
+    body=list.length ? list.map(cardFor).join('') : '<div class="empty">Заявок для вас пока нет.<br>Как гость закажет — появится здесь.</div>';
+  }
+
+  let tabsHtml='';
+  if(isRec){
+    const t=(k,l)=>`<button class="tb${tab===k?' on':''}" data-tab="${k}">${l}</button>`;
+    tabsHtml=`<div class="tabs">${t('all','Все')}${t('отель','Отель')}${t('ресторан','Ресторан')}${t('сторонние','Сторонние')}${t('долги','Долги')}</div>`;
+  }
+  ph.innerHTML=`<div class="ab">${leaf}<div style="flex:1;min-width:0"><small>Персонал · ${esc(hotelName())}</small><b>${esc(auth.name||role)}</b></div><button class="logout" id="logout">Выход</button></div>
+    <div class="rolebar">Роль: <b>${esc(role)}</b>${isRec?' · видит все заявки':' · только свои заявки'}</div>
+    ${tabsHtml}
+    <div class="bd">${body}</div>`;
+  wire();
+}
+function debtsView(visible){
+  const done=orders().filter(o=>o.status==='done'&&!o.paid);
+  const byRoom={}; done.forEach(o=>{ byRoom[o.room]=(byRoom[o.room]||0)+(parseInt(String(o.price).replace(/\D/g,''))||0); });
+  const rooms=Object.keys(byRoom).filter(r=>byRoom[r]>0);
+  if(!rooms.length) return '<div class="empty">Долгов нет.</div>';
+  return rooms.map(r=>`<div class="card"><div class="row"><span class="rm">комната ${esc(r)}</span><div class="pr">${byRoom[r].toLocaleString('ru')} LKR</div></div><button class="btn ba" data-pay="${esc(r)}">Погасить (наличными)</button></div>`).join('');
+}
+function cardFor(o){
+  const head=`<div class="row"><div class="th">${svg(o.icon||'food')}</div><div style="min-width:0;flex:1"><div class="nm">${esc(o.name)}</div><span class="rm">комната ${esc(o.room)}</span></div><div class="pr">${esc(o.price)} LKR</div></div><div><span class="cat">${esc(CATLABEL[o.cat||'отель']||'Услуга')} → ${esc(routedRole(o))}</span></div>`;
+  if(o.status==='new'){
+    return `<div class="card">${head}<div class="lbl">Откликнуться — через сколько</div><div class="chips">${TIMES.map(t=>`<button class="chip" data-acc="${o.id}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+  }
+  if(o.status==='accepted'){
+    return `<div class="card">${head}<span class="tag t-acc">принято · ${esc(o.offer||'')}</span><button class="btn bp" data-done="${o.id}">✓ Услуга оказана</button></div>`;
+  }
+  return `<div class="card" style="opacity:.75">${head}<span class="tag t-done">оказано ✓</span></div>`;
+}
+function notifyNew(list){
+  const s=sstate(); const seen=s.seenNew||[];
+  const fresh=list.filter(o=>o.status==='new'&&seen.indexOf(o.id)<0);
+  if(fresh.length){ toast('🔔 Новая заявка: '+fresh[0].name+' · комн. '+fresh[0].room); s.seenNew=seen.concat(fresh.map(o=>o.id)); ssave(s); }
+}
+function setStatus(id,patch){ const a=orders().map(o=>o.id==id?Object.assign(o,patch):o); osave(a); render(); }
+function wire(){
+  const lo=document.getElementById('logout'); if(lo) lo.onclick=()=>{ const s=sstate(); delete s.auth; ssave(s); render(); };
+  document.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{ const s=sstate(); s.tab=x.dataset.tab; ssave(s); render(); });
+  document.querySelectorAll('[data-acc]').forEach(x=>x.onclick=()=>{ setStatus(x.dataset.acc,{status:'accepted',offer:x.dataset.t}); toast('Отклик отправлен гостю: '+x.dataset.t); });
+  document.querySelectorAll('[data-done]').forEach(x=>x.onclick=()=>{ setStatus(x.dataset.done,{status:'done'}); toast('Гость уведомлён: услуга оказана'); });
+  document.querySelectorAll('[data-pay]').forEach(x=>x.onclick=()=>{ const r=x.dataset.pay; const a=orders().map(o=>(o.room===r&&o.status==='done')?Object.assign(o,{paid:true}):o); osave(a); toast('Долг погашен · комната '+r); render(); });
+}
+// (продакшн: тест-автологин ?as= удалён — вход только по логину и паролю)
+window.addEventListener('focus', render);
+window.addEventListener('storage', render);
+render();
+</script>
+</body>
+</html>
