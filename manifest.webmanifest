@@ -1,0 +1,12 @@
+{
+  "name": "Hotel Service (рабочее название)",
+  "short_name": "HotelServe",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F2F0D6",
+  "theme_color": "#1C6B3A",
+  "lang": "si",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

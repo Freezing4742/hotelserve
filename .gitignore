@@ -1,0 +1,8 @@
+# секреты — никогда не коммитим
+.env
+*.env
+*secret*
+*service_role*
+service-account*.json
+node_modules/
+.DS_Store
