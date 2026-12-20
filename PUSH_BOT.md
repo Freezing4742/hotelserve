@@ -5,6 +5,8 @@
 
 Код в репозитории готов. Ниже — шаги **go-live** (выполняются с доступом и секретами; **в этой сборке ничего не задеплоено**).
 
+> **Внешние исполнители** (трансфер/гид/врач — заказ им на WhatsApp/Telegram, без приложений и групп) — см. отдельный файл **`CONTRACTORS.md`**.
+
 ## Что уже в коде
 - `supabase/migrations/0003_push_and_notify.sql` — таблица `push_tokens` + RPC `upsert_push_token`.
 - `firebase-messaging-sw.js` — service worker фоновых push (проект hotelprod-e895b, ключи из `firebase-config.js`).
