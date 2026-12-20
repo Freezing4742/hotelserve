@@ -165,6 +165,34 @@ Deno.serve(async (req) => {
       } else results.contractor = "skip (внутренний заказ)";
     } catch (e) { results.contractor = "error: " + String(e); }
 
+    // (г) ПЕРСОНАЛЬНЫЙ Telegram штатного сотрудника — только ЕГО заказы (по его роли), индивидуально по галочке.
+    try {
+      const bot = Deno.env.get("TELEGRAM_BOT_TOKEN");
+      const role = routedRole(p, hotel.config?.routing);
+      const staffCfg = (hotel.config?.staff || []) as { role?: string; name?: string; tg?: string; tgOn?: boolean }[];
+      const targets = staffCfg.filter((s) => s.tg && s.tgOn && s.role === role);
+      if (bot && targets.length) {
+        const detail = `🔔 Новый заказ · ${hotel.name || "HotelServe"}\n${text}` + (p.room ? `\nКомната ${p.room}` : "");
+        const sres: Record<string, unknown> = {};
+        for (const st of targets) {
+          try {
+            const c = (await (await fetch(
+              `${SB}/rest/v1/contractors?code=eq.${encodeURIComponent(String(st.tg).toUpperCase())}&select=tg_chat_id`,
+              { headers: h },
+            )).json())[0];
+            if (c?.tg_chat_id) {
+              const tr = await fetch(`https://api.telegram.org/bot${bot}/sendMessage`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: c.tg_chat_id, text: detail }),
+              });
+              sres[st.name || st.role || "?"] = tr.ok ? "ok" : "http " + tr.status;
+            } else sres[st.name || st.role || "?"] = "no_chat (не нажал «Старт»)";
+          } catch (e) { sres[st.name || st.role || "?"] = "error: " + String(e); }
+        }
+        results.staff_telegram = sres;
+      } else results.staff_telegram = bot ? "skip (нет сотрудников с галкой для этой роли)" : "skip (нет токена бота)";
+    } catch (e) { results.staff_telegram = "error: " + String(e); }
+
     return new Response(JSON.stringify(results), { headers: { "Content-Type": "application/json" } });
   } catch (e) {
     // возвращаем 200, чтобы вебхук не устраивал повторы-шторм
