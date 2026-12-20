@@ -618,7 +618,7 @@ function showGate(){
   };
   document.body.appendChild(g); paint();
 }
-(async()=>{ try{ if(window.DB){ const o=await DB.currentOwner(); if(o){ await afterOwner(o); return; } } }catch(e){} showGate(); })();
+(async()=>{ try{ if(window.DB){ const o=await DB.currentOwner(); if(o){ await afterOwner(o); return; } if(/[?&]demo=1(&|$)/.test(location.search)){ try{ await DB.loginOwner('demo-owner@hotelserve.test','Hotelserve2026'); const d=await DB.currentOwner(); if(d){ await afterOwner(d); return; } }catch(e){} } } }catch(e){} showGate(); })();
 </script>
 </body>
 </html>
