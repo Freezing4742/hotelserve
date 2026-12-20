@@ -355,7 +355,8 @@ function rolesList(){ return (S.roles && S.roles.length) ? S.roles : ['Горн�
 function tabStaff(){
   const roles=rolesList();
   const d=S.staffDraft;
-  const list = S.staff.length? S.staff.map((s,i)=>`<div class="card" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;align-items:center;gap:8px"><b class="nm" style="flex:1">${esc(s.name)} · ${esc(s.role)}</b><button class="chip" data-staffdel="${i}" style="flex:none">${A('del')}</button></div><div class="hint" style="margin:0">${A('login_label')} <b>${esc(s.login)}</b> · ${A('pwd_label')} <b>${esc(s.pwd)}</b></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px"><input class="in" data-stafftg="${i}" value="${esc(s.tg||'')}" placeholder="${A('st_tg_ph')}" style="flex:1;min-width:130px;font-size:12.5px;padding:6px 9px"><label style="display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#2F4A33;white-space:nowrap;cursor:pointer"><input type="checkbox" data-stafftgon="${i}" ${s.tgOn?'checked':''} ${s.tg?'':'disabled'}>${A('st_tg_on')}</label><span style="font-size:11px;font-weight:800;white-space:nowrap;color:${s.tg?'#15592F':'#9aa88a'}">${s.tg?A('st_tg_yes'):A('st_tg_no')}</span></div></div>`).join('') : `<div class="hint">${A('st_empty')}</div>`;
+  const editing = Number.isInteger(d.editIdx) && d.editIdx>=0;
+  const list = S.staff.length? S.staff.map((s,i)=>`<div class="card" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;align-items:center;gap:8px"><b class="nm" style="flex:1">${esc(s.name)} · ${esc(s.role)}</b><button class="chip" data-staffedit="${i}" title="${A('cl_edit')}" style="flex:none;padding:7px 11px;font-size:15px">✎</button><button class="chip" data-staffdel="${i}" style="flex:none">${A('del')}</button></div><div class="hint" style="margin:0">${A('login_label')} <b>${esc(s.login)}</b> · ${A('pwd_label')} <b>${esc(s.pwd)}</b></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px"><input class="in" data-stafftg="${i}" value="${esc(s.tg||'')}" placeholder="${A('st_tg_ph')}" style="flex:1;min-width:130px;font-size:13.5px;padding:7px 10px"><label style="display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;color:#2F4A33;white-space:nowrap;cursor:pointer"><input type="checkbox" data-stafftgon="${i}" ${s.tgOn?'checked':''} ${s.tg?'':'disabled'}>${A('st_tg_on')}</label><span style="font-size:12px;font-weight:800;white-space:nowrap;color:${s.tg?'#15592F':'#9aa88a'}">${s.tg?A('st_tg_yes'):A('st_tg_no')}</span></div></div>`).join('') : `<div class="hint">${A('st_empty')}</div>`;
   return `<h2 class="h">${A('st_h2')}</h2><p class="sub">${A('st_sub')}</p>
     <label class="lbl">${A('st_count_lbl')} (${S.staff.length})</label>
     ${list}
@@ -364,12 +365,12 @@ function tabStaff(){
     <div class="chips">${roles.map((r,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(r)}<b data-roledel="${i}" title="${A('del')}" style="color:#c0392b;cursor:pointer;font-size:15px">×</b></span>`).join('')}</div>
     <div class="grid2" style="margin-top:6px"><div><input class="in" id="role_new" placeholder="${A('role_add_ph')}"></div><div><button class="chip" id="role_add">${A('role_add_btn')}</button></div></div>
     <div class="hint" style="margin-top:4px">${A('st_roles_hint')}</div>
-    <label class="lbl" style="margin-top:10px">${A('st_new_lbl')}</label>
+    <label class="lbl" style="margin-top:10px${editing?';color:#1E7A42':''}">${editing?A('cl_edit_title'):A('st_new_lbl')}</label>
     <input class="in" id="s_name" value="${esc(d.name)}" placeholder="${A('st_name_ph')}">
     <label class="lbl">${A('st_role_lbl')}</label><div class="chips">${roles.map(r=>`<button class="chip${d.role===r?' on':''}" data-srole="${r}">${r}</button>`).join('')}</div>
     <div class="grid2"><div><label class="lbl">${A('login')}</label><input class="in" id="s_login" value="${esc(d.login)}" placeholder="staff-1"></div><div><label class="lbl">${A('pwd')}</label><input class="in" id="s_pwd" value="${esc(d.pwd)}" placeholder="${A('st_pwd_ph')}"></div></div>
     <button class="chip" id="s_gen" style="margin-top:8px">${A('st_gen_btn')}</button>
-    <button class="add" id="s_add">${A('st_add_btn')}</button>
+    <button class="add" id="s_add">${editing?A('cl_save_btn'):A('st_add_btn')}</button>${editing?`<button class="chip" id="s_cancel" style="margin-top:7px">${A('cl_cancel')}</button>`:''}
     <div class="hint">${A('st_hint')}</div>`;
 }
 function tabRoute(){
@@ -630,8 +631,10 @@ function wire(){
   bind('s_login', el => el.oninput = e => { S.staffDraft.login = e.target.value; save(); });
   bind('s_pwd', el => el.oninput = e => { S.staffDraft.pwd = e.target.value; save(); });
   bind('s_gen', el => el.onclick = () => { const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p=''; for(let i=0;i<6;i++)p+=c[Math.floor(Math.random()*c.length)]; S.staffDraft.login='staff-'+(S.staff.length+1); S.staffDraft.pwd=p; save(); renderMid(); });
-  bind('s_add', el => el.onclick = () => { if(!S.staffDraft.name){ alert(A('st_name_alert')); return; } const d=S.staffDraft; S.staff.push({ name:d.name, role:d.role, login:d.login||('staff-'+(S.staff.length+1)), pwd:d.pwd||'0000' }); S.staffDraft={name:'',role:(rolesList()[0]||''),login:'',pwd:''}; save(); renderMid(); });
-  document.querySelectorAll('[data-staffdel]').forEach(b => b.onclick = () => { S.staff.splice(+b.dataset.staffdel,1); save(); renderMid(); });
+  bind('s_add', el => el.onclick = () => { if(!S.staffDraft.name){ alert(A('st_name_alert')); return; } const d=S.staffDraft; const rec={ name:d.name, role:d.role, login:d.login||('staff-'+(S.staff.length+1)), pwd:d.pwd||'0000' }; if(Number.isInteger(d.editIdx)&&d.editIdx>=0){ const old=S.staff[d.editIdx]||{}; rec.tg=old.tg; rec.tgOn=old.tgOn; S.staff[d.editIdx]=rec; } else { S.staff.push(rec); } S.staffDraft={name:'',role:(rolesList()[0]||''),login:'',pwd:'',editIdx:-1}; save(); renderMid(); });
+  bind('s_cancel', el => el.onclick = () => { S.staffDraft={name:'',role:(rolesList()[0]||''),login:'',pwd:'',editIdx:-1}; save(); renderMid(); });
+  document.querySelectorAll('[data-staffedit]').forEach(b => b.onclick = () => { const i=+b.dataset.staffedit, s=S.staff[i]; if(!s) return; S.staffDraft={name:s.name||'',role:s.role||(rolesList()[0]||''),login:s.login||'',pwd:s.pwd||'',editIdx:i}; save(); renderMid(); });
+  document.querySelectorAll('[data-staffdel]').forEach(b => b.onclick = () => { const i=+b.dataset.staffdel; S.staff.splice(i,1); if(S.staffDraft && S.staffDraft.editIdx===i){ S.staffDraft.editIdx=-1; } save(); renderMid(); });
   document.querySelectorAll('[data-stafftg]').forEach(el => el.onchange = e => { const i=+el.dataset.stafftg; S.staff[i].tg=(e.target.value||'').trim().toUpperCase(); if(!S.staff[i].tg) S.staff[i].tgOn=false; save(); renderMid(); });
   document.querySelectorAll('[data-stafftgon]').forEach(el => el.onchange = e => { const i=+el.dataset.stafftgon; S.staff[i].tgOn=e.target.checked; save(); renderMid(); });
   bind('role_add', el => el.onclick = () => { const inp=document.getElementById('role_new'); const v=(inp&&inp.value||'').trim(); if(!v)return; if(!S.roles)S.roles=rolesList().slice(); if(S.roles.includes(v)){alert(A('role_dup'));return;} S.roles.push(v); save(); renderMid(); });
