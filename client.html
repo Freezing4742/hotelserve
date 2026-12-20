@@ -495,7 +495,7 @@ function notifyDone(){
   const fresh=myOrders().filter(o=>o.status==='done'&&seen.indexOf(o.id)<0);
   if(fresh.length){ toast(L('tDone')+fresh[0].name); c.seenDone=seen.concat(fresh.map(o=>o.id)); csave(c); }
 }
-function addOrder(o){ const rec=Object.assign({id:Date.now()+Math.floor(Math.random()*1000),room:ROOM,cat:'отель',status:'new',offer:'',ts:Date.now()},o); const a=orders(); a.push(rec); osave(a); try{ const slug=window.DB&&DB.slugFromUrl(); if(slug) DB.placeOrder(slug, rec).catch(e=>console.error('[order]',e)); }catch(e){} }
+function addOrder(o){ const rec=Object.assign({id:Date.now()+Math.floor(Math.random()*1000),room:ROOM,cat:'отель',status:'new',offer:'',ts:Date.now()},o); const a=orders(); a.push(rec); osave(a); try{ const slug=window.DB&&DB.slugFromUrl(); if(slug) DB.placeOrder(slug, rec).then(id=>{ const arr=orders(); const it=arr.find(x=>x.id===rec.id); if(it){ it.srvId=id; osave(arr); } }).catch(e=>console.error('[order]',e)); }catch(e){} }
 function wire(){
   const b=document.getElementById('back'); if(b) b.onclick=()=>{ if(view==='detail') go('cat'); else if(view==='cat') go('home'); else if(view==='login') go('install'); else go('home'); };
   const lng=document.getElementById('lng'); if(lng) lng.onclick=()=>{ langOpen=true; render(); };
@@ -533,7 +533,8 @@ window.addEventListener('storage', ()=>{ if(view==='home'||view==='cat'||view===
 // На время активной разработки кэш отключён: снимаем старый service worker и чистим кэши, чтобы правки были видны сразу.
 if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); }
 if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); }
-(async()=>{ await loadCfg(); render(); })();
+async function syncStatuses(){ if(!window.DB) return; const arr=orders(); let ch=false; for(const o of arr){ if(o.srvId && o.status!=='done'){ try{ const r=await DB.orderStatus(o.srvId); if(r&&r.status&&r.status!==o.status){ o.status=r.status; if(r.payload&&r.payload.offer!==undefined) o.offer=r.payload.offer; ch=true; } }catch(e){} } } if(ch){ osave(arr); if(view==='home'||view==='detail'||view==='cat') render(); } }
+(async()=>{ await loadCfg(); render(); setInterval(syncStatuses,8000); })();
 </script>
 </body>
 </html>

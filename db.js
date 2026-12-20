@@ -95,6 +95,27 @@
       return data;
     },
 
+    // ——— Персонал (вход логин+PIN, увеличение 2) и статус заказа для гостя ———
+    async staffLogin(slug, login, pwd) {
+      const { data, error } = await sb.rpc('staff_login', { p_slug: slug, p_login: login, p_pwd: pwd });
+      if (error) throw error;
+      return data; // {token, hotel_id, role, name}
+    },
+    async staffOrders(token) {
+      const { data, error } = await sb.rpc('staff_orders', { p_token: token });
+      if (error) throw error;
+      return data || [];
+    },
+    async staffSetStatus(token, orderId, status, offer) {
+      const { error } = await sb.rpc('staff_set_status', { p_token: token, p_order: orderId, p_status: status, p_offer: offer == null ? null : offer });
+      if (error) throw error;
+    },
+    async orderStatus(orderId) {
+      const { data, error } = await sb.rpc('order_status', { p_order: orderId });
+      if (error) throw error;
+      return data; // {id, status, payload} или null
+    },
+
     // ——— Realtime заказов (для персонала/админа своего отеля) ———
     subscribeOrders(hotelId, onChange) {
       const ch = sb

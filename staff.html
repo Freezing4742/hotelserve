@@ -48,10 +48,16 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:
 <div class="ph" id="ph"></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="db.js"></script>
 <script>
 const CFG='hotelcfg-v1', ORD='hotelorders-v1', STF='hotelstaff-v1';
 function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
-function orders(){ try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
+let _srv=null, _orders=null, _pollT=null;
+function orders(){ if(_orders) return _orders; try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
+async function refresh(){ if(!_srv){ render(); return; } try{ const rows=await DB.staffOrders(_srv.token); _orders=rows.map(r=>Object.assign({}, r.payload||{}, {id:r.id, status:r.status, ts:r.ts, offer:(r.payload&&r.payload.offer)||''})); }catch(e){ console.error('[staff]',e); } render(); }
+function startPoll(){ clearInterval(_pollT); _pollT=setInterval(()=>{ if(_srv) refresh(); }, 5000); }
 function osave(a){ localStorage.setItem(ORD, JSON.stringify(a)); }
 function sstate(){ try{ return JSON.parse(localStorage.getItem(STF)||'{}'); }catch(e){ return {}; } }
 function ssave(s){ localStorage.setItem(STF, JSON.stringify(s)); }
@@ -105,9 +111,19 @@ function loginView(){
    </div>`;
 }
 function wireLogin(){
-  const run=()=>{
+  const run=async()=>{
     const l=(document.getElementById('in_login').value||'').trim();
     const p=(document.getElementById('in_pwd').value||'');
+    const slug=window.DB&&DB.slugFromUrl();
+    if(slug){
+      try{
+        const r=await DB.staffLogin(slug,l,p);
+        _srv={token:r.token,hotel_id:r.hotel_id,role:r.role,name:r.name};
+        try{ const h=await DB.getHotelPublic(slug); if(h&&h.config) localStorage.setItem(CFG,JSON.stringify(h.config)); }catch(e){}
+        const s=sstate(); s.auth={login:l,role:r.role,name:r.name}; s.srv=_srv; s.tab='all'; ssave(s);
+        toast('Вход выполнен · '+(r.name||r.role)); startPoll(); await refresh(); return;
+      }catch(e){ if(e&&e.message&&/bad credentials/.test(e.message)){ document.getElementById('login_err').style.display='block'; return; } /* иначе — пробуем локальный вход (бэкенд недоступен) */ }
+    }
     const a=accounts().find(x=>x.login===l && String(x.pwd)===p);
     if(!a){ document.getElementById('login_err').style.display='block'; return; }
     const s=sstate(); s.auth={login:a.login,role:a.role,name:a.name}; s.tab='all'; ssave(s); render();
@@ -169,18 +185,18 @@ function notifyNew(list){
   const fresh=list.filter(o=>o.status==='new'&&seen.indexOf(o.id)<0);
   if(fresh.length){ toast('🔔 Новая заявка: '+fresh[0].name+' · комн. '+fresh[0].room); s.seenNew=seen.concat(fresh.map(o=>o.id)); ssave(s); }
 }
-function setStatus(id,patch){ const a=orders().map(o=>o.id==id?Object.assign(o,patch):o); osave(a); render(); }
+function setStatus(id,patch){ if(_srv){ DB.staffSetStatus(_srv.token,id,patch.status,(patch.offer!==undefined?patch.offer:null)).then(refresh).catch(e=>{ console.error('[staff]',e); toast('Ошибка сети'); }); return; } const a=orders().map(o=>o.id==id?Object.assign(o,patch):o); osave(a); render(); }
 function wire(){
-  const lo=document.getElementById('logout'); if(lo) lo.onclick=()=>{ const s=sstate(); delete s.auth; ssave(s); render(); };
+  const lo=document.getElementById('logout'); if(lo) lo.onclick=()=>{ const s=sstate(); delete s.auth; delete s.srv; ssave(s); _srv=null; _orders=null; clearInterval(_pollT); render(); };
   document.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{ const s=sstate(); s.tab=x.dataset.tab; ssave(s); render(); });
   document.querySelectorAll('[data-acc]').forEach(x=>x.onclick=()=>{ setStatus(x.dataset.acc,{status:'accepted',offer:x.dataset.t}); toast('Отклик отправлен гостю: '+x.dataset.t); });
   document.querySelectorAll('[data-done]').forEach(x=>x.onclick=()=>{ setStatus(x.dataset.done,{status:'done'}); toast('Гость уведомлён: услуга оказана'); });
-  document.querySelectorAll('[data-pay]').forEach(x=>x.onclick=()=>{ const r=x.dataset.pay; const a=orders().map(o=>(o.room===r&&o.status==='done')?Object.assign(o,{paid:true}):o); osave(a); toast('Долг погашен · комната '+r); render(); });
+  document.querySelectorAll('[data-pay]').forEach(x=>x.onclick=()=>{ const r=x.dataset.pay; if(_srv){ orders().filter(o=>o.room===r&&o.status==='done').forEach(o=>DB.staffSetStatus(_srv.token,o.id,'paid',null).catch(()=>{})); setTimeout(refresh,400); toast('Долг погашен · комната '+r); return; } const a=orders().map(o=>(o.room===r&&o.status==='done')?Object.assign(o,{paid:true}):o); osave(a); toast('Долг погашен · комната '+r); render(); });
 }
 // (продакшн: тест-автологин ?as= удалён — вход только по логину и паролю)
-window.addEventListener('focus', render);
+window.addEventListener('focus', ()=>{ if(_srv) refresh(); else render(); });
 window.addEventListener('storage', render);
-render();
+(function(){ const s0=sstate(); if(s0.srv){ _srv=s0.srv; startPoll(); refresh(); } else { render(); } })();
 </script>
 </body>
 </html>
