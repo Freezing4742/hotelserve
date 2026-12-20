@@ -68,8 +68,10 @@ def verify(headers, body):
 
 
 def client_ip(h):
-    # Apache (mod_proxy) кладёт адрес посетителя в X-Forwarded-For; берём первый.
-    return (h.headers.get("X-Forwarded-For", "").split(",")[0].strip()) or h.client_address[0]
+    # Apache (mod_proxy) ДОПИСЫВАЕТ реальный адрес посетителя в конец X-Forwarded-For;
+    # начало заголовка может подделать сам клиент, поэтому берём ПОСЛЕДНИЙ адрес.
+    xff = [p.strip() for p in h.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
+    return xff[-1] if xff else h.client_address[0]
 
 
 class H(BaseHTTPRequestHandler):
