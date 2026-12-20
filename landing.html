@@ -68,8 +68,9 @@
     </div>
     <div class="hdr">
       <div class="lang">
-        <button class="lb on" data-l="ru">РУ</button>
         <button class="lb" data-l="en">EN</button>
+        <button class="lb" data-l="si">සිං</button>
+        <button class="lb" data-l="ru">РУ</button>
       </div>
       <a class="cta" href="./index.html" data-t="navReg">Войти в кабинет</a>
     </div>
@@ -192,6 +193,27 @@ const T={
   chP:'This is a charitable initiative to develop the infrastructure of the private hotel business in Sri Lanka. Our goal is for a small family hotel to serve guests at the level of large chains. We don’t charge for the service.',
   ctaH:'Ready to try?', btnReg2:'Register your hotel →',
   foot:'HotelServe · a charity project · Digital Decision JSC'
+ },
+ si:{
+  navReg:'කැබිනට් එකට පිවිසෙන්න', badge:'පුණ්‍ය ව්‍යාපෘතියක් · හෝටල් සඳහා නොමිලේ',
+  h1:'ඔබේ හෝටලය සඳහා ඩිජිටල් සේවාව',
+  lead:'ආගන්තුකයා කාමරයේ සිටම සේවා ඇණවුම් කරයි, කාර්ය මණ්ඩලය ක්ෂණිකව ඉල්ලීම ලබා ගනී, බාහිර හවුල්කරුවන්ට Telegram හරහා. මිල අධික පද්ධති හෝ යෙදුම් ස්ථාපනය නැතිව.',
+  btnReg:'ඔබේ හෝටලය ලියාපදිංචි කරන්න →', btnDemo:'ආගන්තුක දැක්ම බලන්න',
+  whatH:'මෙය කුමක්ද',
+  whatP:'HotelServe යනු කුඩා පෞද්ගලික හෝටල් සඳහා උපකාර කරන ලාභ නොලබන ව්‍යාපෘතියකි. සාමාන්‍යයෙන් විශාල ජාල සඳහා පමණක් ලැබෙන නවීන ඩිජිටල් යටිතල පහසුකම් අපි කුඩා හෝටල්වලට නොමිලේ ලබා දෙමු.',
+  howH:'එය ක්‍රියා කරන ආකාරය', howP:'භූමිකා තුනක්, එක් පොදු සේවාවක් — ස්ථාපනය කිරීමට කිසිවක් නැත.',
+  c1h:'ආගන්තුකයා', c1p:'කාමරයේ QR කේතය ස්කෑන් කර සේවා, ආහාර, ප්‍රවාහන ඇණවුම් කරයි. පිවිසුමක් නැතිව, තම භාෂාවෙන්.',
+  c2h:'කාර්ය මණ්ඩලය', c2p:'තත්‍ය කාලීනව ඉල්ලීම් දකියි, ප්‍රතිචාර දක්වා සම්පූර්ණ බව සලකුණු කරයි. සෑම අංශයකටම තම භූමිකාව.',
+  c3h:'බාහිර හවුල්කරුවන්', c3p:'ප්‍රවාහනය, මාර්ගෝපදේශක, වෛද්‍ය — කේතයකින් Telegram හරහා ඇණවුම් ලබා ගනී. යෙදුම් හෝ කණ්ඩායම් නැත.',
+  setH:'ඔබේ හෝටලය සම්බන්ධ කරන ආකාරය', setP:'මිනිත්තු කිහිපයක් ගතවේ — සියල්ල කැබිනට් එකේ ඔබම කරන්න.',
+  s1h:'ගිණුමක් සාදන්න', s1p:'කැබිනට් එක විවෘත කර ඊමේල් සහ මුරපදයෙන් හිමිකරු ගිණුමක් සාදන්න.',
+  s2h:'ඔබේ හෝටලය පුරවන්න', s2p:'සේවා, කාමර, කාර්ය මණ්ඩලය, මෙනුව — සරල සාදනයකින්, සංවර්ධකයෙකු නැතිව.',
+  s3h:'QR කේත සහ සබැඳි ලබා ගන්න', s3p:'«ප්‍රවේශ» පටිත්තේ — කාමර සඳහා QR කාඩ්පත් සහ කාර්ය මණ්ඩල සබැඳි සූදානම්.',
+  s4h:'කාමරවල තබන්න', s4p:'ආගන්තුකයෝ කාඩ්පත ස්කෑන් කර ඇණවුම් ආරම්භ කරයි. අවසන්.',
+  chH:'එය නොමිලේ වන්නේ ඇයි',
+  chP:'මෙය ශ්‍රී ලංකාවේ පෞද්ගලික හෝටල් ව්‍යාපාරයේ යටිතල පහසුකම් සංවර්ධනය සඳහා පුණ්‍ය මුලපිරීමකි. කුඩා පවුල් හෝටලයක් විශාල ජාලවල මට්ටමින් ආගන්තුකයන්ට සේවය කිරීම අපගේ ඉලක්කයයි. අපි සේවාව සඳහා ගාස්තු අය නොකරමු.',
+  ctaH:'උත්සාහ කිරීමට සූදානම්ද?', btnReg2:'ඔබේ හෝටලය ලියාපදිංචි කරන්න →',
+  foot:'HotelServe · පුණ්‍ය ව්‍යාපෘතියක් · Digital Decision JSC'
  }
 };
 function apply(l){
@@ -200,7 +222,7 @@ function apply(l){
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
 }
 document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>apply(b.dataset.l));
-apply('ru');
+(function(){ const p=new URLSearchParams(location.search).get('lang'); const n=(navigator.language||'en').slice(0,2).toLowerCase(); apply(p&&T[p]?p:(n==='ru'?'ru':n==='si'?'si':'en')); })();
 </script>
 </body>
 </html>
