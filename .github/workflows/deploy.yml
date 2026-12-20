@@ -1,0 +1,41 @@
+name: Deploy HotelServe
+
+# Автодеплой по пушу в main:
+#  - фронт (статика из корня) -> Netlify
+#  - бэкенд (Edge Functions) -> Supabase
+# Секреты задаются в Settings → Secrets and variables → Actions:
+#   NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID, SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF
+# Миграции БД применяются отдельно через Management API (db push требует пароль БД).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          npm install -g netlify-cli@17
+          netlify deploy --prod --dir=. --site="$NETLIFY_SITE_ID"
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy Edge Functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          supabase functions deploy notify     --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+          supabase functions deploy tg-webhook  --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
