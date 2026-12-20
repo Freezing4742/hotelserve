@@ -101,6 +101,23 @@
       if (error) throw error;
       return data;
     },
+    // Все заказы гостя за проживание (по токену сессии)
+    async guestOrders(token) {
+      const { data, error } = await sb.rpc('guest_orders', { p_token: token });
+      if (error) throw error;
+      return data || [];
+    },
+    // Персонал (Ресепшн/Админ): «Оплачено» — выполненные заказы гостя → оплачены, запись оплаты
+    async staffPay(token, orderIds, guest, name, room) {
+      const { data, error } = await sb.rpc('staff_pay', { p_token: token, p_orders: orderIds, p_guest: guest, p_name: name, p_room: room });
+      if (error) throw error;
+      return data;
+    },
+    async staffPayments(token) {
+      const { data, error } = await sb.rpc('staff_payments', { p_token: token });
+      if (error) throw error;
+      return data || [];
+    },
     async placeOrder(slug, payload) {
       const { data, error } = await sb.rpc('place_order', { p_slug: slug, p_payload: payload });
       if (error) throw error;
