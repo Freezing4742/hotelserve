@@ -51,9 +51,6 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:
 .cat{font-size:11px;font-weight:800;color:#8a6d2b;background:#F6ECCF;border-radius:999px;padding:2px 9px}
 .empty{text-align:center;color:#8a9778;font-weight:600;padding:30px 0}
 .err{color:#C0392B;font-weight:700;font-size:13px;display:none}
-.gnote{background:#FFF8E6;border:1px solid #F0E0B0;border-radius:12px;padding:8px 11px;font-size:13px;display:flex;flex-direction:column;gap:3px;color:#4a3d16}
-.gnote .gcty{font-weight:800}
-.gnote .gcm b{font-weight:800;color:#8a6d2b}
 .toast{position:absolute;left:16px;right:16px;bottom:16px;background:#15351D;color:#fff;padding:13px 16px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center}
 .toast.show{opacity:1}
 </style>
@@ -73,8 +70,7 @@ const CFG='hotelcfg-v1', ORD='hotelorders-v1', STF='hotelstaff-v1';
 function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
 let _srv=null, _orders=null, _pollT=null;
 function orders(){ if(_orders) return _orders; try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
-let _clients=null;
-async function refresh(){ if(!_srv){ render(); return; } try{ if(DB.staffClients){ DB.staffClients(_srv.token).then(c=>{ _clients=c; }).catch(()=>{}); } const rows=await DB.staffOrders(_srv.token); _orders=rows.map(r=>Object.assign({}, r.payload||{}, {id:r.id, status:r.status, ts:r.ts, offer:(r.payload&&r.payload.offer)||''})); }catch(e){ console.error('[staff]',e); } render(); }
+async function refresh(){ if(!_srv){ render(); return; } try{ const rows=await DB.staffOrders(_srv.token); _orders=rows.map(r=>Object.assign({}, r.payload||{}, {id:r.id, status:r.status, ts:r.ts, offer:(r.payload&&r.payload.offer)||''})); }catch(e){ console.error('[staff]',e); } render(); }
 function startPoll(){ clearInterval(_pollT); _pollT=setInterval(()=>{ if(_srv) refresh(); }, 5000); }
 function osave(a){ localStorage.setItem(ORD, JSON.stringify(a)); }
 function sstate(){ try{ return JSON.parse(localStorage.getItem(STF)||'{}'); }catch(e){ return {}; } }
@@ -189,7 +185,7 @@ function debtsView(visible){
   const byRoom={}; done.forEach(o=>{ byRoom[o.room]=(byRoom[o.room]||0)+(parseInt(String(o.price).replace(/\D/g,''))||0); });
   const rooms=Object.keys(byRoom).filter(r=>byRoom[r]>0);
   if(!rooms.length) return '<div class="empty">Долгов нет.</div>';
-  return rooms.map(r=>`<div class="card"><div class="row"><span class="rm">комната ${esc(r)}</span><div class="pr">${byRoom[r].toLocaleString('ru')} LKR</div></div>${guestNote(r)}<button class="btn ba" data-pay="${esc(r)}">Погасить (наличными)</button></div>`).join('');
+  return rooms.map(r=>`<div class="card"><div class="row"><span class="rm">комната ${esc(r)}</span><div class="pr">${byRoom[r].toLocaleString('ru')} LKR</div></div><button class="btn ba" data-pay="${esc(r)}">Погасить (наличными)</button></div>`).join('');
 }
 function statusLabel(s){ return s==='new'?'новый':s==='accepted'?'принят':s==='done'?'оказан':s==='cancelled'?'отменён':s; }
 function statusCls(s){ return s==='done'?'t-done':s==='accepted'?'t-acc':s==='cancelled'?'t-canc':'t-new'; }
@@ -208,33 +204,8 @@ function journalView(){
   const rows=all.map(o=>`<div class="jrow${o.status==='cancelled'?' jcanc':''}"><div class="jt">${fmt(o.ts)}</div><div class="jmain"><b>${esc(o.name)}</b> <span class="jcat">${esc(CATLABEL[o.cat||'отель']||'Услуга')}</span><br><span class="rm">комната ${esc(o.room)}</span>${(o.cat||'отель')==='сторонние'?` · <span class="jprov">→ ${esc(prov)}</span>`:''}</div><div class="jright"><div class="pr">${esc(o.price)} LKR</div><span class="tag ${statusCls(o.status)}">${statusLabel(o.status)}</span></div></div>`).join('');
   return summary+'<div class="jlist">'+rows+'</div>';
 }
-/* ---- гость по номеру комнаты: страна и внутренний комментарий — ТОЛЬКО для персонала (в гостевом приложении не выводится) ---- */
-function guestByRoom(room){
-  if(room==null||room==='') return null;
-  const cl=((_clients&&_clients.length)?_clients:(cfg().clients||[])).filter(c=>c&&String(c.room)===String(room));
-  if(!cl.length) return null;
-  const now=Date.now();
-  const cur=cl.find(c=>{ const a=Date.parse(c.cin||''), b=Date.parse(c.cout||''); return !isNaN(a)&&!isNaN(b)&&a<=now&&now<=b; });
-  return cur||cl[cl.length-1];
-}
-function flagOf(cc){ try{ return String.fromCodePoint.apply(null, cc.toUpperCase().split('').map(ch=>0x1F1E6+ch.charCodeAt(0)-65)); }catch(e){ return ''; } }
-function regionName(cc){ try{ return new Intl.DisplayNames(['ru'],{type:'region'}).of(cc.toUpperCase())||cc.toUpperCase(); }catch(e){ return cc.toUpperCase(); } }
-// Страна хранится кодом ISO (RU) или строкой/объектом {code,name} — показываем флаг + название
-function countryLabel(v){
-  if(!v) return '';
-  if(typeof v==='object'){ const code=String(v.code||v.iso||''); const name=String(v.name||''); if(/^[A-Za-z]{2}$/.test(code)) return flagOf(code)+' '+(name||regionName(code)); return name; }
-  const t=String(v).trim();
-  if(/^[A-Za-z]{2}$/.test(t)) return flagOf(t)+' '+regionName(t);
-  return t;
-}
-function guestNote(room){
-  const g=guestByRoom(room); if(!g) return '';
-  const ctry=countryLabel(g.country); const cm=String(g.comment||'').trim();
-  if(!ctry&&!cm) return '';
-  return `<div class="gnote">${ctry?`<div class="gcty">${esc(ctry)}</div>`:''}${cm?`<div class="gcm"><b>Комментарий (гость не видит):</b> ${esc(cm)}</div>`:''}</div>`;
-}
 function cardFor(o){
-  const head=`<div class="row"><div class="th">${svg(o.icon||'food')}</div><div style="min-width:0;flex:1"><div class="nm">${esc(o.name)}</div><span class="rm">комната ${esc(String(o.room==null?'':o.room))}</span></div><div class="pr">${esc(String(o.price==null?'':o.price))} LKR</div></div><div><span class="cat">${esc(CATLABEL[o.cat||'отель']||'Услуга')} → ${esc(routedRole(o))}</span></div>${guestNote(o.room)}`;
+  const head=`<div class="row"><div class="th">${svg(o.icon||'food')}</div><div style="min-width:0;flex:1"><div class="nm">${esc(o.name)}</div><span class="rm">комната ${esc(o.room)}</span></div><div class="pr">${esc(o.price)} LKR</div></div><div><span class="cat">${esc(CATLABEL[o.cat||'отель']||'Услуга')} → ${esc(routedRole(o))}</span></div>`;
   if(o.status==='new'){
     return `<div class="card">${head}<div class="lbl">Откликнуться — через сколько</div><div class="chips">${TIMES.map(t=>`<button class="chip" data-acc="${o.id}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
   }

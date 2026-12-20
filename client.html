@@ -90,6 +90,34 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#1b1d29;background:
 .grab{width:42px;height:5px;border-radius:3px;background:#e3e5ea;align-self:center;margin:4px 0 6px}
 .debtbig{font-size:32px;font-weight:800;color:#1b1d29}
 @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+/* ---- стартовый экран выбора языка ---- */
+.langscr{padding:28px 20px;display:flex;flex-direction:column;flex:1}
+.langscr .hn{font-size:12px;font-weight:800;letter-spacing:.6px;color:#16A05C;text-transform:uppercase;text-align:center}
+.langscr h3{font-size:23px;font-weight:800;text-align:center;margin:10px 0 4px;color:#1b1d29}
+.langscr .hsub{font-size:13px;color:#7b7f8a;text-align:center;margin-bottom:14px}
+.detect{display:flex;align-items:center;gap:9px;background:#EAF3DD;border:1px solid #d2e6bf;border-radius:12px;padding:10px 13px;font-size:13px;color:#3a5a30;font-weight:700;margin-bottom:16px}
+.lbtn{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1.5px solid #e3e5ea;border-radius:14px;padding:14px 16px;margin-bottom:10px;font-family:inherit;font-weight:800;font-size:17px;color:#1b1d29;cursor:pointer;text-align:start}
+.lbtn .fl{font-size:22px}
+.lbtn.on{border-color:#16A05C;background:#f3f9ee;box-shadow:0 0 0 3px rgba(22,160,92,.12)}
+.lbtn .ar{margin-inline-start:auto;color:#16A05C;font-weight:800}
+.morel{all:unset;cursor:pointer;display:block;margin:6px auto 0;font-size:13px;font-weight:800;color:#0E7F4E;text-align:center}
+.morewrap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.mchip{background:#fff;border:1px solid #e3e5ea;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;font-family:inherit;color:#1b1d29}
+.mchip.on{border-color:#16A05C;background:#f3f9ee}
+/* ---- пилюля языка в шапке ---- */
+.langpill{flex:none;display:flex;align-items:center;gap:6px;border:0;background:#EAF3DD;color:#15592F;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.ab .langpill{background:rgba(255,255,255,.95);color:#15592F}
+/* ---- счёт гостя (подписанная кнопка вместо значка карты) ---- */
+.walletrow{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border:1px solid #eef0f3;border-radius:14px;font-weight:800;font-size:14px;color:#15592F;box-shadow:0 2px 7px rgba(20,20,40,.04)}
+.walletrow>span:first-child{flex:1}
+.walletrow .wsum{color:#1b1d29}
+.walletrow .wdue{width:9px;height:9px;border-radius:50%;background:#F3C34B}
+/* ---- галерея фото в карточке ---- */
+.galwrap{position:relative;border-radius:15px;overflow:hidden;background:#eef0f3}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gal::-webkit-scrollbar{height:0}
+.gal img{flex:0 0 100%;width:100%;height:230px;object-fit:cover;scroll-snap-align:start;display:block}
+.dots{display:flex;gap:5px;justify-content:center;margin:2px 0}.dots i{width:6px;height:6px;border-radius:50%;background:#d7dcc8;transition:.2s}.dots i.on{background:#16A05C;width:16px;border-radius:3px}
+.meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.time{font-size:12.5px;color:#7b7f8a;font-weight:700}
 .toast{position:absolute;left:16px;right:16px;bottom:16px;background:#1b1d29;color:#fff;padding:14px 16px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center;z-index:20}
 .toast.show{opacity:1}
 </style>
@@ -246,14 +274,49 @@ const T={
   photos:'写真',faqTitle:'サービスのご案内',
   tSent:'スタッフにリクエストを送信しました',tCancel:'リクエストをキャンセルしました',tOrdered:'注文を送信しました',tBfNo:'記録：朝食不要',tBfOk:'朝食を確定しました',tExtPhone:'電話番号を入力してください',tExtSent:'業者に送信しました',tPaid:'支払い済みとして記録 — 管理者の確認待ち',tDone:'🔔 サービス完了： '}
 };
-function curLang(){ const c=cstate(); return c.lang || 'si'; }
+// Тексты стартового экрана выбора языка и подписи «Завтрак»/«Ужин» — на всех 9 языках гостя
+const T_EXTRA={
+ ru:{chooseLang:'Выберите язык',phoneLang:'Язык вашего телефона:',moreLangs:'Ещё {n}',bfOnly:'Завтрак',dnOnly:'Ужин'},
+ en:{chooseLang:'Choose your language',phoneLang:'Your phone language:',moreLangs:'{n} more languages',bfOnly:'Breakfast',dnOnly:'Dinner'},
+ si:{chooseLang:'භාෂාව තෝරන්න',phoneLang:'ඔබේ දුරකථනයේ භාෂාව:',moreLangs:'තවත් භාෂා {n}ක්',bfOnly:'උදේ ආහාරය',dnOnly:'රාත්‍රී ආහාරය'},
+ es:{chooseLang:'Elija su idioma',phoneLang:'Idioma de su teléfono:',moreLangs:'{n} idiomas más',bfOnly:'Desayuno',dnOnly:'Cena'},
+ fr:{chooseLang:'Choisissez votre langue',phoneLang:'Langue de votre téléphone :',moreLangs:'{n} langues de plus',bfOnly:'Petit-déjeuner',dnOnly:'Dîner'},
+ de:{chooseLang:'Sprache wählen',phoneLang:'Sprache Ihres Telefons:',moreLangs:'{n} weitere Sprachen',bfOnly:'Frühstück',dnOnly:'Abendessen'},
+ ar:{chooseLang:'اختر لغتك',phoneLang:'لغة هاتفك:',moreLangs:'{n} لغات أخرى',bfOnly:'الفطور',dnOnly:'العشاء'},
+ zh:{chooseLang:'选择语言',phoneLang:'您手机的语言：',moreLangs:'另外 {n} 种语言',bfOnly:'早餐',dnOnly:'晚餐'},
+ ja:{chooseLang:'言語を選択',phoneLang:'お使いの端末の言語：',moreLangs:'他の {n} 言語',bfOnly:'朝食',dnOnly:'夕食'}
+};
+Object.keys(T_EXTRA).forEach(l=>{ if(T[l]) Object.assign(T[l],T_EXTRA[l]); });
+const ALL_LANGS=['si','es','fr','ru','en','de','ar','zh','ja'];
+function guestLangs(){ const a=(cfg().langs||[]).filter(l=>ALL_LANGS.indexOf(l)>=0); return a.length?a:ALL_LANGS.slice(); }
+// Язык телефона → ближайший из 9 (по navigator.languages / navigator.language); если ни один не подходит — English
+function phoneLang(){
+  const list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+  for(const raw of list){ const p=String(raw||'').toLowerCase().split(/[-_]/)[0]; if(ALL_LANGS.indexOf(p)>=0) return p; }
+  return 'en';
+}
+// Предложенный язык: язык телефона, если отель его включил; иначе English; иначе первый включённый
+function suggestedLang(){ const en=guestLangs(), p=phoneLang(); if(en.indexOf(p)>=0) return p; if(en.indexOf('en')>=0) return 'en'; return en[0]; }
+function hasLang(){ return !!cstate().lang; }
+function curLang(){ const c=cstate(); return c.lang || suggestedLang(); }
 function L(k){ const d=T[curLang()]||T.en; return (d&&d[k]!==undefined)?d[k]:(T.en[k]!==undefined?T.en[k]:k); }
 function setLang(l){ const c=cstate(); c.lang=l; csave(c); }
+function moreLangsLabel(n){
+  if(curLang()==='ru'){ const m10=n%10, m100=n%100; const w=(m10===1&&m100!==11)?'язык':(m10>=2&&m10<=4&&(m100<12||m100>14))?'языка':'языков'; return 'Ещё '+n+' '+w; }
+  return L('moreLangs').replace('{n}',n);
+}
+// Текст элемента каталога на языке гостя: tr[lang][field], иначе основной (hotel.lang)
+function trf(x,f){ if(!x) return ''; const t=(x.tr&&x.tr[curLang()])||{}; return (t[f]!=null&&String(t[f]).trim()!=='')?t[f]:(x[f]||''); }
+// Все фото элемента: photos[] (новые конфиги) или [photo] (старые)
+function photosOf(x){ if(!x) return []; const a=Array.isArray(x.photos)?x.photos.filter(Boolean):[]; return a.length?a:(x.photo?[x.photo]:[]); }
+// Позиция «снята» (off:true) — гостю не показывается
+function isOn(x){ return !(x && x.off===true); }
 
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=p=>parseInt(String(p==null?'':p).replace(/\D/g,''))||0;
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const LANG={si:'සිංහල',es:'Español',fr:'Français',ru:'Русский',en:'English',de:'Deutsch',ar:'العربية',zh:'中文',ja:'日本語'};
+const FLAG={si:'🇱🇰',es:'🇪🇸',fr:'🇫🇷',ru:'🇷🇺',en:'🇬🇧',de:'🇩🇪',ar:'🇸🇦',zh:'🇨🇳',ja:'🇯🇵'};
 const EMO={food:'🍽️',drink:'🍹',brk:'🥐',laundry:'🧺',clean:'🧹',linen:'🛏️',car:'🚗',spa:'💆'};
 const ICONS={
  bell:'<path d="M12 6.4a6 6 0 0 1 6 6V17l1.5 1.6a.55.55 0 0 1-.4.95H4.9a.55.55 0 0 1-.4-.95L6 17v-4.6a6 6 0 0 1 6-6Z"/><path d="M9.9 20.4a2.1 2.1 0 0 0 4.2 0"/><path d="M12 3.4v3"/>',
@@ -306,18 +369,44 @@ const DEMO={
   {q:'Время заезда и выезда',a:'Заезд с 14:00, выезд до 12:00. Поздний выезд — по возможности.'}
  ]
 };
+// Общая доводка списка: индекс, цвет-подложка (если нет фото), массив фото
+function finishList(list){ list.forEach((it,i)=>{ it._i=i; if(!it.tint) it.tint=TINTS[i%TINTS.length]; if(!it.photos) it.photos=it.photo?[it.photo]:[]; }); return list; }
+// Элемент каталога из конфига → карточка гостя (текст на языке гостя, фото-галерея)
+function mkItem(x,emoji,shortF,longF){ const ps=photosOf(x); return {e:x.e||emoji,name:trf(x,'name'),price:x.price,short:trf(x,shortF),long:longF?trf(x,longF):'',tint:'',photo:ps[0]||'',photos:ps,diet:x.diet||'',time:x.time||''}; }
 function getOtel(){
  const c=(cfg().services)||[];
- const cl=curLang();
- const list = c.length ? c.map(x=>{ const t=(x.tr&&x.tr[cl])||{}; return {e:x.e||EMO[x.icon]||'🛎️',name:t.name||x.name,price:x.price,short:t.short||x.short||'',long:t.long||x.long||'',tint:'',photo:x.photo||'',diet:x.diet||''}; }) : DEMO.otel.slice();
- list.forEach((it,i)=>{ it._i=i; if(!it.tint) it.tint=TINTS[i%TINTS.length]; });
- return list;
+ const list = c.length ? c.filter(isOn).map(x=>mkItem(x,EMO[x.icon]||'🛎️','short','long')) : DEMO.otel.slice();
+ return finishList(list);
 }
-function getList(s){ if(s==='rest')return DEMO.rest; if(s==='bf')return DEMO.bf; if(s==='ext')return DEMO.ext; return getOtel(); }
+// Ресторан: rest.items из конструктора; DEMO — только если владелец ещё ничего не завёл
+function getRest(){
+ const r=cfg().rest||{}; const c=Array.isArray(r.items)?r.items:[];
+ const list = c.length ? c.filter(isOn).map(x=>mkItem(x,'🍽️','desc')).filter(it=>it.name) : DEMO.rest.slice();
+ return finishList(list);
+}
+// Варианты завтрака/ужина: комната в freeRooms → входит в проживание, иначе цена варианта или общая платная цена
+function bfVariants(block,kind){
+ const b=block||{}; const free=(b.freeRooms||[]).map(String).indexOf(String(ROOM))>=0;
+ return (Array.isArray(b.variants)?b.variants:[]).map(v=>typeof v==='string'?{name:v}:(v||{})).filter(isOn).map(v=>{
+   const it=mkItem(v,kind==='dn'?'🍽️':'🥐','desc'); it.price=free?'0':String(v.price||b.paid||'0').replace(/\s*LKR\s*$/i,''); it.time=v.time||b.time||''; it.kind=kind; return it;
+ }).filter(it=>it.name);
+}
+function getBf(){
+ const c=cfg(); const raw=((c.breakfast&&c.breakfast.variants)||[]).length+((c.dinner&&c.dinner.variants)||[]).length;
+ const list = raw ? bfVariants(c.breakfast,'bf').concat(bfVariants(c.dinner,'dn')) : DEMO.bf.map(x=>Object.assign({kind:'bf'},x));
+ return finishList(list);
+}
+// Сторонние: external[] из конструктора (как rest.items + provider)
+function getExt(){
+ const c=Array.isArray(cfg().external)?cfg().external:[];
+ const list = c.length ? c.filter(isOn).map(x=>{ const it=mkItem(x,'🚕','desc'); it.provider=x.provider||''; return it; }).filter(it=>it.name) : DEMO.ext.slice();
+ return finishList(list);
+}
+function getList(s){ if(s==='rest')return getRest(); if(s==='bf')return getBf(); if(s==='ext')return getExt(); return getOtel(); }
 const ORDERCAT={otel:'отель',rest:'ресторан',bf:'завтрак',ext:'сторонние'};
 function priceLabel(p){ p=String(p||''); if(/[a-zа-яё]/i.test(p)) return esc(p); const n=num(p); return n===0?('<span class="free">'+L('free')+'</span>'):esc(p)+' LKR'; }
 
-let view='install', plat='android', openFaq=-1, sel=0, sec='otel', detSec='otel', debtOpen=false, bfTime='08:30', faqShow=false, dietFilter='all', aboutOpen=false, langOpen=false;
+let view=hasLang()?'install':'lang', langMore=false, pendingQR=null, plat='android', openFaq=-1, sel=0, sec='otel', detSec='otel', debtOpen=false, bfTime='08:30', faqShow=false, dietFilter='all', aboutOpen=false, langOpen=false;
 const ph=document.getElementById('ph');
 function hotelName(){ return (cfg().hotel && cfg().hotel.name) || 'Отель'; }
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }
@@ -326,7 +415,11 @@ function greeting(){ const h=new Date().getHours(); if(h<12)return L('gm'); if(h
 
 function render(){
   let html, home=false;
-  if(view==='install') html=vInstall();
+  const cl=curLang();
+  document.documentElement.lang=cl;
+  const dir=(cl==='ar')?'rtl':'ltr'; ph.setAttribute('dir',dir); document.getElementById('toast').setAttribute('dir',dir);
+  if(view==='lang') html=vLang();
+  else if(view==='install') html=vInstall();
   else if(view==='login') html=vLogin();
   else if(view==='detail') html=vDetail();
   else if(view==='cat') html=vCat();
@@ -335,16 +428,39 @@ function render(){
   if(home) notifyDone();
   wire();
 }
+// Три крупных языка: выбранный/предложенный, English, සිංහල (затем по порядку), остальные — в «Ещё N языков»
+function langSplit(first){
+  const en=guestLangs(); const top=[];
+  [first,'en','si'].concat(en).forEach(l=>{ if(top.length<3 && en.indexOf(l)>=0 && top.indexOf(l)<0) top.push(l); });
+  return {top:top, rest:en.filter(l=>top.indexOf(l)<0)};
+}
+function langButtons(attr,active){
+  const sp=langSplit(active);
+  return sp.top.map(l=>`<button class="lbtn${l===active?' on':''}" ${attr}="${l}"><span class="fl">${FLAG[l]||''}</span>${LANG[l]||l}<span class="ar">${l===active?'✓':'›'}</span></button>`).join('')
+    +(sp.rest.length?`<button class="morel" id="langmore">${moreLangsLabel(sp.rest.length)} ${langMore?'▴':'▾'}</button>`
+    +(langMore?`<div class="morewrap">${sp.rest.map(l=>`<button class="mchip${l===active?' on':''}" ${attr}="${l}">${FLAG[l]||''} ${LANG[l]||l}</button>`).join('')}</div>`:''):'');
+}
+// СТАРТ: экран выбора языка (первое открытие, язык ещё не сохранён)
+function vLang(){
+  const p=phoneLang();
+  return `<div class="langscr">
+    <div class="hn">${esc(hotelName())}</div>
+    <h3>${L('chooseLang')}</h3><div class="hsub">Choose your language · භාෂාව තෝරන්න</div>
+    <div class="detect">🌐 ${L('phoneLang')} <b>${FLAG[p]||''} ${LANG[p]||p}</b></div>
+    ${langButtons('data-startlang',curLang())}
+  </div>`;
+}
 function langSheet(){
-  const langs=(cfg().langs&&cfg().langs.length)?cfg().langs:['si','en','ru'];
   return `<div class="sheetwrap" data-close><div class="sheet" id="sheet">
-    <div class="h" style="text-align:center;margin:2px 0">${L('step0')}</div>
-    <div class="chips" style="justify-content:center">${langs.map(l=>`<button class="chip${curLang()===l?' on':''}" data-pl="${l}">${LANG[l]||l}</button>`).join('')}</div>
+    <div class="grab"></div>
+    <div class="h" style="text-align:center;margin:2px 0 4px">${L('chooseLang')}</div>
+    <div>${langButtons('data-pl',curLang())}</div>
     <button class="btn bo" data-close>${L('close')}</button>
   </div></div>`;
 }
+function langPill(){ const l=curLang(); return `<button class="langpill" id="lng">${FLAG[l]||''} ${LANG[l]||l} ▾</button>`; }
 function bar(title,sub,back,showLang){
-  return `<div class="ab">${leaf}${back?`<button class="bk" id="back">←</button>`:''}<div style="flex:1"><small>${esc(sub)}</small><b>${esc(title)}</b></div>${showLang?`<button class="lng" id="lng">🌐 ${curLang().toUpperCase()}</button>`:''}</div>`;
+  return `<div class="ab">${leaf}${back?`<button class="bk" id="back">←</button>`:''}<div style="flex:1;min-width:0"><small>${esc(sub)}</small><b>${esc(title)}</b></div>${showLang?langPill():''}</div>`;
 }
 function vInstall(){
   const langs=(cfg().langs&&cfg().langs.length)?cfg().langs:['si','es','fr','ru','en','de','ar','zh','ja'];
@@ -390,8 +506,7 @@ function heroHeader(d){
   return `<div class="topbar">
     <svg class="tbleaf" viewBox="0 0 92 132"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg>
     <div class="tbname">${esc(hotelName())}</div>
-    <button class="ic" id="lng" title="RU/EN">🌐</button>
-    <button class="ic" id="wallet">💳${d>0?'<i class="badge"></i>':''}</button>
+    ${langPill()}
   </div>
   <div class="cover">${cover}<div class="scrim"></div><div class="roompill">${L('roomN')} ${ROOM}</div><div class="cap"><small>${greeting()}</small><b>${esc(hotelName())}</b></div></div>`;
 }
@@ -407,6 +522,7 @@ function vHome(){
   const d=debt();
   return heroHeader(d)+`<div class="bd">
     ${tilesGrid()}
+    <button class="walletrow" id="wallet"><span>${L('wallet')}</span>${d>0?'<i class="wdue"></i>':''}<span class="wsum">${d.toLocaleString('ru')} LKR</span><span>›</span></button>
     ${myReqBlock()}
     ${faqBlock()}
     ${aboutBlock()}
@@ -432,19 +548,23 @@ function itemCard(it,cat,i){
       <div class="mut">${esc(it.short||'')}</div>
       ${it.long?`<button class="morelink" data-detail="${i}">${L('more')} →</button>`:''}
       <div class="cardfoot"><div class="price">${priceLabel(it.price)}</div>
-      <button class="btn bp sm" data-add data-name="${esc(it.name)}" data-price="${esc(it.price||'0')}" data-emoji="${it.e||''}" data-cat="${cat}">${L('order')}</button></div>
+      ${addBtn(it,cat,'btn bp sm')}</div>
     </div></div>`;
 }
+function addBtn(it,cat,cls){ return `<button class="${cls}" data-add data-name="${esc(it.name)}" data-price="${esc(it.price||'0')}" data-emoji="${it.e||''}" data-cat="${cat}" data-kind="${esc(it.kind||'')}" data-time="${esc(it.time||'')}">${L('order')}</button>`; }
 function catBf(){
   const times=['07:30','08:30','09:30'];
+  const list=getBf(); const bf=list.filter(it=>it.kind!=='dn'), dn=list.filter(it=>it.kind==='dn');
   return `<div class="mut">${L('bfHint')}</div>
+    ${bf.length?`${dn.length?`<div class="h" style="font-size:16px">${L('bfOnly')}</div>`:''}
     <div class="lbl">${L('chooseTime')}</div>
     <div class="chips" id="bftimes">${times.map(t=>`<button class="chip${bfTime===t?' on':''}" data-bftime="${t}">${t}</button>`).join('')}</div>
-    ${DEMO.bf.map((it,i)=>itemCard(it,'завтрак',i)).join('')}
-    <button class="btn bo" data-bfno>${L('notNeeded')}</button>`;
+    ${bf.map(it=>itemCard(it,'завтрак',it._i)).join('')}
+    <button class="btn bo" data-bfno>${L('notNeeded')}</button>`:''}
+    ${dn.length?`<div class="h" style="font-size:16px;margin-top:6px">${L('dnOnly')}</div>${dn.map(it=>itemCard(it,'завтрак',it._i)).join('')}`:''}`;
 }
 function catExt(){
-  const cards=DEMO.ext.map((it,i)=>itemCard(it,'сторонние',i)).join('');
+  const cards=getExt().map((it,i)=>itemCard(it,'сторонние',i)).join('');
   return `<div class="mut">${L('extDesc')}</div>
     ${cards}
     <div class="lbl" style="margin-top:8px">${L('extOther')}</div>
@@ -459,29 +579,45 @@ function vCat(){
   if(sec==='rest'){
     const filters=[['all','Все'],['veg','🥬 Вег'],['vegan','🌱 Веган'],['meat','🥩 Мясо'],['fish','🐟 Рыба']];
     const fchips='<div class="chips">'+filters.map(f=>`<button class="chip${dietFilter===f[0]?' on':''}" data-diet="${f[0]}">${f[1]}</button>`).join('')+'</div>';
-    const items=DEMO.rest.filter(it=>dietFilter==='all'||it.diet===dietFilter);
-    body=`<div class="mut">${L('restHead')}</div>`+fchips+(items.length?items.map(it=>itemCard(it,'ресторан',DEMO.rest.indexOf(it))).join(''):'<div class="mut" style="text-align:center;padding:14px">В этой категории пока нет блюд.</div>');
+    const items=getRest().filter(it=>dietFilter==='all'||it.diet===dietFilter);
+    body=`<div class="mut">${restHead()}</div>`+fchips+(items.length?items.map(it=>itemCard(it,'ресторан',it._i)).join(''):'<div class="mut" style="text-align:center;padding:14px">В этой категории пока нет блюд.</div>');
   }
   else if(sec==='bf') body=catBf();
   else if(sec==='ext') body=catExt();
   else body=getOtel().map((it,i)=>itemCard(it,'отель',i)).join('');
   return bar(L('sec'+cap(sec)),hotelName(),true,true)+`<div class="bd">${body}</div>`;
 }
+// Шапка ресторана: часы и доставка из конфига (rest.open/close/deliv), если заданы
+function restHead(){
+  const r=cfg().rest||{}; let s=L('restHead');
+  if(r.open&&r.close) s=s.replace('08:00–22:00',r.open+'–'+r.close);
+  if(r.deliv!=null&&String(r.deliv).trim()!=='') s=s.replace('300 LKR',String(r.deliv).replace(/\s*LKR\s*$/i,'')+' LKR');
+  return esc(s);
+}
+// Листаемая галерея всех фото (scroll-snap + точки); без фото — прежняя цветная обложка
+function gallery(s){
+  const ps=s.photos||[];
+  if(!ps.length) return `<div class="cov" style="height:190px;background:linear-gradient(135deg,${s.tint},${s.tint}bb)"><span style="font-size:76px">${s.e||'🛎️'}</span></div>`;
+  return `<div class="galwrap"><div class="gal" id="gal">${ps.map(p=>`<img src="${esc(p)}" alt="" loading="lazy">`).join('')}</div></div>`
+    +(ps.length>1?`<div class="dots" id="galdots">${ps.map((p,i)=>`<i${i===0?' class="on"':''}></i>`).join('')}</div>`:'');
+}
 function vDetail(){
   const list=getList(detSec); const s=list[sel]||list[0];
+  if(!s){ view='cat'; return vCat(); }
   const oc=ORDERCAT[detSec]||'отель';
   return bar(s.name,hotelName(),true,true)+`<div class="bd">
-    <div class="cov" style="height:190px;background:linear-gradient(135deg,${s.tint},${s.tint}bb)"><span style="font-size:76px">${s.e}</span></div>
+    ${gallery(s)}
     <div class="row"><div class="h" style="flex:1">${esc(s.name)}</div><div class="price" style="font-size:18px">${priceLabel(s.price)}</div></div>
+    ${s.time?`<div class="meta"><span class="time">⏱ ${esc(s.time)}</span></div>`:''}
     ${s.short?`<div class="mut" style="font-weight:700;color:#3a3d49;font-size:14px">${esc(s.short)}</div>`:''}
     ${s.long?`<div class="mut">${esc(s.long)}</div>`:''}
-    <button class="btn bp" data-add data-name="${esc(s.name)}" data-price="${esc(s.price||'0')}" data-emoji="${s.e||''}" data-cat="${oc}">${L('order')}</button>
+    ${addBtn(s,oc,'btn bp')}
   </div>`;
 }
 function faqBlock(){
   const faq=(cfg().faq&&cfg().faq.length)?cfg().faq:DEMO.faq;
   if(!faq.length) return '';
-  return `<button class="faqtoggle" id="faqtoggle"><span>${L('faqTitle')}</span><span class="faqpm">${faqShow?'−':'+'}</span></button>`+(faqShow?'<div class="faqlist">'+faq.map((f,i)=>`<div class="faqc"><button class="faqq" data-faq="${i}"><span style="flex:1">${esc(f.q)}</span><span class="faqpm">${openFaq===i?'−':'+'}</span></button>${openFaq===i?`<div class="faqa">${esc(f.a)}</div>`:''}</div>`).join('')+'</div>':'');
+  return `<button class="faqtoggle" id="faqtoggle"><span>${L('faqTitle')}</span><span class="faqpm">${faqShow?'−':'+'}</span></button>`+(faqShow?'<div class="faqlist">'+faq.map((f,i)=>`<div class="faqc"><button class="faqq" data-faq="${i}"><span style="flex:1">${esc(trf(f,'q'))}</span><span class="faqpm">${openFaq===i?'−':'+'}</span></button>${openFaq===i?`<div class="faqa">${esc(trf(f,'a'))}</div>`:''}</div>`).join('')+'</div>':'');
 }
 function aboutBlock(){ return '<button class="aboutlink" id="aboutopen">'+L('aboutTitle')+'</button>'; }
 function aboutSheet(){
@@ -505,10 +641,15 @@ function addOrder(o){ const rec=Object.assign({id:Date.now()+Math.floor(Math.ran
 function wire(){
   const b=document.getElementById('back'); if(b) b.onclick=()=>{ if(view==='detail') go('cat'); else if(view==='cat') go('home'); else if(view==='login') go('install'); else go('home'); };
   const lng=document.getElementById('lng'); if(lng) lng.onclick=()=>{ langOpen=true; render(); };
-  document.querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>{ setLang(x.dataset.pl); langOpen=false; render(); });
+  document.querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>{ setLang(x.dataset.pl); langOpen=false; langMore=false; render(); });
+  // Стартовый экран: выбор запоминается; пришли по QR — сразу вход по QR, иначе обычный поток (установка → вход)
+  document.querySelectorAll('[data-startlang]').forEach(x=>x.onclick=()=>{ setLang(x.dataset.startlang); langMore=false; if(pendingQR!==null){ const q=pendingQR; pendingQR=null; applyQR(q,false); } else { go('install'); } });
+  const lm=document.getElementById('langmore'); if(lm) lm.onclick=e=>{ e.stopPropagation(); langMore=!langMore; render(); };
+  const gal=document.getElementById('gal'), gd=document.getElementById('galdots');
+  if(gal&&gd){ const dots=gd.querySelectorAll('i'); gal.addEventListener('scroll',()=>{ const w=gal.clientWidth||1; const k=Math.min(dots.length-1,Math.round(Math.abs(gal.scrollLeft)/w)); dots.forEach((d,j)=>d.classList.toggle('on',j===k)); },{passive:true}); }
   const wal=document.getElementById('wallet'); if(wal) wal.onclick=()=>{ debtOpen=true; render(); };
   const abo=document.getElementById('aboutopen'); if(abo) abo.onclick=()=>{ aboutOpen=true; render(); };
-  document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>{ debtOpen=false; aboutOpen=false; langOpen=false; render(); });
+  document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>{ debtOpen=false; aboutOpen=false; langOpen=false; langMore=false; render(); });
   const sh=document.getElementById('sheet'); if(sh) sh.onclick=e=>e.stopPropagation();
   const p=document.getElementById('paid'); if(p) p.onclick=()=>{ toast(L('tPaid')); debtOpen=false; render(); };
   document.querySelectorAll('[data-sec]').forEach(x=>x.onclick=()=>{ sec=x.dataset.sec; go('cat'); });
@@ -516,7 +657,7 @@ function wire(){
   document.querySelectorAll('[data-diet]').forEach(x=>x.onclick=()=>{ dietFilter=x.dataset.diet; render(); });
   document.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{
     const c=x.dataset.cat; let name=x.dataset.name;
-    if(c==='завтрак'){ name='Завтрак · '+name+' · '+bfTime; }
+    if(c==='завтрак'){ name = x.dataset.kind==='dn' ? ('Ужин · '+name+(x.dataset.time?' · '+x.dataset.time:'')) : ('Завтрак · '+name+' · '+bfTime); }
     addOrder({ name:name, price:x.dataset.price||'0', emoji:x.dataset.emoji||'', cat:(c||'отель') });
     go('home'); toast(c==='ресторан'?L('tOrdered'):(c==='завтрак'?L('tBfOk'):L('tSent')));
   });
@@ -574,7 +715,8 @@ function openScanner(){
   };
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}}).then(s=>{ stream=s; video.srcObject=s; if(video.play) video.play(); raf=requestAnimationFrame(tick); }).catch(()=>{ stop(); toast(LS('nocam')); });
 }
-(function(){ const m=location.search.match(/[?&]qr=([^&]+)/); if(m){ applyQR(decodeURIComponent(m[1]), true); } })();
+// Пришли по QR: если язык ещё не выбран — сначала стартовый экран языка, затем сразу вход по QR (ссылка ?hotel=&qr= не трогается)
+(function(){ const m=location.search.match(/[?&]qr=([^&]+)/); if(m){ let q=m[1]; try{ q=decodeURIComponent(q); }catch(e){} if(hasLang()) applyQR(q, true); else { pendingQR=q; view='lang'; } } })();
 // На время активной разработки кэш отключён: снимаем старый service worker и чистим кэши, чтобы правки были видны сразу.
 if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); }
 if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); }
