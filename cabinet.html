@@ -300,6 +300,17 @@ const DEFAULT = {
 const LANGS9 = ['si','es','fr','ru','en','de','ar','zh','ja'];
 const LANG_FLAG = { si:'🇱🇰', es:'🇪🇸', fr:'🇫🇷', ru:'🇷🇺', en:'🇬🇧', de:'🇩🇪', ar:'🇸🇦', zh:'🇨🇳', ja:'🇯🇵' };
 const EXT_ROLE = 'Внешний исполнитель';
+// Стандартные роли и типы заявок хранятся по-русски (их понимают приложение персонала и маршрутизация),
+// а показываются на языке панели. Свои названия владельца показываются как есть.
+const STD_TR = {
+  'Горничная':{en:'Housekeeping',si:'ගෘහ පාලිකාව'}, 'Ресепшн':{en:'Reception',si:'පිළිගැනීමේ කවුළුව'}, 'Room service':{en:'Room service',si:'කාමර සේවය'},
+  'Бар / ресторан':{en:'Bar / restaurant',si:'බාර් / අවන්හල'}, 'Техник':{en:'Technician',si:'කාර්මික ශිල්පී'}, 'Охрана':{en:'Security',si:'ආරක්ෂක'},
+  'Внешний исполнитель':{en:'External contractor',si:'බාහිර සේවා සපයන්නා'}, 'Админ':{en:'Admin',si:'පරිපාලක'},
+  'Уборка / бельё / полотенца':{en:'Cleaning / linen / towels',si:'පිරිසිදු කිරීම / ඇඳ ඇතිරිලි / තුවා'}, 'Еда и напитки в номер':{en:'Food & drinks to the room',si:'කාමරයට කෑම බීම'},
+  'Ресторан — заказы':{en:'Restaurant orders',si:'අවන්හල් ඇණවුම්'}, 'Поломки / техника':{en:'Repairs / maintenance',si:'අබලන් / නඩත්තු'},
+  'Трансфер / сторонние':{en:'Transfer / third-party',si:'ප්‍රවාහන / තෙවන පාර්ශ්ව'}, 'Прочее / вопросы':{en:'Other / questions',si:'වෙනත් / ප්‍රශ්න'}
+};
+function RT(x){ const l=S.adminLang||'ru'; const t=STD_TR[x]; return (t&&t[l])||x; }
 const CHANNELS = ['telegram','whatsapp','app'];
 function normItem(it){ const o=(typeof it==='string')?{name:it}:((it&&typeof it==='object')?it:{}); if(!Array.isArray(o.photos)) o.photos=o.photo?[o.photo]:[]; o.photos=o.photos.filter(Boolean); o.photo=o.photos[0]||''; if(typeof o.off!=='boolean') o.off=false; if(!o.tr||typeof o.tr!=='object') o.tr={}; return o; }
 function syncRooms(o){ const seen={}, out=[]; (o.floors||[]).forEach(f=>{ f.rooms=(f.rooms||[]).map(String).filter(r=>{ if(!r||seen[r]) return false; seen[r]=1; out.push(r); return true; }); }); o.rooms=out; }
@@ -622,7 +633,7 @@ function paintRoute(){
   o.innerHTML = `<div class="modal"><div class="mh"><b>${A('rt_edit_title')}</b><span class="cl" data-mclose>×</span></div><div class="mb legacy">
     <label class="lbl">${A('rt_cat_lbl')}</label><input class="in" id="rm_type" list="rm_types" value="${esc(d.type||'')}"><datalist id="rm_types">${types.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
     <label class="lbl">${A('rt_chan_lbl')}</label><select class="in" id="rm_chan">${CHANNELS.map(c=>`<option value="${c}"${(d.channel||'app')===c?' selected':''}>${A('ch_'+c)}</option>`).join('')}</select>
-    <label class="lbl">${A('rt_role_lbl')}</label><select class="in" id="rm_role">${roles.map(r=>`<option value="${esc(r)}"${d.role===r?' selected':''}>${esc(r)}</option>`).join('')}</select>
+    <label class="lbl">${A('rt_role_lbl')}</label><select class="in" id="rm_role">${roles.map(r=>`<option value="${esc(r)}"${d.role===r?' selected':''}>${esc(RT(r))}</option>`).join('')}</select>
     <button class="add" id="rm_save">${A('it_save')}</button><button class="chip" data-mclose style="margin-top:7px">${A('it_cancel')}</button></div></div>`;
   wireClose(o);
   o.querySelector('#rm_save').onclick=()=>{
@@ -761,7 +772,7 @@ function tabStaff(){
   const initials=(n)=>{ const p=(n||'').trim().split(/\s+/); return (((p[0]||'')[0]||'')+((p[1]||'')[0]||'')).toUpperCase()||'·'; };
   const list = S.staff.length? `<div class="stgrid">${S.staff.map((s,i)=>`<div class="scard">
       <div class="av2">${esc(initials(s.name))}</div>
-      <div class="m"><b>${esc(s.name)}</b><div class="role">${esc(s.role)}</div>
+      <div class="m"><b>${esc(s.name)}</b><div class="role">${esc(RT(s.role))}</div>
         <div class="meta"><span class="mchip2">${A('login_label')} ${esc(s.login)}</span><span class="mchip2">${A('pwd_label')} ${esc(s.pwd)}</span><span class="mchip2 ${s.tg&&s.tgOn?'tgon':'tgoff'}">${s.tg&&s.tgOn?A('st_tg_yes'):A('st_tg_no')}</span></div>
       </div>
       <div class="acts"><span class="editbtn" data-staffedit="${i}" title="${A('cl_edit')}">✎</span><span class="delbtn" data-staffdel="${i}" title="${A('del')}">🗑</span></div>
@@ -771,12 +782,12 @@ function tabStaff(){
     ${list}
     <button class="add" id="s_newbtn" style="margin-top:4px">${A('st_add_new')}</button>
     <details class="roles" style="margin-top:12px"><summary class="lbl" style="cursor:pointer">${A('st_roles_lbl')} (${roles.length})</summary>
-      <div class="chips" style="margin-top:6px">${roles.map((r,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(r)}<b data-roledel="${i}" title="${A('del')}" style="color:#c0392b;cursor:pointer;font-size:15px">×</b></span>`).join('')}</div>
+      <div class="chips" style="margin-top:6px">${roles.map((r,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(RT(r))}<b data-roledel="${i}" title="${A('del')}" style="color:#c0392b;cursor:pointer;font-size:15px">×</b></span>`).join('')}</div>
       <div style="display:flex;gap:8px;margin-top:6px"><input class="in" id="role_new" placeholder="${A('role_add_ph')}" style="flex:1"><button class="chip" id="role_add">${A('role_add_btn')}</button></div>
       <div class="hint" style="margin-top:4px">${A('st_roles_hint')}</div>
     </details>
     ${ST_OPEN?`<div class="ov on" id="ov-staffform"><div class="modal"><div class="mh"><b>${editing?A('cl_edit_title'):A('st_new_lbl')}</b><span class="cl" id="s_close">×</span></div><div class="mb legacy">
-      <div class="grid2"><div><label class="lbl" style="margin-top:0">${A('st_name_lbl')}</label><input class="in" id="s_name" value="${esc(d.name)}" placeholder="${A('st_name_ph')}"></div><div><label class="lbl" style="margin-top:0">${A('st_role_lbl')}</label><select class="in" id="s_rolesel">${roles.map(r=>`<option${d.role===r?' selected':''}>${esc(r)}</option>`).join('')}</select></div></div>
+      <div class="grid2"><div><label class="lbl" style="margin-top:0">${A('st_name_lbl')}</label><input class="in" id="s_name" value="${esc(d.name)}" placeholder="${A('st_name_ph')}"></div><div><label class="lbl" style="margin-top:0">${A('st_role_lbl')}</label><select class="in" id="s_rolesel">${roles.map(r=>`<option value="${esc(r)}"${d.role===r?' selected':''}>${esc(RT(r))}</option>`).join('')}</select></div></div>
       <div class="grid2"><div><label class="lbl">${A('login')}</label><input class="in" id="s_login" value="${esc(d.login)}" placeholder="staff-1"></div><div><label class="lbl">${A('pwd')}</label><div style="display:flex;gap:6px"><input class="in" id="s_pwd" value="${esc(d.pwd)}" placeholder="${A('st_pwd_ph')}" style="flex:1"><button class="chip" id="s_gen">${A('gen_btn')}</button></div></div></div>
       <label class="lbl">Telegram</label><div style="display:flex;gap:10px;align-items:center"><input class="in" id="s_tg" value="${esc(d.tg||'')}" placeholder="${A('st_tg_ph')}" style="flex:1"><label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer"><input type="checkbox" id="s_tgon" ${d.tgOn?'checked':''}>${A('st_tg_on')}</label></div>
       <div class="hint">${A('st_tg_hint')}</div>
@@ -794,10 +805,10 @@ function tabRoute(){
   const hasExt=r.rules.some(x=>x.roles.includes(EXT_ROLE));
   const instr = hasExt ? `<div class="rt-ext"><b>${A('rt_ext_h')}</b>
     <div class="rt-steps"><div class="rt-st"><span class="n">1</span><div><b>${A('rt_ext_s1h')}</b>${A('rt_ext_s1')}</div></div><div class="rt-st"><span class="n">2</span><div><b>${A('rt_ext_s2h')}</b>${A('rt_ext_s2')}</div></div><div class="rt-st"><span class="n">3</span><div><b>${A('rt_ext_s3h')}</b>${A('rt_ext_s3')}<input class="in" id="rt_extcode" value="${esc((S.ext&&S.ext.code)||'')}" placeholder="${A('nt_extcode_ph')}" style="margin-top:6px"></div></div></div></div>` : '';
-  const who=(rule,i)=>`<div class="rt-who${RT_OPEN===i?' open':''}"><div class="rt-btn" data-rtwho="${i}">${rule.roles.length?rule.roles.map(x=>`<span class="rt-tag">${esc(x)}</span>`).join(''):`<span style="color:#b03a2e;font-weight:700">${A('rt_nobody')}</span>`}</div>
-      <div class="rt-dd">${roles.map(x=>`<label><input type="checkbox" data-rtrole="${i}" value="${esc(x)}"${rule.roles.includes(x)?' checked':''}> ${esc(x)}</label>`).join('')}</div></div>`;
+  const who=(rule,i)=>`<div class="rt-who${RT_OPEN===i?' open':''}"><div class="rt-btn" data-rtwho="${i}">${rule.roles.length?rule.roles.map(x=>`<span class="rt-tag">${esc(RT(x))}</span>`).join(''):`<span style="color:#b03a2e;font-weight:700">${A('rt_nobody')}</span>`}</div>
+      <div class="rt-dd">${roles.map(x=>`<label><input type="checkbox" data-rtrole="${i}" value="${esc(x)}"${rule.roles.includes(x)?' checked':''}> ${esc(RT(x))}</label>`).join('')}</div></div>`;
   const chans=(rule,i)=>`<div class="rt-seg">${['app','telegram','whatsapp'].map(c=>{ const dis=(c==='whatsapp'&&!WA_READY); return `<b class="${c}${rule.channels.includes(c)?' on':''}${dis?' dis':''}" ${dis?`title="${esc(A('rt_wa_off_hint'))}"`:`data-rtch="${i}|${c}"`}>${A('ch_'+c)}${dis?`<small>${A('rt_wa_off')}</small>`:''}</b>`; }).join('')}</div>`;
-  const rows=r.rules.map((rule,i)=>`<div class="rt-row"><input class="rt-type" data-rttype="${i}" value="${esc(rule.type)}" placeholder="${A('rt_type_ph')}">${who(rule,i)}${chans(rule,i)}<span class="delbtn" data-rtdel="${i}" title="${A('del')}">🗑</span></div>`).join('');
+  const rows=r.rules.map((rule,i)=>`<div class="rt-row"><input class="rt-type" data-rttype="${i}" value="${esc(RT(rule.type))}" placeholder="${A('rt_type_ph')}">${who(rule,i)}${chans(rule,i)}<span class="delbtn" data-rtdel="${i}" title="${A('del')}">🗑</span></div>`).join('');
   return `<h2 class="h">${A('rt_h2')}</h2><p class="sub">${A('rt_sub2')}</p>
     ${instr}
     <div class="rt-tbl"><div class="rt-hd"><div>${A('rt_col_type')}</div><div>${A('rt_col_who')}</div><div>${A('rt_col_how')}</div><div></div></div>${rows}
@@ -810,7 +821,7 @@ function tabAccess(){
   const a = S.admin || {};
   const box = 'background:#f3f6ee;border:1px solid #e0e6d6;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:14px;word-break:break-all';
   const link = (label,file,withSlug)=>{ const q=(withSlug&&S._slug)?('?hotel='+encodeURIComponent(S._slug)):''; const u=base+file+q; return `<div style="${box};display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><span style="color:#5E7A5F;font-weight:700">${label}:</span> <a href="${esc(u)}" target="_blank" style="color:#0E7F4E;font-weight:700">${esc(u)}</a></div><button class="chip" data-accopy="${esc(u)}" style="white-space:nowrap">${A('cl_copy')}</button><button class="chip" data-acqr="${esc(u)}" data-acqrl="${esc(label)}" style="white-space:nowrap">▣ QR</button></div>`; };
-  const rows = (S.staff||[]).map(s=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.name)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.role)}</b></td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.login)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.pwd)}</b></td></tr>`).join('');
+  const rows = (S.staff||[]).map(s=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.name)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(RT(s.role))}</b></td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.login)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.pwd)}</b></td></tr>`).join('');
   return `<h2 class="h">${A('ac_h2')}</h2><p class="sub">${A('ac_sub')}</p>
     <label class="lbl">${A('ac_links_lbl')}</label>
     ${link(A('ac_link_client'),'client.html',true)}
