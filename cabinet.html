@@ -48,7 +48,7 @@
 const KEY = 'hotelcfg-v1';
 const DEFAULT = {
   hotel: { name: 'Мой отель', addr: '', phone: '', lang: 'si' },
-  langs: ['si','es','fr','ru','en','de','ar','zh','ja'],
+  langs: ['si','fr','ru','en','de','ar','zh','ja'],
   adminLang: 'ru',
   rooms: ['201','202','203','301','302','303'],
   services: [
@@ -118,7 +118,7 @@ const BASE = {
   spa:'<path d="M24 37c-9 0-14-5-14-5s4-7 14-7 14 7 14 7-5 5-14 5z"/><path d="M24 25c-3-4-3-9 0-13 3 4 3 9 0 13M24 25c-4-3-10-2-13 1M24 25c4-3 10-2 13 1"/>'
 };
 const BASE_RU = { food:'Еда', drink:'Напитки', brk:'Завтрак', laundry:'Стирка', clean:'Уборка', linen:'Бельё', car:'Трансфер', spa:'СПА' };
-const LANG_RU = { si:'සිංහල', es:'Español', fr:'Français', ru:'Русский', en:'English', de:'Deutsch', ar:'العربية', zh:'中文', ja:'日本語' };
+const LANG_RU = { si:'සිංහල', fr:'Français', ru:'Русский', en:'English', de:'Deutsch', ar:'العربية', zh:'中文', ja:'日本語' };
 const DIET_RU = { veg:'🥬 Вегетарианское', vegan:'🌱 Веганское', meat:'🥩 Мясное', fish:'🐟 Рыбное' };
 function svg(id){ return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+(BASE[id]||BASE.food)+'</svg>'; }
 const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -459,7 +459,7 @@ function tabNotif(){
   </div>`;
 }
 function tabLang(){
-  const ALL=['si','es','fr','ru','en','de','ar','zh','ja'];
+  const ALL=['si','fr','ru','en','de','ar','zh','ja'];
   const enabled=(S.langs&&S.langs.length)?S.langs:ALL.slice();
   const base=(S.hotel&&S.hotel.lang)||'si';
   return `<h2 class="h">${A('lg_h2')}</h2><p class="sub">${A('lg_sub')}</p>
@@ -562,7 +562,7 @@ function wire(){
   bind('h_photo_del', el => el.onclick = () => { delete S.hotel.photo; save(); renderMid(); renderPreview(); });
   bind('h_save', el => el.onclick = () => { save(); el.textContent = A('saved_ok'); setTimeout(()=>el.textContent=A('hotel_save_btn'),1200); });
   document.querySelectorAll('[data-hlang]').forEach(b => b.onclick = () => { S.hotel.lang = b.dataset.hlang; save(); renderMid(); renderPreview(); });
-  document.querySelectorAll('[data-glang]').forEach(b => b.onclick = () => { const l=b.dataset.glang; if(!S.langs||!S.langs.length)S.langs=['si','es','fr','ru','en','de','ar','zh','ja']; const i=S.langs.indexOf(l); if(i<0){ S.langs.push(l); } else { if(S.langs.length<=1){ alert(A('lg_min')); return; } S.langs.splice(i,1); if(((S.hotel&&S.hotel.lang)||'si')===l){ S.hotel=S.hotel||{}; S.hotel.lang=S.langs[0]; } } save(); renderMid(); renderPreview(); });
+  document.querySelectorAll('[data-glang]').forEach(b => b.onclick = () => { const l=b.dataset.glang; if(!S.langs||!S.langs.length)S.langs=['si','fr','ru','en','de','ar','zh','ja']; const i=S.langs.indexOf(l); if(i<0){ S.langs.push(l); } else { if(S.langs.length<=1){ alert(A('lg_min')); return; } S.langs.splice(i,1); if(((S.hotel&&S.hotel.lang)||'si')===l){ S.hotel=S.hotel||{}; S.hotel.lang=S.langs[0]; } } save(); renderMid(); renderPreview(); });
   document.querySelectorAll('[data-blang]').forEach(b => b.onclick = () => { S.hotel=S.hotel||{}; S.hotel.lang=b.dataset.blang; save(); renderMid(); renderPreview(); });
   // Услуги draft
   bind('d_name', el => el.oninput = e => { S.draft.name = e.target.value; save(); renderPreview(); });
