@@ -104,9 +104,10 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#1b1d29;background:
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="db.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 const CFG='hotelcfg-v1', CLI='hotelclient-v1', ORD='hotelorders-v1';
-const ROOM='201';
+let ROOM=(function(){ try{ return (JSON.parse(localStorage.getItem(CLI)||'{}').room)||'201'; }catch(e){ return '201'; } })();
 let _pubcfg=null;
 function cfg(){ if(_pubcfg) return _pubcfg; try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
 async function loadCfg(){ try{ const slug=window.DB&&DB.slugFromUrl(); if(slug){ const h=await DB.getHotelPublic(slug); if(h&&h.config){ _pubcfg=Object.assign({}, h.config); _pubcfg._hotelId=h.id; localStorage.setItem(CFG, JSON.stringify(_pubcfg)); } } }catch(e){ console.error('[cfg]',e); } }
@@ -362,10 +363,11 @@ function vLogin(){
   return bar(L('signin'),hotelName(),false,true)+`<div class="bd" style="justify-content:center;gap:16px">
     <div class="h">${L('welcome')} ${esc(hotelName())}</div>
     <div class="mut">${L('loginHint')}</div>
-    <div class="lbl">${L('login')}</div><input class="fld" value="room-201">
+    <div class="lbl">${L('login')}</div><input class="fld" id="c_login" value="room-201">
     <div class="lbl">${L('password')}</div><input class="fld" type="password" value="123456">
     <button class="btn bp" id="login">${L('enter')}</button>
     <div class="mut" style="text-align:center">${L('qrLine')}</div>
+    <button id="c_scan" style="width:100%;margin-top:2px;padding:13px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;background:#EAF3DD;color:#15592F;border:1.5px solid #bcd9a6">${LS('scan')}</button>
     <div class="card" style="background:#EAF3DD;border-color:#d2e6bf;padding:14px"><b class="nm">${L('family')}</b><div class="mut">${L('familySub')}</div></div>
   </div>`;
 }
@@ -524,7 +526,8 @@ function wire(){
   document.querySelectorAll('[data-plat]').forEach(x=>x.onclick=()=>{plat=x.dataset.plat;render();});
   const ins=document.getElementById('instr'); if(ins) ins.innerHTML=instrText();
   const ok=document.getElementById('ok'); if(ok) ok.onclick=()=>go('login');
-  const lg=document.getElementById('login'); if(lg) lg.onclick=()=>go('home');
+  const lg=document.getElementById('login'); if(lg) lg.onclick=()=>{ const v=((document.getElementById('c_login')||{}).value||'').trim(); const r=(v.match(/\d+/)||[])[0]; if(r) setRoom(r); go('home'); };
+  const sc=document.getElementById('c_scan'); if(sc) sc.onclick=openScanner;
   document.querySelectorAll('[data-msg]').forEach(x=>x.onclick=()=>{ document.querySelectorAll('[data-msg]').forEach(y=>y.classList.remove('on')); x.classList.add('on'); });
   const xs=document.getElementById('x_send'); if(xs) xs.onclick=()=>{ const nm=(document.getElementById('x_name')||{}).value||L('extHead'); const phone=(document.getElementById('x_phone')||{}).value||''; if(!phone){ toast(L('tExtPhone')); return; } addOrder({name:nm+' ('+L('secExt')+')',price:'0',emoji:'🚕',cat:'сторонние',phone:phone}); go('home'); toast(L('tExtSent')); };
   document.querySelectorAll('[data-cancel]').forEach(x=>x.onclick=()=>{ const id=+x.dataset.cancel; osave(orders().filter(o=>!(o.room===ROOM&&o.id===id))); toast(L('tCancel')); render(); });
@@ -533,7 +536,45 @@ function wire(){
 }
 window.addEventListener('focus', ()=>{ if(view==='home') render(); });
 window.addEventListener('storage', ()=>{ if(view==='home'||view==='cat'||view==='detail') render(); });
-(function(){ const m=location.search.match(/[?&]qr=([^&]+)/); if(m){ try{ atob(decodeURIComponent(m[1])); view='home'; }catch(e){} } })();
+// ——— Вход по QR-коду (камера телефона открывает ?qr=, или кнопка-сканер в приложении) ———
+const SCANT={
+ ru:{scan:'📷 Сканировать QR-код',aim:'Наведите камеру на QR-код визитки из номера',nocam:'Нет доступа к камере — введите логин вручную',close:'Закрыть',ok:'Вход по QR — комната '},
+ en:{scan:'📷 Scan QR code',aim:'Point the camera at the room-card QR',nocam:'No camera access — enter the login manually',close:'Close',ok:'Signed in by QR — room '},
+ si:{scan:'📷 QR කේතය ස්කෑන් කරන්න',aim:'කාමර කාඩ්පතේ QR වෙත කැමරාව යොමු කරන්න',nocam:'කැමරා ප්‍රවේශය නැත — අතින් පිවිසෙන්න',close:'වසන්න',ok:'QR මගින් පිවිසුණි — කාමරය '},
+ es:{scan:'📷 Escanear QR',aim:'Apunte la cámara al QR de la tarjeta',nocam:'Sin acceso a la cámara — introduzca el usuario',close:'Cerrar',ok:'Acceso por QR — habitación '},
+ fr:{scan:'📷 Scanner le QR',aim:'Dirigez la caméra vers le QR de la carte',nocam:'Pas d’accès à la caméra — saisissez l’identifiant',close:'Fermer',ok:'Connecté par QR — chambre '},
+ de:{scan:'📷 QR scannen',aim:'Richten Sie die Kamera auf den QR der Karte',nocam:'Kein Kamerazugriff — Login manuell eingeben',close:'Schließen',ok:'Per QR angemeldet — Zimmer '},
+ ar:{scan:'📷 مسح رمز QR',aim:'وجّه الكاميرا نحو رمز QR على البطاقة',nocam:'لا يوجد وصول للكاميرا — أدخل اسم الدخول يدويًا',close:'إغلاق',ok:'تم الدخول عبر QR — غرفة '},
+ zh:{scan:'📷 扫描二维码',aim:'将摄像头对准房卡上的二维码',nocam:'无法访问摄像头 — 请手动输入登录名',close:'关闭',ok:'已通过二维码登录 — 房间 '},
+ ja:{scan:'📷 QRをスキャン',aim:'カードのQRにカメラを向けてください',nocam:'カメラにアクセスできません — ログインを手入力してください',close:'閉じる',ok:'QRでサインイン — 部屋 '}
+};
+function LS(k){ const d=SCANT[curLang()]||SCANT.en; return (d&&d[k]!==undefined)?d[k]:SCANT.en[k]; }
+function setRoom(r){ ROOM=String(r); const c=cstate(); c.room=ROOM; csave(c); }
+function applyQR(payload, boot){
+  let p=payload||''; const mm=String(p).match(/[?&]qr=([^&]+)/); if(mm){ try{ p=decodeURIComponent(mm[1]); }catch(e){} }
+  let dec=p; try{ dec=atob(p); }catch(e){}
+  const login=((dec.split(':')[0])||'').trim();
+  const room=((login.match(/\d+/)||[login])[0])||ROOM;
+  setRoom(room); view='home'; if(!boot){ toast(LS('ok')+room); render(); }
+}
+function openScanner(){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ toast(LS('nocam')); return; }
+  const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px';
+  ov.innerHTML='<video playsinline muted style="width:100%;max-width:460px;max-height:68vh;object-fit:cover;border-radius:14px"></video><div style="color:#fff;font-weight:700;text-align:center;padding:0 22px;font-family:Manrope,system-ui,sans-serif">'+LS('aim')+'</div><button style="border:0;border-radius:12px;padding:12px 24px;font-weight:800;font-family:inherit;cursor:pointer;background:#fff;color:#17301C">'+LS('close')+'</button>';
+  document.body.appendChild(ov);
+  const video=ov.querySelector('video'), btn=ov.querySelector('button');
+  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+  let stream=null, raf=0, done=false;
+  const stop=()=>{ if(done)return; done=true; if(raf)cancelAnimationFrame(raf); if(stream)stream.getTracks().forEach(t=>t.stop()); ov.remove(); };
+  btn.onclick=stop;
+  const tick=()=>{ if(done)return;
+    if(video.readyState>=2 && video.videoWidth){ canvas.width=video.videoWidth; canvas.height=video.videoHeight; ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      try{ const img=ctx.getImageData(0,0,canvas.width,canvas.height); const code=window.jsQR&&jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'}); if(code&&code.data){ stop(); applyQR(code.data,false); return; } }catch(e){} }
+    raf=requestAnimationFrame(tick);
+  };
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}}).then(s=>{ stream=s; video.srcObject=s; if(video.play) video.play(); raf=requestAnimationFrame(tick); }).catch(()=>{ stop(); toast(LS('nocam')); });
+}
+(function(){ const m=location.search.match(/[?&]qr=([^&]+)/); if(m){ applyQR(decodeURIComponent(m[1]), true); } })();
 // На время активной разработки кэш отключён: снимаем старый service worker и чистим кэши, чтобы правки были видны сразу.
 if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); }
 if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); }
