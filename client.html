@@ -100,6 +100,9 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#1b1d29;background:
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="db.js"></script>
 <script>
 const CFG='hotelcfg-v1', CLI='hotelclient-v1', ORD='hotelorders-v1';
@@ -534,7 +537,7 @@ window.addEventListener('storage', ()=>{ if(view==='home'||view==='cat'||view===
 if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); }
 if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); }
 async function syncStatuses(){ if(!window.DB) return; const arr=orders(); let ch=false; for(const o of arr){ if(o.srvId && o.status!=='done'){ try{ const r=await DB.orderStatus(o.srvId); if(r&&r.status&&r.status!==o.status){ o.status=r.status; if(r.payload&&r.payload.offer!==undefined) o.offer=r.payload.offer; ch=true; } }catch(e){} } } if(ch){ osave(arr); if(view==='home'||view==='detail'||view==='cat') render(); } }
-(async()=>{ await loadCfg(); render(); setInterval(syncStatuses,8000); })();
+(async()=>{ await loadCfg(); render(); setInterval(syncStatuses,8000); try{ const slug=window.DB&&DB.slugFromUrl(); if(slug) DB.initPush(slug,'guest'); }catch(e){} })();
 </script>
 </body>
 </html>

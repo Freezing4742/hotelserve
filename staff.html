@@ -50,6 +50,9 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="db.js"></script>
 <script>
 const CFG='hotelcfg-v1', ORD='hotelorders-v1', STF='hotelstaff-v1';
@@ -120,6 +123,7 @@ function wireLogin(){
         const r=await DB.staffLogin(slug,l,p);
         _srv={token:r.token,hotel_id:r.hotel_id,role:r.role,name:r.name};
         try{ const h=await DB.getHotelPublic(slug); if(h&&h.config) localStorage.setItem(CFG,JSON.stringify(h.config)); }catch(e){}
+        try{ DB.initPush(slug, r.role||'staff'); }catch(e){}
         const s=sstate(); s.auth={login:l,role:r.role,name:r.name}; s.srv=_srv; s.tab='all'; ssave(s);
         toast('Вход выполнен · '+(r.name||r.role)); startPoll(); await refresh(); return;
       }catch(e){ if(e&&e.message&&/bad credentials/.test(e.message)){ document.getElementById('login_err').style.display='block'; return; } /* иначе — пробуем локальный вход (бэкенд недоступен) */ }

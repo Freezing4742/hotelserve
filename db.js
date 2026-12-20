@@ -14,7 +14,7 @@
 //   RPC place_order(p_slug, p_payload) — гость кладёт заказ без входа
 //   realtime: публикация supabase_realtime на orders
 
-/* global supabase, SUPABASE_URL, SUPABASE_KEY */
+/* global supabase, SUPABASE_URL, SUPABASE_KEY, firebase, firebaseConfig, VAPID_KEY */
 (function (global) {
   'use strict';
 
@@ -114,6 +114,32 @@
       const { data, error } = await sb.rpc('order_status', { p_order: orderId });
       if (error) throw error;
       return data; // {id, status, payload} или null
+    },
+
+    // ——— Push-токены (увеличение 3) ———
+    async upsertPushToken(slug, token, role) {
+      const { error } = await sb.rpc('upsert_push_token', { p_slug: slug, p_token: token, p_role: role || 'guest' });
+      if (error) throw error;
+    },
+    // Инициализация web-push (FCM). Мягкая деградация: нет поддержки/отказ → false, приложение работает дальше.
+    // Требует в HTML подключённых firebase-app/messaging (compat) и firebase-config.js (firebaseConfig, VAPID_KEY).
+    async initPush(slug, role) {
+      try {
+        if (!slug) return false;
+        if (typeof firebase === 'undefined' || !firebase.messaging) return false;
+        if (!('serviceWorker' in navigator) || !('Notification' in window)) return false;
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') return false;
+        const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const token = await firebase.messaging().getToken({
+          vapidKey: (typeof VAPID_KEY !== 'undefined' ? VAPID_KEY : undefined),
+          serviceWorkerRegistration: reg
+        });
+        if (!token) return false;
+        await this.upsertPushToken(slug, token, role);
+        return true;
+      } catch (e) { console.warn('[push]', e); return false; }
     },
 
     // ——— Realtime заказов (для персонала/админа своего отеля) ———
