@@ -127,7 +127,6 @@ function canSee(role,o){
 
 /* ---- вход ---- */
 function loginView(){
-  const logins=accounts().map(a=>a.login).filter(Boolean);
   return `<div class="ab">${leaf}<div><small>HotelService · ${esc(hotelName())}</small><b>Вход для персонала</b></div></div>
    <div class="bd">
     <div class="card">
@@ -136,7 +135,7 @@ function loginView(){
       <button class="btn bp" id="do_login">Войти</button>
       <div class="err" id="login_err">Неверный логин или пароль</div>
     </div>
-    <div class="mut">Доступные логины: <b>${logins.length?logins.map(esc).join(', '):'— создайте в конструкторе → «Персонал»'}</b>.<br>Логины и пароли задаются в конструкторе (вкладки «Персонал» и «Отель»).</div>
+    <div class="mut">Логин и пароль выдаёт владелец отеля (конструктор → «Персонал»).</div>
    </div>`;
 }
 function wireLogin(){
