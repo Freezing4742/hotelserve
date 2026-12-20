@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
       `${SB}/rest/v1/push_tokens?hotel_id=eq.${rec.hotel_id}&select=token,role`, { headers: h },
     )).json();
 
-    const title = `Новый заказ · ${hotel.name || "HotelServe"}`;
+    const title = `Новый заказ · ${hotel.name || "HotelService"}`;
     const p = rec.payload || {} as Record<string, unknown>;
     const text = [p.room ? `Комната ${p.room}` : "", p.title || p.name || p.cat || "", p.qty ? `× ${p.qty}` : ""]
       .filter(Boolean).join(" · ") || "Новый заказ";
@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
         const ext = (hotel.config?.ext || {}) as { phone?: string; code?: string };
         const phone = (p.contractorPhone as string) || ext.phone;
         const code = (p.contractorCode as string) || ext.code;
-        const detail = `🔔 Новый заказ (внешний) · ${hotel.name || "HotelServe"}\n${text}` +
+        const detail = `🔔 Новый заказ (внешний) · ${hotel.name || "HotelService"}\n${text}` +
           (p.room ? `\nКомната ${p.room}` : "") + (p.phone ? `\nКонтакт гостя: ${p.phone}` : "");
         const ext_res: Record<string, unknown> = {};
 
@@ -197,7 +197,7 @@ Deno.serve(async (req) => {
       const staffCfg = (hotel.config?.staff || []) as { role?: string; name?: string; tg?: string; tgOn?: boolean }[];
       const targets = (chs && !chs.includes("telegram")) ? [] : staffCfg.filter((s) => s.tg && s.tgOn && roles.includes(String(s.role)));
       if (bot && targets.length) {
-        const detail = `🔔 Новый заказ · ${hotel.name || "HotelServe"}\n${text}` + (p.room ? `\nКомната ${p.room}` : "");
+        const detail = `🔔 Новый заказ · ${hotel.name || "HotelService"}\n${text}` + (p.room ? `\nКомната ${p.room}` : "");
         const sres: Record<string, unknown> = {};
         for (const st of targets) {
           try {

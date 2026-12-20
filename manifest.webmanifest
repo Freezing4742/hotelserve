@@ -1,5 +1,5 @@
 {
-  "name": "Hotel Service (рабочее название)",
+  "name": "HotelService",
   "short_name": "HotelService",
   "start_url": "./index.html",
   "display": "standalone",
