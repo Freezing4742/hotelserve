@@ -8,18 +8,19 @@ body{margin:0}
 .tbtn{border:0;border-radius:11px;padding:10px 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#F3C34B;color:#5a4410}
 .tbtn.off{background:rgba(255,255,255,.2);color:#fff}
 .body{display:flex;flex-wrap:wrap;flex:1;min-height:0}
-.nav{flex:0 0 190px;background:#17351E;color:#cfe3cf;padding:10px 8px;display:flex;flex-direction:column;gap:1px}
-.nav .nh{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#7fae84;text-transform:uppercase;padding:6px 10px 2px}
-.ni{border:0;background:transparent;color:#d7e8d7;text-align:left;font-family:inherit;font-weight:700;font-size:13.5px;padding:6px 11px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:9px}
+.nav{flex:0 0 216px;background:#17351E;color:#cfe3cf;padding:12px 9px;display:flex;flex-direction:column;gap:3px}
+.nav .nh{font-size:12.5px;font-weight:800;letter-spacing:.5px;color:#8ec194;text-transform:uppercase;padding:9px 10px 4px;margin-top:9px;border-top:1px solid rgba(255,255,255,.1)}
+.nav .nh:first-child{margin-top:0;border-top:0;padding-top:2px}
+.ni{border:0;background:transparent;color:#e3f0e3;text-align:left;font-family:inherit;font-weight:700;font-size:15px;padding:9px 12px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:10px}
 .ni.on{background:#2E8B4E;color:#fff}
 .ni .d{width:7px;height:7px;border-radius:50%;background:#5fa968;flex:none}
 .ni.on .d{background:#F3C34B}
-.mid{flex:1 1 440px;min-width:0;padding:14px 16px;overflow:auto}
-.rt{flex:0 0 44%;min-width:360px;background:#E7EFD7;border-left:1px solid #d7e0bf;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto}
-.h{font-size:19px;font-weight:800;margin:0 0 4px}
-.sub{font-size:12.5px;color:#6E8068;font-weight:600;margin:0 0 8px}
-.lbl{font-size:11px;font-weight:800;color:#7E8E6B;text-transform:uppercase;letter-spacing:.4px;margin:7px 0 3px;display:block}
-.in{width:100%;border:1.5px solid #cfd8b4;border-radius:10px;padding:8px 11px;font-family:inherit;font-size:14px;font-weight:600;color:#25402A;background:#fff}
+.mid{flex:1 1 520px;min-width:0;padding:16px 22px;overflow:auto}
+.rt{flex:0 0 420px;min-width:300px;background:#E7EFD7;border-left:1px solid #d7e0bf;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto}
+.h{font-size:22px;font-weight:800;margin:0 0 5px}
+.sub{font-size:13.5px;color:#6E8068;font-weight:600;margin:0 0 10px}
+.lbl{font-size:13px;font-weight:800;color:#5f7352;text-transform:uppercase;letter-spacing:.3px;margin:12px 0 4px;display:block}
+.in{width:100%;border:1.5px solid #cfd8b4;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:14.5px;font-weight:600;color:#25402A;background:#fff}
 .in:focus{outline:2px solid #33A258;border-color:#33A258}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ups{display:flex;gap:9px;flex-wrap:wrap}
@@ -30,10 +31,10 @@ body{margin:0}
 .bi{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d6e8bf,#f0e6b8)}
 .bi svg,.th svg{width:26px;height:26px;color:#15592F}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid #cfe0b8;background:#fff;color:#2F4A33;border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip{border:1.5px solid #cfe0b8;background:#fff;color:#2F4A33;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
 .chip.on{background:#1E7A42;color:#fff;border-color:#1E7A42}
 .add{margin-top:11px;border:0;border-radius:11px;background:#1E7A42;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:10px 18px;cursor:pointer;width:100%}
-.hint{font-size:12px;color:#6E8068;font-weight:600;margin-top:5px;line-height:1.4}
+.hint{font-size:13px;color:#6E8068;font-weight:600;margin-top:5px;line-height:1.45}
 .card{border:1px solid #e3e8cd;background:#fff;border-radius:12px;padding:7px 10px;margin-top:6px;display:flex;align-items:center;gap:10px}
 .th{width:44px;height:44px;border-radius:10px;flex:none;background:linear-gradient(135deg,#d6e8bf,#eee0ad);display:flex;align-items:center;justify-content:center;font-size:19px}
 .nm{font-size:14px;font-weight:700}
