@@ -201,13 +201,15 @@ function billClients(){ return (_clients&&_clients.length)?_clients:(cfg().clien
 function dOnly(s){ const t=Date.parse(String(s||'').slice(0,10)); return isNaN(t)?null:t; }
 function clientForOrder(o){
   const cl=billClients();
-  if(o.guest){ const c=cl.find(c=>c.login&&String(c.login).toLowerCase()===String(o.guest).toLowerCase()); return c||{login:o.guest,room:o.room,name:''}; }
-  const hit=cl.filter(c=>String(c.room)===String(o.room)).find(c=>{ const a=dOnly(c.cin), b=dOnly(c.cout); return (a==null||o.ts>=a-864e5)&&(b==null||o.ts<=b+2*864e5); });
+  const inStay=c=>{ const a=dOnly(c.cin), b=dOnly(c.cout); return (a==null||o.ts>=a-864e5)&&(b==null||o.ts<=b+2*864e5); };
+  if(o.guest){ const same=cl.filter(c=>c.login&&String(c.login).toLowerCase()===String(o.guest).toLowerCase());
+    const c=(o.guestCin&&same.find(c=>c.cin===o.guestCin))||same.find(inStay)||same[0]; return c||{login:o.guest,cin:o.guestCin||null,room:o.room,name:''}; }
+  const hit=cl.filter(c=>String(c.room)===String(o.room)).find(inStay);
   return hit||{login:null,room:o.room,name:''};
 }
 function bills(){
   const map={};
-  orders().filter(o=>o.status==='done'&&jnum(o.price)>0).forEach(o=>{ const c=clientForOrder(o); const k=c.login?('g:'+String(c.login).toLowerCase()):('r:'+c.room);
+  orders().filter(o=>o.status==='done'&&jnum(o.price)>0).forEach(o=>{ const c=clientForOrder(o); const k=c.login?('g:'+String(c.login).toLowerCase()+'|'+(c.cin||'')):('r:'+c.room);
     if(!map[k]) map[k]={key:k,client:c,orders:[],sum:0}; map[k].orders.push(o); map[k].sum+=jnum(o.price); });
   return Object.values(map).sort((a,b)=>b.sum-a.sum);
 }
