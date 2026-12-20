@@ -562,7 +562,6 @@ function debtSheet(d){
     <div class="lbl">${L('wallet')}</div>
     <div class="debtbig">${d.toLocaleString('ru')} LKR</div>
     <div class="mut">${d>0?('≈ $'+Math.round(d/310)+' · '+L('cash')):L('noDebt')}</div>
-    ${d>0?`<button class="btn bp" id="paid">${L('paid')}</button>`:''}
     <button class="btn bo" data-close>${L('close')}</button>
   </div></div>`;
 }
@@ -679,7 +678,6 @@ function wire(){
   const abo=document.getElementById('aboutopen'); if(abo) abo.onclick=()=>{ aboutOpen=true; render(); };
   document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>{ debtOpen=false; aboutOpen=false; langOpen=false; langMore=false; render(); });
   const sh=document.getElementById('sheet'); if(sh) sh.onclick=e=>e.stopPropagation();
-  const p=document.getElementById('paid'); if(p) p.onclick=()=>{ toast(L('tPaid')); debtOpen=false; render(); };
   document.querySelectorAll('[data-sec]').forEach(x=>x.onclick=()=>{ sec=x.dataset.sec; go('cat'); });
   document.querySelectorAll('[data-detail]').forEach(x=>x.onclick=()=>{ sel=+x.dataset.detail; detSec=sec; go('detail'); });
   document.querySelectorAll('[data-diet]').forEach(x=>x.onclick=()=>{ dietFilter=x.dataset.diet; render(); });
