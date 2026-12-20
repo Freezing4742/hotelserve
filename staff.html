@@ -75,7 +75,7 @@ function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(
 let _srv=null, _orders=null, _pollT=null;
 function orders(){ if(_orders) return _orders; try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
 let _clients=null;
-async function refresh(){ if(!_srv){ render(); return; } try{ if(DB.staffClients){ DB.staffClients(_srv.token).then(c=>{ const ch=JSON.stringify(c)!==JSON.stringify(_clients); _clients=c; if(ch&&sstate().tab==='долги') render(); }).catch(()=>{}); } const rows=await DB.staffOrders(_srv.token); _orders=rows.map(r=>Object.assign({}, r.payload||{}, {id:r.id, status:r.status, ts:r.ts, offer:(r.payload&&r.payload.offer)||''})); }catch(e){ console.error('[staff]',e); } render(); }
+async function refresh(){ if(!_srv){ render(); return; } try{ if(DB.staffClients){ DB.staffClients(_srv.token).then(c=>{ const ch=JSON.stringify(c)!==JSON.stringify(_clients); _clients=c; if(ch&&sstate().tab==='долги') render(); }).catch(()=>{}); } const rows=await DB.staffOrders(_srv.token); _orders=rows.map(r=>{ const p=r.payload||{}; return Object.assign({}, p, {id:r.id, status:r.status, ts:r.ts, offer:p.offer||'', name:p.name||p.title||'—'}); }); }catch(e){ console.error('[staff]',e); } render(); }
 function startPoll(){ clearInterval(_pollT); _pollT=setInterval(()=>{ if(_srv) refresh(); }, 5000); }
 function osave(a){ localStorage.setItem(ORD, JSON.stringify(a)); }
 function sstate(){ try{ return JSON.parse(localStorage.getItem(STF)||'{}'); }catch(e){ return {}; } }
