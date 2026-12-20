@@ -414,6 +414,8 @@ function priceLabel(p){ p=String(p||''); if(/[a-zа-яё]/i.test(p)) return esc(
 
 let view=startView(), langMore=false, pendingQR=null, plat=((/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))?'ios':'android'), openFaq=-1, sel=0, sec='otel', detSec='otel', debtOpen=false, bfTime='08:30', faqShow=false, dietFilter='all', aboutOpen=false, langOpen=false;
 const ph=document.getElementById('ph');
+function guestName(){ return String(cstate().gname||'').trim(); }
+function guestSub(){ const n=guestName(); return (n?n:hotelName())+' · '+L('roomN')+' '+ROOM; }
 function hotelName(){ return (cfg().hotel && cfg().hotel.name) || 'Отель'; }
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }
 function go(v){ view=v; render(); }
@@ -555,7 +557,7 @@ function vOrders(){
     else { let last=''; hist.forEach(o=>{ const dl=dayLabel(o.ts); if(dl!==last){ body+=`<div class="oday">${esc(dl)}</div>`; last=dl; } body+=ocard(o,false); });
       const tot=all.filter(o=>o.status==='done'||o.status==='paid').reduce((n,o)=>n+num(o.price),0), due=debt();
       body+=`<div class="otot"><span>${L('moTotal')}</span><span>${tot.toLocaleString('ru')} LKR</span></div>`+(due>0?`<div class="otot due"><span>${L('moDue')}</span><span>${due.toLocaleString('ru')} LKR</span></div>`:''); } }
-  return bar(L('moTitle'),hotelName()+' · '+L('roomN')+' '+ROOM,true,true)+`<div class="bd">
+  return bar(L('moTitle'),guestSub(),true,true)+`<div class="bd">
     <div class="otabs"><button class="${ordTab==='active'?'on':''}" data-otab="active">${L('moActive')} · ${act.length}</button><button class="${ordTab==='hist'?'on':''}" data-otab="hist">${L('moHist')} · ${hist.length}</button></div>${body}</div>`;
 }
 function myOrdersBtn(){ const n=myOrders().filter(isActive).length;
@@ -579,7 +581,7 @@ function heroHeader(d){
     <div class="tbname">${esc(hotelName())}</div>
     ${langPill()}
   </div>
-  <div class="cover">${cover}<div class="scrim"></div><div class="roompill">${L('roomN')} ${ROOM}</div><div class="cap"><small>${greeting()}</small><b>${esc(hotelName())}</b></div></div>`;
+  <div class="cover">${cover}<div class="scrim"></div><div class="roompill">${L('roomN')} ${ROOM}</div><div class="cap">${guestName()?`<b style="display:block">${greeting()}, ${esc(guestName())}</b><small style="display:block;margin-top:3px">${esc(hotelName())}</small>`:`<small>${greeting()}</small><b>${esc(hotelName())}</b>`}</div></div>`;
 }
 function tilesGrid(){
   const gp=(cfg().groupPhotos)||{};
@@ -600,6 +602,7 @@ function debtSheet(d){
   const lastPaid=myOrders().filter(o=>o.status==='paid'&&o.paid_ts).reduce((m,o)=>Math.max(m,o.paid_ts),0);
   return `<div class="sheetwrap" data-close><div class="sheet" id="sheet">
     <div class="grab"></div>
+    <div style="text-align:center;font-weight:800;font-size:15px;color:#173b22">${esc(guestSub())}</div>
     <div class="lbl" style="text-align:center">${d>0?L('moDueLbl'):L('wallet')}</div>
     <div class="wbig"${d>0?'':' style="color:#2E7D32"'}>${d.toLocaleString('ru')} LKR</div>
     ${d>0?due.map(o=>`<div class="wli"><span>${esc(dayLabel(o.ts))} · ${esc(o.name||'')}</span><b>${num(o.price).toLocaleString('ru')}</b></div>`).join(''):`<div class="mut" style="text-align:center">${L('noDebt')}</div>`}
@@ -766,7 +769,7 @@ function setRoom(r){ ROOM=String(r); const c=cstate(); c.room=ROOM; csave(c); }
 // Вход гостя проверяет сервер (логин+пароль из «Клиентов»); номер и токен сессии запоминаются
 async function guestSignIn(login,pwd){
   const slug=window.DB&&DB.slugFromUrl(); if(!slug||!login) return false;
-  try{ const r=await DB.guestLogin(slug,login,pwd); if(!r||!r.token) return false; const c=cstate(); c.gtoken=r.token; csave(c); setRoom(r.room||''); SRV_ORD=null; loadMyOrders(); return true; }
+  try{ const r=await DB.guestLogin(slug,login,pwd); if(!r||!r.token) return false; const c=cstate(); c.gtoken=r.token; c.gname=String(r.name||'').trim(); csave(c); setRoom(r.room||''); SRV_ORD=null; loadMyOrders(); return true; }
   catch(e){ console.warn('[guest login]',e&&e.message); return false; }
 }
 function decodeQR(payload){ let p=payload||''; const mm=String(p).match(/[?&]qr=([^&]+)/); if(mm){ try{ p=decodeURIComponent(mm[1]); }catch(e){} }
@@ -774,7 +777,7 @@ function decodeQR(payload){ let p=payload||''; const mm=String(p).match(/[?&]qr=
   const i=dec.indexOf(':'); return i<0?{login:dec.trim(),pwd:''}:{login:dec.slice(0,i).trim(),pwd:dec.slice(i+1)}; }
 async function applyQR(payload, boot){
   const q=decodeQR(payload); const ok=await guestSignIn(q.login,q.pwd);
-  if(!ok){ const c=cstate(); delete c.gtoken; csave(c); if(view!=='intro'&&view!=='howto') view='login'; render(); toast(L('badLogin')); return; }
+  if(!ok){ const c=cstate(); delete c.gtoken; delete c.gname; csave(c); if(view!=='intro'&&view!=='howto') view='login'; render(); toast(L('badLogin')); return; }
   if(view!=='intro'&&view!=='howto') view='home'; render(); if(!boot) toast(LS('ok')+ROOM);
 }
 function openScanner(){
