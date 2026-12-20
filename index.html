@@ -52,6 +52,13 @@
   /* footer */
   footer{padding:30px 0 50px;text-align:center;color:#6E8068;font-size:13px;font-weight:600}
   .fcta{margin:24px 0 10px}
+  .about{max-width:640px;margin:0 auto;background:#fff;border:1px solid #e3e8cd;border-radius:14px;padding:2px 18px}
+  .about summary{cursor:pointer;font-weight:800;color:#15592F;font-size:14.5px;padding:13px 0;list-style:none}
+  .about summary::-webkit-details-marker{display:none}
+  .about summary:before{content:'\2139  '}
+  .aboutbody{padding:2px 0 14px}
+  .aboutbody p{margin:0 0 8px;font-size:14px;color:#55693F;line-height:1.5}
+  .amut{color:#7E8068;font-weight:600}
   @media(max-width:760px){
     h1{font-size:30px} .lead{font-size:16px}
     .cards{grid-template-columns:1fr} .steps{grid-template-columns:1fr}
@@ -72,7 +79,7 @@
         <button class="lb" data-l="si">සිං</button>
         <button class="lb" data-l="ru">РУ</button>
       </div>
-      <a class="cta" href="./index.html" data-t="navReg">Войти в кабинет</a>
+      <a class="cta" href="./cabinet.html" data-t="navReg">Войти в кабинет</a>
     </div>
   </div>
 </header>
@@ -84,7 +91,7 @@
       <h1 data-t="h1">Цифровой сервис для вашего отеля</h1>
       <p class="lead" data-t="lead">Гость заказывает услуги прямо из номера, персонал получает заявку мгновенно, внешние партнёры — в Telegram. Без дорогих систем и установки приложений.</p>
       <div class="btns">
-        <a class="bp" href="./index.html" data-t="btnReg">Зарегистрировать отель →</a>
+        <a class="bp" href="./cabinet.html" data-t="btnReg">Зарегистрировать отель →</a>
         <a class="bs" href="./client.html?hotel=demo" data-t="btnDemo">Посмотреть глазами гостя</a>
       </div>
     </section>
@@ -138,8 +145,18 @@
     <section style="text-align:center;padding-top:10px">
       <h2 data-t="ctaH">Готовы попробовать?</h2>
       <div class="fcta">
-        <a class="bp" href="./index.html" data-t="btnReg2">Зарегистрировать отель →</a>
+        <a class="bp" href="./cabinet.html" data-t="btnReg2">Зарегистрировать отель →</a>
       </div>
+    </section>
+
+    <section style="padding:4px 0 30px">
+      <details class="about">
+        <summary data-t="aboutSum">О проекте · кто за ним стоит</summary>
+        <div class="aboutbody">
+          <p data-t="aboutWho">Digital Decision JSC — компания по разработке ПО для компьютерной безопасности. HotelServe создан как благотворительный проект на пользу туристическому сектору Шри-Ланки и распространяется бесплатно.</p>
+          <p data-t="aboutContact" class="amut">Сайт digital-decision.eu · info@digital-decision.eu</p>
+        </div>
+      </details>
     </section>
   </div>
 </main>
@@ -171,6 +188,9 @@ const T={
   chH:'Почему бесплатно',
   chP:'Это благотворительная инициатива для развития инфраструктуры частного отельного бизнеса в Шри-Ланке. Наша цель — чтобы маленький семейный отель обслуживал гостей на уровне больших сетей. Мы не берём денег за сервис.',
   ctaH:'Готовы попробовать?', btnReg2:'Зарегистрировать отель →',
+  aboutSum:'О проекте · кто за ним стоит',
+  aboutWho:'Digital Decision JSC — компания по разработке ПО для компьютерной безопасности. HotelServe создан как благотворительный проект на пользу туристическому сектору Шри-Ланки и распространяется бесплатно.',
+  aboutContact:'Сайт digital-decision.eu · info@digital-decision.eu',
   foot:'HotelServe · благотворительный проект · Digital Decision JSC'
  },
  en:{
@@ -192,6 +212,9 @@ const T={
   chH:'Why it’s free',
   chP:'This is a charitable initiative to develop the infrastructure of the private hotel business in Sri Lanka. Our goal is for a small family hotel to serve guests at the level of large chains. We don’t charge for the service.',
   ctaH:'Ready to try?', btnReg2:'Register your hotel →',
+  aboutSum:'About the project · who is behind it',
+  aboutWho:'Digital Decision JSC — a software company specialising in computer security. HotelServe was created as a charitable project for the benefit of Sri Lanka’s tourism sector and is distributed free of charge.',
+  aboutContact:'Website digital-decision.eu · info@digital-decision.eu',
   foot:'HotelServe · a charity project · Digital Decision JSC'
  },
  si:{
@@ -213,6 +236,9 @@ const T={
   chH:'එය නොමිලේ වන්නේ ඇයි',
   chP:'මෙය ශ්‍රී ලංකාවේ පෞද්ගලික හෝටල් ව්‍යාපාරයේ යටිතල පහසුකම් සංවර්ධනය සඳහා පුණ්‍ය මුලපිරීමකි. කුඩා පවුල් හෝටලයක් විශාල ජාලවල මට්ටමින් ආගන්තුකයන්ට සේවය කිරීම අපගේ ඉලක්කයයි. අපි සේවාව සඳහා ගාස්තු අය නොකරමු.',
   ctaH:'උත්සාහ කිරීමට සූදානම්ද?', btnReg2:'ඔබේ හෝටලය ලියාපදිංචි කරන්න →',
+  aboutSum:'ව්‍යාපෘතිය ග෠ · පිටුපස සිටින්නේ කවුද',
+  aboutWho:'Digital Decision JSC — පරිගණක ආරක්ෝණ මෘදුකාංග සංවර්ධන සමාගමකි. HotelServe ශ්‍රී ලංකාවේ සංචාරක අංශයේ යහපත සදහා පුණ්‍ය ව්‍යාපෘතියක් ලෙස නිර්මාණය කර නොමිලේ බෙදා හරිනු ලැබේ.',
+  aboutContact:'වෙබ් අඩවිය digital-decision.eu · info@digital-decision.eu',
   foot:'HotelServe · පුණ්‍ය ව්‍යාපෘතියක් · Digital Decision JSC'
  }
 };
