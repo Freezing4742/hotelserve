@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>HotelServe — гость</title>
+<title>HotelService — гость</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#16A05C">
@@ -465,7 +465,7 @@ function bar(title,sub,back,showLang){
 }
 function vInstall(){
   const langs=(cfg().langs&&cfg().langs.length)?cfg().langs:['si','es','fr','ru','en','de','ar','zh','ja'];
-  return bar(L('installTitle'),'HotelServe · 1')+`<div class="bd">
+  return bar(L('installTitle'),'HotelService · 1')+`<div class="bd">
     <div class="lbl">${L('step0')}</div>
     <div class="chips">${langs.map(l=>`<button class="chip${curLang()===l?' on':''}" data-lang="${l}">${LANG[l]}</button>`).join('')}</div>
     <div class="mut">${L('intro')}</div>

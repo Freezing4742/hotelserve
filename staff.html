@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>HotelServe — персонал</title>
+<title>HotelService — персонал</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -127,7 +127,7 @@ function canSee(role,o){
 /* ---- вход ---- */
 function loginView(){
   const logins=accounts().map(a=>a.login).filter(Boolean);
-  return `<div class="ab">${leaf}<div><small>HotelServe · ${esc(hotelName())}</small><b>Вход для персонала</b></div></div>
+  return `<div class="ab">${leaf}<div><small>HotelService · ${esc(hotelName())}</small><b>Вход для персонала</b></div></div>
    <div class="bd">
     <div class="card">
       <div class="lbl">Логин</div><input class="fld" id="in_login" autocomplete="username" placeholder="например, staff-1">

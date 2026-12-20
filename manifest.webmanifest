@@ -1,6 +1,6 @@
 {
   "name": "Hotel Service (рабочее название)",
-  "short_name": "HotelServe",
+  "short_name": "HotelService",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F2F0D6",
