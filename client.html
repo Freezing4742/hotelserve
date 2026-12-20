@@ -621,12 +621,12 @@ function faqBlock(){
 }
 function aboutBlock(){ return '<button class="aboutlink" id="aboutopen">'+L('aboutTitle')+'</button>'; }
 function aboutSheet(){
-  const a=cfg().about||{};
+  const a0=cfg().about||{}; const t=(a0.tr&&a0.tr[curLang()])||{}; const a=Object.assign({},a0,{license:t.license||a0.license,developer:t.developer||a0.developer,terms:t.terms||a0.terms});
   const row=(label,val)=> val?`<div><div class="lbl">${label}</div><div class="atext">${esc(val)}</div></div>`:'';
   return `<div class="sheetwrap" data-close><div class="sheet" id="sheet">
     <div class="h" style="text-align:center;margin:2px 0">${L('aboutTitle')}</div>
     <div style="text-align:center;font-weight:800;color:#0E7F4E;font-size:15px">HotelServe${a.version?' · '+esc(a.version):''}</div>
-    ${row(L('abLicense'),a.license)}
+    ${row(L('abLicense'),a.license)}<div style="text-align:center;margin-top:-4px"><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener" style="font-size:12px;color:#0E7F4E;font-weight:700">Apache License 2.0 ↗</a></div>
     ${row(L('abDev'),(a.developer||'')+(a.contact?' · '+a.contact:''))}
     ${row(L('abTerms'),a.terms)}
     <button class="btn bo" data-close>${L('close')}</button>
