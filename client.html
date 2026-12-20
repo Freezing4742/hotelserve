@@ -98,10 +98,15 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#1b1d29;background:
 <div class="ph" id="ph"></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="db.js"></script>
 <script>
 const CFG='hotelcfg-v1', CLI='hotelclient-v1', ORD='hotelorders-v1';
 const ROOM='201';
-function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
+let _pubcfg=null;
+function cfg(){ if(_pubcfg) return _pubcfg; try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
+async function loadCfg(){ try{ const slug=window.DB&&DB.slugFromUrl(); if(slug){ const h=await DB.getHotelPublic(slug); if(h&&h.config){ _pubcfg=Object.assign({}, h.config); _pubcfg._hotelId=h.id; localStorage.setItem(CFG, JSON.stringify(_pubcfg)); } } }catch(e){ console.error('[cfg]',e); } }
 function cstate(){ try{ return JSON.parse(localStorage.getItem(CLI)||'{}'); }catch(e){ return {}; } }
 function csave(c){ localStorage.setItem(CLI, JSON.stringify(c)); }
 function orders(){ try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
@@ -490,7 +495,7 @@ function notifyDone(){
   const fresh=myOrders().filter(o=>o.status==='done'&&seen.indexOf(o.id)<0);
   if(fresh.length){ toast(L('tDone')+fresh[0].name); c.seenDone=seen.concat(fresh.map(o=>o.id)); csave(c); }
 }
-function addOrder(o){ const a=orders(); a.push(Object.assign({id:Date.now()+Math.floor(Math.random()*1000),room:ROOM,cat:'отель',status:'new',offer:'',ts:Date.now()},o)); osave(a); }
+function addOrder(o){ const rec=Object.assign({id:Date.now()+Math.floor(Math.random()*1000),room:ROOM,cat:'отель',status:'new',offer:'',ts:Date.now()},o); const a=orders(); a.push(rec); osave(a); try{ const slug=window.DB&&DB.slugFromUrl(); if(slug) DB.placeOrder(slug, rec).catch(e=>console.error('[order]',e)); }catch(e){} }
 function wire(){
   const b=document.getElementById('back'); if(b) b.onclick=()=>{ if(view==='detail') go('cat'); else if(view==='cat') go('home'); else if(view==='login') go('install'); else go('home'); };
   const lng=document.getElementById('lng'); if(lng) lng.onclick=()=>{ langOpen=true; render(); };
@@ -528,7 +533,7 @@ window.addEventListener('storage', ()=>{ if(view==='home'||view==='cat'||view===
 // На время активной разработки кэш отключён: снимаем старый service worker и чистим кэши, чтобы правки были видны сразу.
 if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); }
 if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); }
-render();
+(async()=>{ await loadCfg(); render(); })();
 </script>
 </body>
 </html>

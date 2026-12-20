@@ -37,8 +37,11 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="db.js"></script>
 <script>
-// ===== Hotel PWA — конструктор, milestone 1 (данные в localStorage) =====
+// ===== Hotel PWA — конструктор, milestone 2 (данные в Supabase; localStorage — кэш) =====
 const KEY = 'hotelcfg-v1';
 const DEFAULT = {
   hotel: { name: 'Мой отель', addr: '', phone: '', lang: 'si' },
@@ -90,7 +93,10 @@ const DEFAULT = {
 let S = load();
 save();
 function load(){ try { const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(localStorage.getItem(KEY)||'{}')); if(o.aboutVer!==2){ o.about=JSON.parse(JSON.stringify(DEFAULT.about)); o.aboutVer=2; } if(o.staffVer!==3){ o.staff=JSON.parse(JSON.stringify(DEFAULT.staff)); o.admin=JSON.parse(JSON.stringify(DEFAULT.admin)); o.staffVer=3; } return o; } catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); } }
-function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); pushCloud(); }
+let _pushT=null;
+function cloudConfig(){ const c=JSON.parse(JSON.stringify(S)); delete c._owner; delete c._hotelId; delete c._slug; return c; }
+function pushCloud(){ if(!window.DB||!S._owner) return; clearTimeout(_pushT); _pushT=setTimeout(async()=>{ try{ const r=await DB.saveHotel({id:S._hotelId,slug:S._slug,name:(S.hotel&&S.hotel.name)||"",config:cloudConfig()}); S._hotelId=r.id; S._slug=r.slug; localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.error("[cloud] save",e); } },800); }
 
 const BASE = {
   food:'<path d="M13 11v9a4 4 0 0 0 8 0v-9M17 11v26"/><path d="M34 11c-3 0-5 5-5 11h5zM34 22v15"/>',
@@ -514,31 +520,58 @@ document.getElementById('testBtn').onclick = function(){
 };
 // Переключатель языка интерфейса админки (верхний бар)
 [['alRu','ru'],['alEn','en'],['alSi','si']].forEach(([id,code])=>{ const b=document.getElementById(id); if(b) b.onclick=()=>{ S.adminLang=code; save(); render(); }; });
+function mkSlug(name){ let s=(name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40); return s||'hotel'; }
+async function afterOwner(owner){
+  S._owner=owner.id;
+  try{
+    const h=await DB.myHotel();
+    if(h){ S=Object.assign(load(), h.config||{}); S._owner=owner.id; S._hotelId=h.id; S._slug=h.slug; }
+    else { let base=mkSlug(S.hotel&&S.hotel.name), r=null, last=null; for(let i=0;i<4&&!r;i++){ const slug=i?base+'-'+Math.random().toString(36).slice(2,6):base; try{ r=await DB.saveHotel({slug,name:(S.hotel&&S.hotel.name)||'',config:cloudConfig()}); }catch(e){ last=e; } } if(!r) throw last; S._hotelId=r.id; S._slug=r.slug; }
+    localStorage.setItem(KEY,JSON.stringify(S));
+  }catch(e){ console.error('[cloud] load',e); alert('Бэкенд недоступен: '+((e&&e.message)||e)); }
+  render();
+}
 function showGate(){
-  if(sessionStorage.getItem('hoteladmin-ok')==='1'){ render(); return; }
   const g=document.createElement('div'); g.id='admgate';
   g.style.cssText='position:fixed;inset:0;z-index:1000;background:linear-gradient(180deg,#0F8F5A,#0A5E3C);display:flex;align-items:center;justify-content:center;padding:20px';
-  const L={ru:'РУ',en:'EN',si:'සිං'};
+  const LB={ru:'РУ',en:'EN',si:'සිං'};
+  const TX={ru:{title:'Вход для владельца',sub_l:'Войдите в свой аккаунт',sub_r:'Создайте аккаунт владельца',email:'Почта',pwd:'Пароль',login:'Войти',reg:'Зарегистрироваться',toreg:'Нет аккаунта? Создать',tologin:'Уже есть аккаунт? Войти',empty:'Введите почту и пароль',mail:'Проверьте почту — подтвердите адрес, затем войдите'},
+    en:{title:'Owner sign in',sub_l:'Sign in to your account',sub_r:'Create an owner account',email:'Email',pwd:'Password',login:'Sign in',reg:'Register',toreg:'No account? Create one',tologin:'Have an account? Sign in',empty:'Enter email and password',mail:'Check your email to confirm, then sign in'},
+    si:{title:'හිමිකරු පිවිසුම',sub_l:'ඔබගේ ගිණුමට පිවිසෙන්න',sub_r:'හිමිකරු ගිණුමක් සාදන්න',email:'විද්‍යුත් තැපෑල',pwd:'මුරපදය',login:'පිවිසෙන්න',reg:'ලියාපදිංචි වන්න',toreg:'ගිණුමක් නැද්ද? සාදන්න',tologin:'ගිණුමක් තිබේද? පිවිසෙන්න',empty:'තැපෑල සහ මුරපදය ඇතුළු කරන්න',mail:'තහවුරු කර පිවිසෙන්න — තැපෑල බලන්න'}};
+  let mode='login';
   const paint=()=>{
-    const cur=S.adminLang||'ru';
+    const cur=S.adminLang||'ru'; const T=TX[cur]||TX.ru;
     g.innerHTML='<div style="position:absolute;top:14px;right:16px;display:flex;gap:6px">'
-      +['ru','en','si'].map(c=>'<button id="g_'+c+'" style="cursor:pointer;border:0;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12px;background:'+(cur===c?'#fff':'rgba(255,255,255,.18)')+';color:'+(cur===c?'#0A5E3C':'#fff')+'">'+L[c]+'</button>').join('')+'</div>'
+      +['ru','en','si'].map(c=>'<button id="g_'+c+'" style="cursor:pointer;border:0;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12px;background:'+(cur===c?'#fff':'rgba(255,255,255,.18)')+';color:'+(cur===c?'#0A5E3C':'#fff')+'">'+LB[c]+'</button>').join('')+'</div>'
       +'<div style="background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:360px;box-shadow:0 14px 50px rgba(0,0,0,.35)">'
-      +'<div style="font-size:30px;text-align:center">\U0001F334</div>'
-      +'<div style="font-weight:800;font-size:19px;text-align:center;color:#15592F;margin:4px 0 16px">'+A('gate_title')+'</div>'
-      +'<input id="g_login" class="in" placeholder="'+A('gate_login_ph')+'" autocomplete="username" style="margin-bottom:9px">'
-      +'<input id="g_pwd" type="password" class="in" placeholder="'+A('gate_pwd_ph')+'" autocomplete="current-password">'
+      +'<div style="font-size:30px;text-align:center">🌴</div>'
+      +'<div style="font-weight:800;font-size:19px;text-align:center;color:#15592F;margin:4px 0 2px">'+T.title+'</div>'
+      +'<div style="text-align:center;font-size:12px;color:#7a9;margin-bottom:14px">'+(mode==='login'?T.sub_l:T.sub_r)+'</div>'
+      +'<input id="g_email" class="in" type="email" placeholder="'+T.email+'" autocomplete="username" style="margin-bottom:9px">'
+      +'<input id="g_pwd" type="password" class="in" placeholder="'+T.pwd+'" autocomplete="current-password">'
       +'<div id="g_err" style="color:#C62828;font-size:13px;min-height:17px;margin:7px 2px 0"></div>'
-      +'<button id="g_btn" class="add" style="width:100%;margin-top:4px">'+A('gate_btn')+'</button></div>';
-    ['ru','en','si'].forEach(c=>{ const b=g.querySelector('#g_'+c); if(b) b.onclick=()=>{ S.adminLang=c; save(); paint(); }; });
-    const tryit=()=>{ const l=(g.querySelector('#g_login').value||'').trim(), pw=(g.querySelector('#g_pwd').value||''); if(l===(S.admin&&S.admin.login)&&pw===(S.admin&&S.admin.pwd)){ sessionStorage.setItem('hoteladmin-ok','1'); g.remove(); render(); } else { g.querySelector('#g_err').textContent=A('gate_err'); } };
-    g.querySelector('#g_btn').onclick=tryit;
-    g.querySelector('#g_pwd').onkeydown=e=>{ if(e.key==='Enter') tryit(); };
-    setTimeout(()=>{ const f=g.querySelector('#g_login'); if(f) f.focus(); },30);
+      +'<button id="g_btn" class="add" style="width:100%;margin-top:4px">'+(mode==='login'?T.login:T.reg)+'</button>'
+      +'<div style="text-align:center;margin-top:12px;font-size:13px"><a href="#" id="g_sw" style="color:#0A5E3C;font-weight:700;text-decoration:none">'+(mode==='login'?T.toreg:T.tologin)+'</a></div></div>';
+    ['ru','en','si'].forEach(c=>{ const b=g.querySelector('#g_'+c); if(b) b.onclick=()=>{ S.adminLang=c; localStorage.setItem(KEY,JSON.stringify(S)); paint(); }; });
+    g.querySelector('#g_sw').onclick=e=>{ e.preventDefault(); mode=(mode==='login'?'reg':'login'); paint(); };
+    const seterr=m=>{ const el=g.querySelector('#g_err'); if(el) el.textContent=m; };
+    const go=async()=>{
+      const email=(g.querySelector('#g_email').value||'').trim(), pw=g.querySelector('#g_pwd').value||'';
+      if(!email||!pw){ seterr(T.empty); return; }
+      const btn=g.querySelector('#g_btn'); btn.disabled=true; seterr('');
+      try{
+        if(mode==='reg'){ const d=await DB.registerOwner(email,pw); if(!d.session){ seterr(T.mail); btn.disabled=false; return; } }
+        else { await DB.loginOwner(email,pw); }
+        const owner=await DB.currentOwner(); g.remove(); await afterOwner(owner);
+      }catch(ex){ seterr((ex&&ex.message)||String(ex)); btn.disabled=false; }
+    };
+    g.querySelector('#g_btn').onclick=go;
+    g.querySelector('#g_pwd').onkeydown=e=>{ if(e.key==='Enter') go(); };
+    setTimeout(()=>{ const f=g.querySelector('#g_email'); if(f) f.focus(); },30);
   };
   document.body.appendChild(g); paint();
 }
-showGate();
+(async()=>{ try{ if(window.DB){ const o=await DB.currentOwner(); if(o){ await afterOwner(o); return; } } }catch(e){} showGate(); })();
 </script>
 </body>
 </html>
