@@ -625,6 +625,13 @@ function guestQR(box, login, pwd, guest){
   else { box.innerHTML='<div class="hint">'+A('qr_lib')+'</div>'; }
 }
 function openGuestQR(i){ const c=(S.clients||[])[i]; if(!c) return; const o=ovEl('ov-qr'); o.innerHTML=`<div class="modal"><div class="mh"><b>${A('qr_title')}</b><span class="cl" data-mclose>×</span></div><div class="mb legacy"><div id="qrbox"></div></div></div>`; wireClose(o); o.classList.add('on'); guestQR(o.querySelector('#qrbox'), c.login||('room-'+(c.room||'')), c.pwd||'', c.name||''); }
+function openLinkQR(url, label){ const o=ovEl('ov-qr'); o.innerHTML=`<div class="modal"><div class="mh"><b>${esc(label)}</b><span class="cl" data-mclose>×</span></div><div class="mb legacy" style="text-align:center"><div id="lqr">${A('qr_gen')}</div><div class="hint" style="word-break:break-all;margin-top:8px">${esc(url)}</div><div class="chips" style="justify-content:center;margin-top:10px"><button class="chip" id="lqr_copy">${A('cl_copy')}</button><button class="chip" id="lqr_print">${A('qr_print')}</button><button class="chip" id="lqr_save">${A('qr_save')}</button></div></div></div>`; wireClose(o); o.classList.add('on');
+  const box=o.querySelector('#lqr'); if(!(window.QRCode&&QRCode.toDataURL)){ box.textContent=A('qr_lib'); return; }
+  QRCode.toDataURL(url,{width:260,margin:1},(e,d)=>{ if(e){ box.textContent=A('qr_err'); return; } box.innerHTML=`<img src="${d}" width="220" height="220" alt="QR" style="border-radius:10px">`;
+    o.querySelector('#lqr_copy').onclick=ev=>copyText(url,()=>{ ev.target.textContent=A('cl_copied'); });
+    o.querySelector('#lqr_print').onclick=()=>{ const w=window.open('','_blank'); if(!w){ alert(A('qr_popup')); return; } w.document.write(`<div style="font-family:sans-serif;text-align:center;padding:36px"><img src="${d}" width="260"><div style="font-weight:700;font-size:18px;margin-top:12px">${esc(S.hotel.name||'')}</div><div>${esc(label)}</div><div style="font-size:12px;color:#555;margin-top:6px;word-break:break-all">${esc(url)}</div></div>`); w.document.close(); w.focus(); w.print(); };
+    o.querySelector('#lqr_save').onclick=()=>{ const a=document.createElement('a'); a.href=d; a.download='hotelserve-qr.png'; document.body.appendChild(a); a.click(); a.remove(); };
+  }); }
 function copyText(t, ok){ const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }catch(e){} }; if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb(); }
 // --- страны (полный список, названия на языке панели) ---
 const COUNTRY_CC="AD AE AF AG AI AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(' ');
@@ -761,7 +768,7 @@ function tabAccess(){
   const base = location.origin + location.pathname.replace(/[^/]*$/,'');
   const a = S.admin || {};
   const box = 'background:#f3f6ee;border:1px solid #e0e6d6;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:14px;word-break:break-all';
-  const link = (label,file,withSlug)=>{ const q=(withSlug&&S._slug)?('?hotel='+encodeURIComponent(S._slug)):''; return `<div style="${box}"><span style="color:#5E7A5F;font-weight:700">${label}:</span> <a href="${base}${file}${q}" target="_blank" style="color:#0E7F4E;font-weight:700">${base}${file}${q}</a></div>`; };
+  const link = (label,file,withSlug)=>{ const q=(withSlug&&S._slug)?('?hotel='+encodeURIComponent(S._slug)):''; const u=base+file+q; return `<div style="${box};display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><span style="color:#5E7A5F;font-weight:700">${label}:</span> <a href="${esc(u)}" target="_blank" style="color:#0E7F4E;font-weight:700">${esc(u)}</a></div><button class="chip" data-accopy="${esc(u)}" style="white-space:nowrap">${A('cl_copy')}</button><button class="chip" data-acqr="${esc(u)}" data-acqrl="${esc(label)}" style="white-space:nowrap">▣ QR</button></div>`; };
   const rows = (S.staff||[]).map(s=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.name)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.role)}</b></td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.login)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.pwd)}</b></td></tr>`).join('');
   return `<h2 class="h">${A('ac_h2')}</h2><p class="sub">${A('ac_sub')}</p>
     <label class="lbl">${A('ac_links_lbl')}</label>
@@ -971,6 +978,8 @@ function wire(){
   // Каталог (услуги / ресторан / завтрак / ужин / сторонние / faq): ✎, 🗑, «снято», + добавить
   const ck = v => { const p=String(v).split('|'); return [p[0], +p[1]]; };
   document.querySelectorAll('[data-catedit]').forEach(b => b.onclick = () => { const [k,i]=ck(b.dataset.catedit); if(CAT[k]) openItem(k,i); });
+  document.querySelectorAll('[data-accopy]').forEach(b => b.onclick = () => copyText(b.dataset.accopy, ()=>{ const t=b.textContent; b.textContent=A('cl_copied'); setTimeout(()=>{ b.textContent=t; },1500); }));
+  document.querySelectorAll('[data-acqr]').forEach(b => b.onclick = () => openLinkQR(b.dataset.acqr, b.dataset.acqrl));
   document.querySelectorAll('[data-usect]').forEach(b => b.onclick = () => { USL_SECT=b.dataset.usect; renderMid(); renderPreview(); });
   document.querySelectorAll('[data-catadd]').forEach(b => b.onclick = () => { const k=b.dataset.catadd; if(CAT[k]) openItem(k,-1); });
   document.querySelectorAll('[data-catdel]').forEach(b => b.onclick = () => { const [k,i]=ck(b.dataset.catdel); if(!CAT[k]||!confirm(A('cat_del_confirm'))) return; CAT[k].list().splice(i,1); save(); renderMid(); renderPreview(); });
