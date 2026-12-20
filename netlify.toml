@@ -1,0 +1,5 @@
+# HotelServe — конфигурация Netlify
+# Фронтенд — статика из корня репозитория. Бэкенд-логика — в Supabase.
+[build]
+  publish = "."
+  functions = "netlify/functions"
