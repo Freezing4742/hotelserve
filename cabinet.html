@@ -354,7 +354,7 @@ const AL = {
     login:'Логин', pwd:'Пароль', login_ph:'логин', pwd_ph:'пароль', login_label:'Логин:', pwd_label:'Пароль:',
     gen_btn:'🎲 Сгенерировать',
     bf_norooms:'Сначала добавьте комнаты во вкладке «Номера».', bf_var_add_ph:'Новый вариант (напр., Веганский)', bf_var_add_btn:'+ Вариант',
-    cl_count_lbl:'Клиенты', cl_empty:'Пока нет клиентов.', cl_noname:'Без имени', cl_room_alert:'Выберите комнату',
+    cl_count_lbl:'Клиенты', cl_empty:'Пока нет клиентов.', cl_noname:'Без имени', cl_room_alert:'Выберите комнату', cl_ov_text:'В номере {room} на эти даты уже живёт: {names}. Это вместе (например, семья) или ошибка?', cl_ov_yes:'Да, вместе', cl_ov_fix:'Исправить', cl_login_dup:'Такой логин уже у гостя {name}. Укажите другой или оставьте поле пустым — логин создастся сам.', cl_noname:'гость без имени',
     rs_empty:'Пока нет позиций.', rs_item_name_ph:'Название блюда', rs_item_price_ph:'Цена, LKR', rs_item_alert:'Введите название блюда',
     st_roles_lbl:'Отделы / роли (свои — добавляйте и убирайте)', st_roles_hint:'Это ваши отделы. По ним назначается персонал и маршрутизация заявок. Добавьте нужные, уберите лишние — напр., нет охраны, уберите «Охрана». Нажмите × чтобы убрать роль.', role_add_ph:'Новая роль, напр. Менеджер', role_add_btn:'+ Добавить роль', role_dup:'Такая роль уже есть', role_used_confirm:'Эта роль используется у сотрудника или в маршрутизации. Всё равно убрать?',
     photo_upload:'+ Загрузить фото', photo_loaded:'✓ фото загружено · заменить', photo_replace:'✓ фото · заменить', photo_fail:'Не удалось сохранить фото.', saved_ok:'✓ Сохранено',
@@ -385,7 +385,7 @@ const AL = {
     login:'Login', pwd:'Password', login_ph:'login', pwd_ph:'password', login_label:'Login:', pwd_label:'Password:',
     gen_btn:'🎲 Generate',
     bf_norooms:'First add rooms in the “Rooms” tab.', bf_var_add_ph:'New option (e.g. Vegan)', bf_var_add_btn:'+ Option',
-    cl_count_lbl:'Clients', cl_empty:'No clients yet.', cl_noname:'No name', cl_room_alert:'Pick a room',
+    cl_count_lbl:'Clients', cl_empty:'No clients yet.', cl_noname:'No name', cl_room_alert:'Pick a room', cl_ov_text:'Room {room} already has a guest for these dates: {names}. Are they staying together (e.g. a family) or is this a mistake?', cl_ov_yes:'Yes, together', cl_ov_fix:'Fix it', cl_login_dup:'This login already belongs to guest {name}. Enter another one or leave it empty — a login will be created automatically.', cl_noname:'guest without a name',
     rs_empty:'No items yet.', rs_item_name_ph:'Dish name', rs_item_price_ph:'Price, LKR', rs_item_alert:'Enter the dish name',
     st_roles_lbl:'Departments / roles (your own — add and remove)', st_roles_hint:'These are your departments. Staff and request routing are assigned by them. Add what you need, remove the rest — e.g. no security, remove “Security”. Click × to remove a role.', role_add_ph:'New role, e.g. Manager', role_add_btn:'+ Add role', role_dup:'That role already exists', role_used_confirm:'This role is used by an employee or in routing. Remove anyway?',
     photo_upload:'+ Upload photo', photo_loaded:'✓ photo uploaded · replace', photo_replace:'✓ photo · replace', photo_fail:'Failed to save the photo.', saved_ok:'✓ Saved',
@@ -416,7 +416,7 @@ const AL = {
     login:'පිවිසුම', pwd:'මුරපදය', login_ph:'පිවිසුම', pwd_ph:'මුරපදය', login_label:'පිවිසුම:', pwd_label:'මුරපදය:',
     gen_btn:'🎲 උත්පාදනය කරන්න',
     bf_norooms:'පළමුව «කාමර» ටැබයේ කාමර එක් කරන්න.', bf_var_add_ph:'නව විකල්පය (උදා. වීගන්)', bf_var_add_btn:'+ විකල්පය',
-    cl_count_lbl:'ගනුදෙනුකරුවන්', cl_empty:'තවම ගනුදෙනුකරුවන් නැත.', cl_noname:'නමක් නැත', cl_room_alert:'කාමරයක් තෝරන්න',
+    cl_count_lbl:'ගනුදෙනුකරුවන්', cl_empty:'තවම ගනුදෙනුකරුවන් නැත.', cl_noname:'නමක් නැත', cl_room_alert:'කාමරයක් තෝරන්න', cl_ov_text:'මෙම දිනවල {room} කාමරයේ දැනටමත් සිටී: {names}. මොවුන් එකට (උදා: පවුලක්) ද, නැතහොත් මෙය වැරැද්දක්ද?', cl_ov_yes:'ඔව්, එකට', cl_ov_fix:'නිවැරදි කරන්න', cl_login_dup:'මෙම පිවිසුම් නාමය දැනටමත් {name} අමුත්තාට ඇත. වෙනත් එකක් දෙන්න, නැතහොත් හිස්ව තබන්න — එය ස්වයංක්‍රීයව සෑදේ.', cl_noname:'නමක් නැති අමුත්තා',
     rs_empty:'තවම අයිතම නැත.', rs_item_name_ph:'ආහාරයේ නම', rs_item_price_ph:'මිල, LKR', rs_item_alert:'ආහාරයේ නම ඇතුළත් කරන්න',
     st_roles_lbl:'දෙපාර්තමේන්තු / භූමිකා (ඔබේම — එක් කර ඉවත් කරන්න)', st_roles_hint:'මේවා ඔබේ දෙපාර්තමේන්තු. ඒවා අනුව කාර්ය මණ්ඩලය සහ ඉල්ලීම් මාර්ගගත කිරීම පවරනු ලැබේ. අවශ්‍ය ඒවා එක් කර ඉතිරිය ඉවත් කරන්න. × ඔබා ඉවත් කරන්න.', role_add_ph:'නව භූමිකාව, උදා. කළමනාකරු', role_add_btn:'+ භූමිකාව එක් කරන්න', role_dup:'එම භූමිකාව දැනටමත් ඇත', role_used_confirm:'මෙම භූමිකාව සේවකයෙකු හෝ මාර්ගගත කිරීමේ භාවිතා වේ. කෙසේ වෙතත් ඉවත් කරන්නද?',
     photo_upload:'+ ඡායාරූපය උඩුගත කරන්න', photo_loaded:'✓ ඡායාරූපය උඩුගත කර ඇත · ප්‍රතිස්ථාපනය', photo_replace:'✓ ඡායාරූපය · ප්‍රතිස්ථාපනය', photo_fail:'ඡායාරූපය සුරැකීමට නොහැකි විය.', saved_ok:'✓ සුරකින ලදි',
@@ -707,10 +707,18 @@ function tabRooms(){
 }
 let CL_OPEN=false;
 function timeOpts(v){ let o=''; for(let h=0;h<24;h++) for(const m of ['00','30']){ const t=String(h).padStart(2,'0')+':'+m; o+=`<option${t===v?' selected':''}>${t}</option>`; } if(v&&!/:(00|30)$/.test(v)) o=`<option selected>${v}</option>`+o; return o; }
+// Логин гостя по умолчанию — уникальный: номер + дата заезда (room-101-2012); иначе номер + случайный хвост
+function defLogin(d){ const m=String(d.cin||'').match(/^\d{4}-(\d{2})-(\d{2})/); const base='room-'+(d.room||''); let l=m?base+'-'+m[2]+m[1]:base+'-'+Math.random().toString(36).slice(2,5);
+  const used=new Set((S.clients||[]).filter((c,i)=>i!==d.editIdx).map(c=>String(c.login||'').toLowerCase())); let k=l, n=2; while(used.has(k.toLowerCase())){ k=l+'-'+n++; } return k; }
+// Другие гости в том же номере с пересекающимися датами
+function roomOverlap(d){ const t=s=>{ const x=Date.parse(String(s||'').slice(0,16)); return isNaN(x)?null:x; }; const a=t(d.cin), b=t(d.cout);
+  return (S.clients||[]).filter((c,i)=>i!==d.editIdx && String(c.room)===String(d.room)).filter(c=>{ const ca=t(c.cin), cb=t(c.cout);
+    return (a==null||cb==null||a<cb) && (b==null||ca==null||ca<b); }); }
+let CL_OVERLAP=null;
 function tabClients(){
   const d=S.clientDraft||(S.clientDraft={room:'',cin:'',cout:'',name:'',login:'',pwd:'',remind:true,country:'',comment:'',editIdx:-1});
   if(!d.room) d.room=(S.rooms&&S.rooms[0])||'';
-  if(!d.login) d.login=d.room?('room-'+d.room):'';
+  if(!d.login && d.room) d.login=defLogin(d);
   const editing = Number.isInteger(d.editIdx) && d.editIdx>=0;
   const fmtDT=(v)=>{ const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m?(m[3]+'.'+m[2]+' '+m[4]+':'+m[5]):esc(v||''); };
   const list=(S.clients||[]).length?S.clients.map((c,i)=>{
@@ -738,6 +746,7 @@ function tabClients(){
     <label class="lbl">${A('cl_comment_lbl')}</label><textarea class="in" id="c_comment" rows="2" style="resize:vertical" placeholder="${A('cl_comment_ph')}">${esc(d.comment||'')}</textarea>
     <div class="chips" style="margin-top:10px"><button class="chip" id="c_qr">${A('cl_qr_btn')}</button><button class="chip${d.remind?' on':''}" id="c_remind">${A('cl_remind_chip')}</button></div>
     <div id="qrcard"></div>
+    ${CL_OVERLAP?`<div style="background:#FFF8EC;border:1.5px solid #F0C98A;border-radius:12px;padding:11px 12px;margin:8px 0;font-size:14px;line-height:1.45">${A('cl_ov_text').replace('{room}',esc(d.room)).replace('{names}',esc(CL_OVERLAP))}<div style="display:flex;gap:8px;margin-top:9px"><button class="add" id="c_ov_yes" style="flex:1;margin:0">${A('cl_ov_yes')}</button><button class="chip" id="c_ov_fix" style="flex:1">${A('cl_ov_fix')}</button></div></div>`:''}
     <button class="add" id="c_create">${editing?A('cl_save_btn'):A('cl_create_btn')}</button><button class="chip" id="c_cancel" style="margin-top:7px">${A('cl_cancel')}</button>
     </div></div></div>`:''}`;
 }
@@ -1022,7 +1031,7 @@ function wire(){
   document.querySelectorAll('[data-catdel]').forEach(b => b.onclick = () => { const [k,i]=ck(b.dataset.catdel); if(!CAT[k]||!confirm(A('cat_del_confirm'))) return; CAT[k].list().splice(i,1); save(); renderMid(); renderPreview(); });
   document.querySelectorAll('[data-catoff]').forEach(b => b.onclick = () => { const [k,i]=ck(b.dataset.catoff); const it=CAT[k]&&CAT[k].list()[i]; if(!it) return; it.off=!it.off; save(); renderMid(); renderPreview(); });
   // Клиенты
-  bind('c_gen', el => el.onclick = () => { const d=S.clientDraft; const room=d.room||(S.rooms&&S.rooms[0])||'201'; const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+room+'-'; for(let i=0;i<4;i++)p+=c[Math.floor(Math.random()*c.length)]; d.login='room-'+room; d.pwd=p; save(); renderMid(); });
+  bind('c_gen', el => el.onclick = () => { const d=S.clientDraft; const room=d.room||(S.rooms&&S.rooms[0])||'201'; const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+room+'-'; for(let i=0;i<4;i++)p+=c[Math.floor(Math.random()*c.length)]; if(!d.room) d.room=room; if(!d.login || /^room-\d+$/.test(d.login)) d.login=defLogin(d); d.pwd=p; save(); renderMid(); });
   bind('c_remind', el => el.onclick = () => { S.clientDraft.remind=!S.clientDraft.remind; el.classList.toggle('on'); save(); });
   bind('c_guest', el => el.oninput = e => { S.clientDraft.name=e.target.value; save(); });
   bind('c_login', el => el.oninput = e => { S.clientDraft.login=e.target.value; save(); });
@@ -1031,20 +1040,25 @@ function wire(){
   const dtSet=(k,dId,tId)=>{ const dv=(document.getElementById(dId)||{}).value||''; const tv=(document.getElementById(tId)||{}).value||''; S.clientDraft[k]=dv?(dv+'T'+(tv||'12:00')):''; save(); };
   ['c_in_d','c_in_t'].forEach(id=>bind(id, el=>el.onchange=()=>dtSet('cin','c_in_d','c_in_t')));
   ['c_out_d','c_out_t'].forEach(id=>bind(id, el=>el.onchange=()=>dtSet('cout','c_out_d','c_out_t')));
-  bind('c_roomsel', el => el.onchange = () => { const d=S.clientDraft; d.room=el.value; if(!d.login || /^room-/.test(d.login)) d.login='room-'+d.room; save(); renderMid(); });
+  bind('c_roomsel', el => el.onchange = () => { const d=S.clientDraft; d.room=el.value; CL_OVERLAP=null; if(!d.login || /^room-/.test(d.login)) d.login=defLogin(d); save(); renderMid(); });
   bind('c_newbtn', el => el.onclick = () => { S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'', editIdx:-1 }; CL_OPEN=true; save(); renderMid(); const g=document.getElementById('c_guest'); if(g) g.focus(); });
-  bind('c_close', el => el.onclick = () => { CL_OPEN=false; renderMid(); });
+  bind('c_close', el => el.onclick = () => { CL_OPEN=false; CL_OVERLAP=null; renderMid(); });
   bind('ov-guestform', el => el.onclick = e => { if(e.target===el){ CL_OPEN=false; renderMid(); } });
   bind('c_out', el => el.oninput = e => { S.clientDraft.cout=e.target.value; save(); });
   bind('c_country', el => el.onchange = e => { S.clientDraft.country=e.target.value; save(); });
   bind('c_comment', el => el.oninput = e => { S.clientDraft.comment=e.target.value; save(); });
-  document.querySelectorAll('[data-clroom]').forEach(b => b.onclick = () => { const d=S.clientDraft; d.room=b.dataset.clroom; if(!d.login || /^room-/.test(d.login)) d.login='room-'+d.room; save(); renderMid(); });
-  bind('c_create', el => el.onclick = () => { const d=S.clientDraft; if(!d.room){ alert(A('cl_room_alert')); return; } CL_OPEN=false; if(!d.login) d.login='room-'+d.room; if(!d.pwd){ const cs='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+d.room+'-'; for(let i=0;i<4;i++)p+=cs[Math.floor(Math.random()*cs.length)]; d.pwd=p; } const rec={ room:d.room, cin:d.cin, cout:d.cout, name:d.name, login:d.login, pwd:d.pwd, remind:d.remind, country:d.country||'', comment:d.comment||'' }; S.clients=S.clients||[]; if(Number.isInteger(d.editIdx) && d.editIdx>=0){ S.clients[d.editIdx]=rec; } else { S.clients.push(rec); } S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'', editIdx:-1 }; save(); renderMid(); });
-  bind('c_cancel', el => el.onclick = () => { CL_OPEN=false; S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'', editIdx:-1 }; save(); renderMid(); });
+  document.querySelectorAll('[data-clroom]').forEach(b => b.onclick = () => { const d=S.clientDraft; d.room=b.dataset.clroom; CL_OVERLAP=null; if(!d.login || /^room-/.test(d.login)) d.login=defLogin(d); save(); renderMid(); });
+  bind('c_create', el => el.onclick = () => { const d=S.clientDraft; if(!d.room){ alert(A('cl_room_alert')); return; }
+    if(d.login){ const dup=(S.clients||[]).find((c,i)=>i!==d.editIdx && String(c.login||'').toLowerCase()===String(d.login).toLowerCase()); if(dup){ alert(A('cl_login_dup').replace('{name}',dup.name||('№'+dup.room))); return; } }
+    if(!d.okTogether){ const ov=roomOverlap(d); if(ov.length){ CL_OVERLAP=ov.map(c=>c.name||A('cl_noname')).join(', '); renderMid(); return; } }
+    CL_OVERLAP=null; delete d.okTogether; CL_OPEN=false; if(!d.login) d.login=defLogin(d); if(!d.pwd){ const cs='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+d.room+'-'; for(let i=0;i<4;i++)p+=cs[Math.floor(Math.random()*cs.length)]; d.pwd=p; } const rec={ room:d.room, cin:d.cin, cout:d.cout, name:d.name, login:d.login, pwd:d.pwd, remind:d.remind, country:d.country||'', comment:d.comment||'' }; S.clients=S.clients||[]; if(Number.isInteger(d.editIdx) && d.editIdx>=0){ S.clients[d.editIdx]=rec; } else { S.clients.push(rec); } S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'', editIdx:-1 }; save(); renderMid(); });
+  bind('c_cancel', el => el.onclick = () => { CL_OPEN=false; CL_OVERLAP=null; S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'', editIdx:-1 }; save(); renderMid(); });
   document.querySelectorAll('[data-cledit]').forEach(b => b.onclick = () => { const i=+b.dataset.cledit, c=S.clients[i]; if(!c) return; S.clientDraft={ room:c.room||'', cin:c.cin||'', cout:c.cout||'', name:c.name||'', login:c.login||'', pwd:c.pwd||'', remind:c.remind!==false, country:c.country||'', comment:c.comment||'', editIdx:i }; CL_OPEN=true; save(); renderMid(); });
   document.querySelectorAll('[data-cldel]').forEach(b => b.onclick = () => { const i=+b.dataset.cldel; S.clients.splice(i,1); if(S.clientDraft && S.clientDraft.editIdx===i){ S.clientDraft.editIdx=-1; } save(); renderMid(); });
+  bind('c_ov_yes', el => el.onclick = () => { S.clientDraft.okTogether=true; CL_OVERLAP=null; const b=document.getElementById('c_create'); if(b) b.click(); });
+  bind('c_ov_fix', el => el.onclick = () => { CL_OVERLAP=null; renderMid(); setTimeout(()=>{ const r=document.getElementById('c_roomsel'); if(r) r.focus(); },0); });
   bind('c_qr', el => el.onclick = () => {
-    let login=(document.getElementById('c_login')||{}).value||''; if(!login) login='room-'+((S.clientDraft&&S.clientDraft.room)||(S.rooms&&S.rooms[0])||'');
+    let login=(document.getElementById('c_login')||{}).value||''; if(!login){ login=defLogin(S.clientDraft||{}); S.clientDraft.login=login; const li=document.getElementById('c_login'); if(li) li.value=login; save(); }
     const pwd=(document.getElementById('c_pwd')||{}).value||'';
     const guest=(document.getElementById('c_guest')||{}).value||'';
     guestQR(document.getElementById('qrcard'), login, pwd, guest);
