@@ -191,24 +191,24 @@
 <!-- ЛЕВОЕ СЕГМЕНТИРОВАННОЕ МЕНЮ (новый дизайн). Пункты -> вкладки движка через GO2TAB -->
 <nav class="side">
   <div class="brand"><div class="lgo">🌴</div><b id="hname">HotelService</b></div>
-  <div class="seg"><div class="sgh">Отель</div>
+  <div class="seg"><div class="sgh" data-seg="seg_hotel">Отель</div>
     <div class="mi on" data-go="hotel"><span class="ic">🏨</span><span class="t">Профиль отеля</span></div>
     <div class="mi" data-go="lang"><span class="ic">🌐</span><span class="t">Языки</span></div>
     <div class="mi" data-go="about"><span class="ic">ℹ️</span><span class="t">О приложении</span></div>
   </div>
-  <div class="seg"><div class="sgh">Каталог для гостя</div>
+  <div class="seg"><div class="sgh" data-seg="seg_cat">Каталог для гостя</div>
     <div class="mi" data-go="usl"><span class="ic">🛎️</span><span class="t">Услуги</span></div>
     <div class="mi" data-go="rest"><span class="ic">🍽️</span><span class="t">Ресторан</span></div>
     <div class="mi" data-go="bf"><span class="ic">🥐</span><span class="t">Завтрак / ужин</span></div>
     <div class="mi" data-go="ext"><span class="ic">🚗</span><span class="t">Сторонние</span></div>
     <div class="mi" data-go="order"><span class="ic">📋</span><span class="t">Порядок услуг</span></div>
   </div>
-  <div class="seg"><div class="sgh">Размещение</div>
+  <div class="seg"><div class="sgh" data-seg="seg_place">Размещение</div>
     <div class="mi" data-go="rooms"><span class="ic">🚪</span><span class="t">Номера</span></div>
     <div class="mi" data-go="cli"><span class="ic">🧳</span><span class="t">Клиенты</span></div>
     <div class="mi" data-go="staff"><span class="ic">👥</span><span class="t">Персонал</span></div>
   </div>
-  <div class="seg"><div class="sgh">Система</div>
+  <div class="seg"><div class="sgh" data-seg="seg_sys">Система</div>
     <div class="mi" data-go="acc"><span class="ic">🔑</span><span class="t">Доступы</span></div>
     <div class="mi" data-go="route"><span class="ic">↳</span><span class="t">Маршрутизация</span></div>
     <div class="mi" data-go="notif"><span class="ic">🔔</span><span class="t">Оповещения</span></div>
@@ -220,7 +220,7 @@
     <div class="bc" id="bc">Отель · Профиль отеля</div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <!-- переключатель языка ПАНЕЛИ (ru/en/si) — id сохранены для существующего кода -->
-      <span class="adlang">панель:<b id="alRu">RU</b><b id="alEn">EN</b><b id="alSi">SI</b></span>
+      <span class="adlang"><span id="alLbl">панель:</span><b id="alRu">RU</b><b id="alEn">EN</b><b id="alSi">SI</b></span>
       <a href="./client.html" class="tbtn" id="btnClient">👤 Клиент →</a>
       <a href="./staff.html" class="tbtn" id="btnStaff">🛎 Персонал →</a>
       <button class="tbtn prim" id="testBtn">▶ Тест экранов</button>
@@ -347,7 +347,7 @@ const AL = {
     constructor_title:'Конструктор', pcweb:'· ПК/веб',
     btn_client:'👤 Клиент →', btn_staff:'🛎 Персонал →', btn_test:'▶ Тест экранов',
     nav_setup:'Настройка', nav_conn:'Подключения', nav_conn_hint:'FCM-ключ и API — в разделе «Оповещения».',
-    tab_hotel:'Отель', tab_uslugi:'Услуги', tab_rest:'Ресторан', tab_bf:'Завтрак / ужин', tab_faq:'Порядок услуг', tab_rooms:'Номера (комнаты)', tab_clients:'Клиенты', tab_staff:'Персонал', tab_access:'Доступы', tab_route:'Маршрутизация', tab_notif:'Оповещения · FCM · API', tab_lang:'Языки', tab_about:'О приложении',
+    seg_hotel:'Отель', seg_cat:'Каталог для гостя', seg_place:'Размещение', seg_sys:'Система', panel_lbl:'панель:', tab_hotel:'Отель', tab_uslugi:'Услуги', tab_rest:'Ресторан', tab_bf:'Завтрак / ужин', tab_faq:'Порядок услуг', tab_rooms:'Номера (комнаты)', tab_clients:'Клиенты', tab_staff:'Персонал', tab_access:'Доступы', tab_route:'Маршрутизация', tab_notif:'Оповещения · FCM · API', tab_lang:'Языки', tab_about:'О приложении',
     base_food:'Еда', base_drink:'Напитки', base_brk:'Завтрак', base_laundry:'Стирка', base_clean:'Уборка', base_linen:'Бельё', base_car:'Трансфер', base_spa:'СПА',
     diet_veg:'🥬 Вегетарианское', diet_vegan:'🌱 Веганское', diet_meat:'🥩 Мясное', diet_fish:'🐟 Рыбное',
     del:'удалить', del_x:'× удалить', reset_x:'× сбросить', add_plus:'+ добавить',
@@ -378,7 +378,7 @@ const AL = {
     constructor_title:'Constructor', pcweb:'· PC/web',
     btn_client:'👤 Client →', btn_staff:'🛎 Staff →', btn_test:'▶ Test screens',
     nav_setup:'Setup', nav_conn:'Connections', nav_conn_hint:'FCM key and API — in the "Notifications" section.',
-    tab_hotel:'Hotel', tab_uslugi:'Services', tab_rest:'Restaurant', tab_bf:'Breakfast / dinner', tab_faq:'Service order', tab_rooms:'Rooms', tab_clients:'Clients', tab_staff:'Staff', tab_access:'Access', tab_route:'Routing', tab_notif:'Notifications · FCM · API', tab_lang:'Languages', tab_about:'About',
+    seg_hotel:'Hotel', seg_cat:'Guest catalog', seg_place:'Accommodation', seg_sys:'System', panel_lbl:'panel:', tab_hotel:'Hotel', tab_uslugi:'Services', tab_rest:'Restaurant', tab_bf:'Breakfast / dinner', tab_faq:'Service order', tab_rooms:'Rooms', tab_clients:'Clients', tab_staff:'Staff', tab_access:'Access', tab_route:'Routing', tab_notif:'Notifications · FCM · API', tab_lang:'Languages', tab_about:'About',
     base_food:'Food', base_drink:'Drinks', base_brk:'Breakfast', base_laundry:'Laundry', base_clean:'Cleaning', base_linen:'Linen', base_car:'Transfer', base_spa:'SPA',
     diet_veg:'🥬 Vegetarian', diet_vegan:'🌱 Vegan', diet_meat:'🥩 Meat', diet_fish:'🐟 Fish',
     del:'delete', del_x:'× delete', reset_x:'× reset', add_plus:'+ add',
@@ -409,7 +409,7 @@ const AL = {
     constructor_title:'සැකසුම් පුවරුව', pcweb:'· පරිගණක/වෙබ්',
     btn_client:'👤 ආගන්තුක →', btn_staff:'🛎 කාර්ය මණ්ඩලය →', btn_test:'▶ තිර පරීක්ෂාව',
     nav_setup:'සැකසුම්', nav_conn:'සම්බන්ධතා', nav_conn_hint:'FCM යතුර සහ API — «දැනුම්දීම්» කොටසේ ඇත.',
-    tab_hotel:'හෝටලය', tab_uslugi:'සේවා', tab_rest:'අවන්හල', tab_bf:'උදෑසන ආහාරය / රාත්‍රී ආහාරය', tab_faq:'සේවා පිළිවෙළ', tab_rooms:'කාමර', tab_clients:'ගනුදෙනුකරුවන්', tab_staff:'කාර්ය මණ්ඩලය', tab_access:'ප්‍රවේශ', tab_route:'මාර්ගගත කිරීම', tab_notif:'දැනුම්දීම් · FCM · API', tab_lang:'භාෂා', tab_about:'යෙදුම ගැන',
+    seg_hotel:'හෝටලය', seg_cat:'ආගන්තුක නාමාවලිය', seg_place:'නවාතැන්', seg_sys:'පද්ධතිය', panel_lbl:'පැනලය:', tab_hotel:'හෝටලය', tab_uslugi:'සේවා', tab_rest:'අවන්හල', tab_bf:'උදෑසන ආහාරය / රාත්‍රී ආහාරය', tab_faq:'සේවා පිළිවෙළ', tab_rooms:'කාමර', tab_clients:'ගනුදෙනුකරුවන්', tab_staff:'කාර්ය මණ්ඩලය', tab_access:'ප්‍රවේශ', tab_route:'මාර්ගගත කිරීම', tab_notif:'දැනුම්දීම් · FCM · API', tab_lang:'භාෂා', tab_about:'යෙදුම ගැන',
     base_food:'ආහාර', base_drink:'පාන', base_brk:'උදෑසන ආහාරය', base_laundry:'රෙදි සේදීම', base_clean:'පිරිසිදු කිරීම', base_linen:'රෙදිපිළි', base_car:'ප්‍රවාහනය', base_spa:'ස්පා',
     diet_veg:'🥬 නිර්මාංශ', diet_vegan:'🌱 වීගන්', diet_meat:'🥩 මස්', diet_fish:'🐟 මාළු',
     del:'මකන්න', del_x:'× මකන්න', reset_x:'× යළි සකසන්න', add_plus:'+ එක් කරන්න',
@@ -486,7 +486,7 @@ function render(){
 }
 // Пункты нового меню (data-go) -> вкладки движка (tab). Логика вкладок не меняется.
 const GO2TAB = { hotel:'hotel', lang:'lang', about:'about', usl:'uslugi', rest:'rest', bf:'bf', ext:'ext', order:'faq', rooms:'rooms', cli:'clients', staff:'staff', acc:'access', route:'route', notif:'notif' };
-const SEG = { hotel:'Отель', lang:'Отель', about:'Отель', uslugi:'Каталог', rest:'Каталог', bf:'Каталог', ext:'Каталог', faq:'Каталог', rooms:'Размещение', clients:'Размещение', staff:'Размещение', access:'Система', route:'Система', notif:'Система' };
+const SEG = { hotel:'seg_hotel', lang:'seg_hotel', about:'seg_hotel', uslugi:'seg_cat', rest:'seg_cat', bf:'seg_cat', ext:'seg_cat', faq:'seg_cat', rooms:'seg_place', clients:'seg_place', staff:'seg_place', access:'seg_sys', route:'seg_sys', notif:'seg_sys' };
 function renderNav(){
   // подсветка активного пункта + локализованные подписи (мультиязычность панели сохранена)
   document.querySelectorAll('.side .mi').forEach(mi => {
@@ -494,7 +494,9 @@ function renderNav(){
     mi.classList.toggle('on', t === tab);
     const lab = mi.querySelector('.t'); if (lab) lab.textContent = A('tab_' + t);
   });
-  const bc = document.getElementById('bc'); if (bc) bc.textContent = (SEG[tab] || '') + ' · ' + A('tab_' + tab);
+  const bc = document.getElementById('bc'); if (bc) bc.textContent = (SEG[tab] ? A(SEG[tab]) + ' · ' : '') + A('tab_' + tab);
+  document.querySelectorAll('.side .sgh[data-seg]').forEach(h => h.textContent = A(h.dataset.seg));
+  const al = document.getElementById('alLbl'); if (al) al.textContent = A('panel_lbl');
 }
 // клики по пунктам меню — один раз (разметка статична)
 document.querySelectorAll('.side .mi').forEach(mi => mi.onclick = () => { const t = GO2TAB[mi.dataset.go]; if (t) { tab = t; render(); document.querySelector('.main').scrollTo(0,0); } });
