@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор — ПК/веб</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="qrcode.min.js"></script>
+<style>
+  /* ============ НОВЫЙ ДИЗАЙН — ОБОЛОЧКА (из утверждённого макета) ============ */
+  :root{--ink:#1b2e22;--forest:#164b2e;--forest2:#1f7a45;--amber:#d98a2b;--paper:#f3f1e8;--bg:#eceee3;--line:#e2ddce;--mut:#6c7a68;--card:#fff;--danger:#b23b3b;
+    --disp:'Bricolage Grotesque',system-ui,sans-serif;--body:'Manrope',system-ui,sans-serif;--side:252px;}
+  *{box-sizing:border-box}html,body{height:100%;max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);display:flex}
+  /* ЛЕВОЕ СЕГМЕНТИРОВАННОЕ МЕНЮ */
+  .side{width:var(--side);flex:none;background:#123c23;color:#dce9df;height:100vh;overflow-y:auto;padding:0 0 20px}
+  .side::-webkit-scrollbar{width:0}
+  .brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;position:sticky;top:0;background:#123c23}
+  .brand .lgo{width:30px;height:30px;border-radius:9px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:17px}
+  .brand b{font-family:var(--disp);font-size:17px;color:#fff}
+  .seg{padding:12px 14px 2px}
+  .seg .sgh{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800;color:#7fae90;padding:0 10px 6px}
+  .mi{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13.5px;color:#cfe0d4}
+  .mi:hover{background:rgba(255,255,255,.07)}
+  .mi.on{background:var(--amber);color:#3a2a00}
+  .mi .ic{width:18px;text-align:center;opacity:.9}
+  /* КОНТЕНТ */
+  .main{flex:1;height:100vh;overflow-y:auto}
+  .maintop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 24px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .maintop .bc{font-size:12.5px;color:var(--mut);font-weight:700}
+  .adlang{font-size:12px;color:var(--mut);font-weight:700}
+  .adlang b{font:inherit;font-weight:800;font-size:12px;padding:5px 9px;border-radius:8px;background:#e7eadd;color:#55663f;margin-left:4px;cursor:pointer}
+  .adlang b.on{background:var(--forest);color:#fff}
+  .tbtn{border:1px solid var(--line);background:#fff;color:var(--forest);border-radius:9px;padding:7px 11px;font:inherit;font-weight:800;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  .tbtn.prim{background:var(--forest);color:#fff;border-color:var(--forest)}
+  .wrap{padding:22px 24px 40px;max-width:1240px;display:flex;gap:26px;align-items:flex-start}
+  .editcol{flex:1;min-width:0;max-width:720px}
+  .preview{width:360px;flex:none;position:sticky;top:74px}
+  @media(max-width:1080px){.preview{display:none}}
+  @media(max-width:760px){.side{width:66px}.brand b,.seg .sgh,.mi .t{display:none}.mi{justify-content:center;padding:11px 0}.wrap{padding:16px 13px 40px}}
+  /* НОВЫЕ КАРТОЧКИ: номера / клиенты / персонал */
+  .floor{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:#fff}
+  .floor .fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .floor .fh b{font-family:var(--disp);font-size:15px;color:var(--forest)}
+  .rm{display:inline-flex;align-items:center;gap:7px;background:var(--forest);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;margin:0 4px 6px 0}
+  .rm .x{opacity:.7;cursor:pointer;font-size:15px}
+  .addrm{background:#fff;border:1.5px solid var(--line);color:#55663f;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;cursor:pointer}
+  .ccard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:13px;box-shadow:0 2px 12px rgba(22,75,46,.06)}
+  .ccard .hdr{display:flex;align-items:center;gap:13px}
+  .ccard .room{width:54px;height:54px;border-radius:13px;background:linear-gradient(135deg,#1f7a45,#133f24);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-family:var(--disp);line-height:1}
+  .ccard .room .rn{font-size:20px;font-weight:800}.ccard .room .rl{font-size:8px;opacity:.85;letter-spacing:.6px;margin-top:2px}
+  .ccard .who{flex:1;min-width:0}.ccard .who b{font-family:var(--disp);font-size:17px}.ccard .who .subc{font-size:12px;color:var(--mut);margin-top:1px}
+  .ccard .acts{display:flex;gap:7px;align-items:center}
+  .editbtn{width:33px;height:33px;border-radius:9px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--forest);cursor:pointer;font-size:15px}
+  .delbtn{width:33px;height:33px;border-radius:9px;border:1px solid #efd3d3;background:#fdf2f2;display:flex;align-items:center;justify-content:center;color:#b23b3b;cursor:pointer;font-size:15px}
+  .cdiv{height:1px;background:var(--line);margin:13px 0}
+  .stay{display:flex;align-items:stretch;gap:10px}
+  .stay .leg{flex:1;background:#f0f6ea;border:1px solid #dcebd3;border-radius:11px;padding:9px 12px}
+  .stay .leg.out{background:#fdf3e4;border-color:#f0dcb4}
+  .stay .leg .lb{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--forest2)}
+  .stay .leg.out .lb{color:var(--amber)}
+  .stay .leg .vl{font-family:var(--disp);font-size:16px;font-weight:800;color:#1b2e22;margin-top:3px}
+  .stay .arr{display:flex;align-items:center;color:#aab6a2;font-size:18px}
+  @media(max-width:760px){.stay{flex-direction:column}.stay .arr{transform:rotate(90deg);justify-content:center}}
+  .pwdbox{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;background:#fff7e9;border:1px solid #f0dcb4;border-radius:11px;padding:10px 13px}
+  .pwdbox .pl2{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#a06c16}
+  .pwdbox .pv{font-family:var(--disp);font-size:18px;font-weight:800;color:#8a5a0e;letter-spacing:1px;margin-top:2px}
+  .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:flex-start;gap:14px;box-shadow:0 2px 12px rgba(22,75,46,.06)}
+  .scard .av2{width:50px;height:50px;border-radius:13px;background:linear-gradient(135deg,#eaf3df,#cfe3bf);color:var(--forest);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:800;font-size:17px;flex:none}
+  .scard .m{flex:1;min-width:0}.scard .m b{font-family:var(--disp);font-size:17px}
+  .scard .role{font-size:13px;color:var(--mut);font-weight:700;margin-top:1px}
+  .scard .meta{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .mchip2{font-size:12px;font-weight:800;border-radius:8px;padding:4px 9px;background:#eef1e4;color:#55663f}
+  .mchip2.tgon{background:#eaf3df;color:#2f7a40}.mchip2.tgoff{background:#f2efe6;color:#9a9484}
+  /* ГЛОБАЛЬНЫЕ копии для оверлеев вне .legacy (экран входа showGate использует .in/.add) */
+  .in{width:100%;border:1.5px solid #cfd8b4;border-radius:10px;padding:10px 13px;font-family:inherit;font-size:15px;font-weight:600;color:#25402A;background:#fff}
+  .in:focus{outline:2px solid #33A258;border-color:#33A258}
+  .add{margin-top:11px;border:0;border-radius:11px;background:#1E7A42;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:11px 18px;cursor:pointer;width:100%}
+  /* ============ СТАРЫЕ ФОРМЫ — РАБОЧАЯ РАЗМЕТКА, под .legacy ============ */
+  .legacy .h{font-size:23px;font-weight:800;margin:0 0 5px;font-family:var(--disp)}
+  .legacy .sub{font-size:15px;color:#6E8068;font-weight:600;margin:0 0 10px}
+  .legacy .lbl{font-size:13px;font-weight:800;color:#5f7352;text-transform:uppercase;letter-spacing:.3px;margin:13px 0 5px;display:block}
+  .legacy .in{width:100%;border:1.5px solid #cfd8b4;border-radius:10px;padding:10px 13px;font-family:inherit;font-size:15px;font-weight:600;color:#25402A;background:#fff}
+  .legacy .in:focus{outline:2px solid #33A258;border-color:#33A258}
+  .legacy .in[readonly]{background:#eef1dc;color:#55693F}
+  .legacy .in:disabled{background:#f1f2ea;color:#8a9778;cursor:not-allowed}
+  .legacy .muted{font-size:13.5px;color:#6E8068;font-weight:600}
+  .legacy .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media(max-width:760px){.legacy .grid2{grid-template-columns:1fr}}
+  .legacy .ups{display:flex;gap:9px;flex-wrap:wrap}
+  .legacy .up{width:72px;height:66px;border:1.5px dashed #a9c489;border-radius:13px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#5E7A5F;gap:3px;text-align:center;cursor:pointer}
+  .legacy .baselib{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  @media(max-width:760px){.legacy .baselib{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .legacy .bt{border:1.5px solid #d7e0bf;background:#fff;border-radius:12px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:700;color:#2F4A33}
+  .legacy .bt.on{border-color:#1E7A42;box-shadow:0 0 0 2px #cfe6c4}
+  .legacy .bi{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d6e8bf,#f0e6b8)}
+  .legacy .bi svg,.legacy .th svg{width:26px;height:26px;color:#15592F}
+  .legacy .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .legacy .chip{border:1.5px solid #cfe0b8;background:#fff;color:#2F4A33;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .legacy .chip.on{background:#1E7A42;color:#fff;border-color:#1E7A42}
+  .legacy .add{margin-top:11px;border:0;border-radius:11px;background:#1E7A42;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:11px 18px;cursor:pointer;width:100%}
+  .legacy .hint{font-size:13px;color:#64765c;font-weight:600;margin-top:6px;line-height:1.5}
+  .legacy .card{border:1px solid #e3e8cd;background:#fff;border-radius:12px;padding:7px 10px;margin-top:6px;display:flex;align-items:center;gap:10px}
+  .legacy .th{width:44px;height:44px;border-radius:10px;flex:none;background:linear-gradient(135deg,#d6e8bf,#eee0ad);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .legacy .nm{font-size:16px;font-weight:700}
+  .legacy .pr{font-size:14.5px;font-weight:800;color:#15592F;margin-left:auto;white-space:nowrap}
+  .legacy .ph{width:340px;max-width:100%;aspect-ratio:9/19.5;flex:none;display:flex;flex-direction:column;border:1px solid #cdd8b3;border-radius:34px;background:#fff;overflow:hidden;box-shadow:0 12px 30px rgba(23,48,28,.18)}
+  .legacy .pbar{position:relative;overflow:hidden;background:linear-gradient(135deg,#1C6B3A,#33A258);color:#fff;padding:14px 15px}
+  .legacy .pbar small{opacity:.9;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+  .legacy .pbar b{display:block;font-size:15px;font-weight:800;margin-top:2px}
+  .legacy .plm{position:absolute;right:-12px;top:-14px;width:70px;color:#fff;opacity:.16;transform:rotate(20deg)}
+  .legacy .pbd{padding:13px;display:flex;flex-direction:column;gap:9px;flex:1;overflow:auto}
+  .legacy .pc{border:1px solid #e7ebcf;border-radius:13px;padding:10px;display:flex;align-items:center;gap:9px}
+  .legacy .pbtn{border:0;border-radius:10px;background:#1E7A42;color:#fff;font-family:inherit;font-weight:800;font-size:12.5px;padding:8px 10px;cursor:pointer;margin-left:auto}
+  .legacy .bdg{display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .legacy .bd1{font-size:10.5px;font-weight:800;background:#EAF3DD;color:#15592F;border:1px solid #d2e6bf;border-radius:7px;padding:3px 8px}
+  .legacy .mini{font-size:12px;font-weight:700;color:#55693F}
+  .legacy .empty{font-size:12px;color:#8a9778;font-weight:600;text-align:center;padding:16px;border:1.5px dashed #cdd8b3;border-radius:12px}
+  /* предпросмотр-колонка (сохранён живой предпросмотр справа) */
+  #rt.legacy{display:flex;flex-direction:column;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+<!-- ЛЕВОЕ СЕГМЕНТИРОВАННОЕ МЕНЮ (новый дизайн). Пункты -> вкладки движка через GO2TAB -->
+<nav class="side">
+  <div class="brand"><div class="lgo">🌴</div><b id="hname">HotelServe</b></div>
+  <div class="seg"><div class="sgh">Отель</div>
+    <div class="mi on" data-go="hotel"><span class="ic">🏨</span><span class="t">Профиль отеля</span></div>
+    <div class="mi" data-go="lang"><span class="ic">🌐</span><span class="t">Языки</span></div>
+    <div class="mi" data-go="about"><span class="ic">ℹ️</span><span class="t">О приложении</span></div>
+  </div>
+  <div class="seg"><div class="sgh">Каталог для гостя</div>
+    <div class="mi" data-go="usl"><span class="ic">🛎️</span><span class="t">Услуги</span></div>
+    <div class="mi" data-go="rest"><span class="ic">🍽️</span><span class="t">Ресторан</span></div>
+    <div class="mi" data-go="bf"><span class="ic">🥐</span><span class="t">Завтрак / ужин</span></div>
+    <div class="mi" data-go="order"><span class="ic">📋</span><span class="t">Порядок услуг</span></div>
+  </div>
+  <div class="seg"><div class="sgh">Размещение</div>
+    <div class="mi" data-go="rooms"><span class="ic">🚪</span><span class="t">Номера</span></div>
+    <div class="mi" data-go="cli"><span class="ic">🧳</span><span class="t">Клиенты</span></div>
+    <div class="mi" data-go="staff"><span class="ic">👥</span><span class="t">Персонал</span></div>
+  </div>
+  <div class="seg"><div class="sgh">Система</div>
+    <div class="mi" data-go="acc"><span class="ic">🔑</span><span class="t">Доступы</span></div>
+    <div class="mi" data-go="route"><span class="ic">↳</span><span class="t">Маршрутизация</span></div>
+    <div class="mi" data-go="notif"><span class="ic">🔔</span><span class="t">Оповещения</span></div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="maintop">
+    <div class="bc" id="bc">Отель · Профиль отеля</div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <!-- переключатель языка ПАНЕЛИ (ru/en/si) — id сохранены для существующего кода -->
+      <span class="adlang">панель:<b id="alRu">RU</b><b id="alEn">EN</b><b id="alSi">SI</b></span>
+      <a href="./client.html" class="tbtn" id="btnClient">👤 Клиент →</a>
+      <a href="./staff.html" class="tbtn" id="btnStaff">🛎 Персонал →</a>
+      <button class="tbtn prim" id="testBtn">▶ Тест экранов</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="editcol"><div class="mid legacy" id="mid"></div></div>
+    <aside class="preview"><div class="rt legacy" id="rt"></div></aside>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="db.js"></script>
+<script>
+// ===== Hotel PWA — конструктор, milestone 2 (данные в Supabase; localStorage — кэш) =====
+const KEY = 'hotelcfg-v1';
+const DEFAULT = {
+  hotel: { name: 'Мой отель', addr: '', phone: '', lang: 'si' },
+  langs: ['si','es','fr','ru','en','de','ar','zh','ja'],
+  adminLang: 'ru',
+  rooms: ['201','202','203','301','302','303'],
+  services: [
+    { icon:'food', name:'Ужин на террасе', price:'2 500', sect:'Услуги по отелю', short:'Ужин при свечах на террасе', opts:{date:true,appr:true} }
+  ],
+  groupPhotos: {},
+  draft: { icon:'food', name:'', price:'', sect:'Услуги по отелю', short:'', long:'', opts:{date:true,appr:true}, tr:{}, diet:'', photo:'' },
+  faq: [
+    { q:'Смена постельного белья', a:'Меняем раз в 3 дня и по запросу.' },
+    { q:'Уборка номера', a:'Ежедневно с 10:00 до 14:00. Табличка «не беспокоить» — пропускаем.' }
+  ],
+  faqDraft: { q:'', a:'' },
+  admin: { login:'admin', pwd:'580194' },
+  staffVer: 3,
+  staff: [
+    { name:'Нимал (горничная)',    role:'Горничная',     login:'staff-1',   pwd:'374812' },
+    { name:'Приянка (ресепшн)',    role:'Ресепшн',       login:'reception', pwd:'629530' },
+    { name:'Кумара (room service)',role:'Room service',  login:'service',   pwd:'415073' },
+    { name:'Дилан (бар/ресторан)', role:'Бар / ресторан',login:'resto',     pwd:'806241' },
+    { name:'Саман (техник)',       role:'Техник',        login:'tech',      pwd:'253698' },
+    { name:'Асанка (охрана)',      role:'Охрана',        login:'guard',     pwd:'917354' }
+  ],
+  roles: ['Горничная','Ресепшн','Room service','Бар / ресторан','Техник','Охрана'],
+  breakfast: { freeRooms:['101','102'], paid:'1 500 LKR', time:'07:00–10:00', variants:[{name:'Континентальный',desc:'Выпечка, масло, джем, сыр, йогурт, фрукты, кофе/чай',photo:''},{name:'Азиатский',desc:'Рис с далом и карри, роти, самбол, тропические фрукты',photo:''}] },
+    dinner: { freeRooms:[], paid:'2 500 LKR', time:'18:00–22:00', variants:[{name:'Основное меню',desc:'Горячее блюдо на выбор, гарнир, салат, напиток',photo:''}] },
+  clients: [],
+  clientDraft: { room:'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true },
+  rest: { open:'08:00', close:'22:00', deliv:'300', free:'3 000', items:[{name:'Паста Карбонара', price:'1 900'}] },
+  staffDraft: { name:'', role:'Горничная', login:'', pwd:'' },
+  routing: {
+    rules: [
+      { type:'Уборка / бельё / полотенца', role:'Горничная' },
+      { type:'Еда и напитки в номер', role:'Room service' },
+      { type:'Ресторан — заказы', role:'Бар / ресторан' },
+      { type:'Поломки / техника', role:'Техник' },
+      { type:'Трансфер / сторонние', role:'Внешний исполнитель' },
+      { type:'Прочее / вопросы', role:'Ресепшн' }
+    ],
+    receptionAll: true,
+    escalateMin: '15'
+  },
+  aboutVer: 2,
+  about: {
+    version:'1.0',
+    license:'Открытая лицензия. Приложение можно свободно использовать в коммерческих и частных целях, в том числе перерабатывать — при обязательном указании автора (Digital Decision JSC) и ссылки на сайт digital-decision.eu.',
+    developer:'Digital Decision JSC — разработка программного обеспечения для компьютерной безопасности. Приложение создано как благотворительный проект на пользу туристическому сектору Шри-Ланки и распространяется бесплатно.',
+    contact:'Сайт digital-decision.eu · info@digital-decision.eu',
+    terms:'Приложение предоставляется бесплатно, на условиях «как есть». Индивидуальная техническая поддержка в рамках бесплатной версии не предоставляется. Для доработки под ваши задачи, интеграции с внешними системами или подключения эквайринга обращайтесь к сторонним специалистам либо направьте запрос на коммерческую версию по адресу info@digital-decision.eu.'
+  }
+};
+let _pushT=null;
+let S = load();
+save();
+function load(){ try { const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(localStorage.getItem(KEY)||'{}')); if(o.aboutVer!==2){ o.about=JSON.parse(JSON.stringify(DEFAULT.about)); o.aboutVer=2; } if(o.staffVer!==3){ o.staff=JSON.parse(JSON.stringify(DEFAULT.staff)); o.admin=JSON.parse(JSON.stringify(DEFAULT.admin)); o.staffVer=3; } return o; } catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); pushCloud(); }
+function cloudConfig(){ const c=JSON.parse(JSON.stringify(S)); delete c._owner; delete c._hotelId; delete c._slug; return c; }
+function pushCloud(){ if(!window.DB||!S._owner) return; clearTimeout(_pushT); _pushT=setTimeout(async()=>{ try{ const r=await DB.saveHotel({id:S._hotelId,slug:S._slug,name:(S.hotel&&S.hotel.name)||"",config:cloudConfig()}); S._hotelId=r.id; S._slug=r.slug; localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.error("[cloud] save",e); } },800); }
+
+const BASE = {
+  food:'<path d="M13 11v9a4 4 0 0 0 8 0v-9M17 11v26"/><path d="M34 11c-3 0-5 5-5 11h5zM34 22v15"/>',
+  drink:'<path d="M15 14h18l-2 18a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z"/><path d="M19 14c1-3 9-3 10 0"/>',
+  brk:'<path d="M13 22h17v6a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8z"/><path d="M30 23h3a4 4 0 0 1 0 8h-3"/><path d="M18 12c-2 2 2 3 0 5M24 12c-2 2 2 3 0 5"/>',
+  laundry:'<path d="M19 11l-8 5 3.5 6 4-2.5V37h15V19.5l4 2.5 3.5-6-8-5h-4.5a4 4 0 0 1-8 0z"/>',
+  clean:'<path d="M20 21h9v15a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3z"/><path d="M20 21v-5h5v5M25 13h7M25 16.5h5"/>',
+  linen:'<path d="M9 20v17M9 30h30v7M39 37V28a4 4 0 0 0-4-4H20v6"/><rect x="12" y="25" width="7" height="5" rx="2"/>',
+  car:'<path d="M12 31l3-9a3 3 0 0 1 3-2h12a3 3 0 0 1 3 2l3 9"/><path d="M9 31h30v6h-4M9 37v-6"/><circle cx="16" cy="37" r="2.4"/><circle cx="32" cy="37" r="2.4"/>',
+  spa:'<path d="M24 37c-9 0-14-5-14-5s4-7 14-7 14 7 14 7-5 5-14 5z"/><path d="M24 25c-3-4-3-9 0-13 3 4 3 9 0 13M24 25c-4-3-10-2-13 1M24 25c4-3 10-2 13 1"/>'
+};
+const BASE_RU = { food:'Еда', drink:'Напитки', brk:'Завтрак', laundry:'Стирка', clean:'Уборка', linen:'Бельё', car:'Трансфер', spa:'СПА' };
+const LANG_RU = { si:'සිංහල', es:'Español', fr:'Français', ru:'Русский', en:'English', de:'Deutsch', ar:'العربية', zh:'中文', ja:'日本語' };
+const DIET_RU = { veg:'🥬 Вегетарианское', vegan:'🌱 Веганское', meat:'🥩 Мясное', fish:'🐟 Рыбное' };
+function svg(id){ return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+(BASE[id]||BASE.food)+'</svg>'; }
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ===== Мультиязычность интерфейса админки: ru (база) / en / si =====
+const AL = {
+  ru: {
+    constructor_title:'Конструктор', pcweb:'· ПК/веб',
+    btn_client:'👤 Клиент →', btn_staff:'🛎 Персонал →', btn_test:'▶ Тест экранов',
+    nav_setup:'Настройка', nav_conn:'Подключения', nav_conn_hint:'FCM-ключ и API — в разделе «Оповещения».',
+    tab_hotel:'Отель', tab_uslugi:'Услуги', tab_rest:'Ресторан', tab_bf:'Завтрак / ужин', tab_faq:'Порядок услуг', tab_rooms:'Номера (комнаты)', tab_clients:'Клиенты', tab_staff:'Персонал', tab_access:'Доступы', tab_route:'Маршрутизация', tab_notif:'Оповещения · FCM · API', tab_lang:'Языки', tab_about:'О приложении',
+    base_food:'Еда', base_drink:'Напитки', base_brk:'Завтрак', base_laundry:'Стирка', base_clean:'Уборка', base_linen:'Бельё', base_car:'Трансфер', base_spa:'СПА',
+    diet_veg:'🥬 Вегетарианское', diet_vegan:'🌱 Веганское', diet_meat:'🥩 Мясное', diet_fish:'🐟 Рыбное',
+    del:'удалить', del_x:'× удалить', reset_x:'× сбросить', add_plus:'+ добавить',
+    login:'Логин', pwd:'Пароль', login_ph:'логин', pwd_ph:'пароль', login_label:'Логин:', pwd_label:'Пароль:',
+    gen_btn:'🎲 Сгенерировать',
+    bf_norooms:'Сначала добавьте комнаты во вкладке «Номера».', bf_var_add_ph:'Новый вариант (напр., Веганский)', bf_var_add_btn:'+ Вариант',
+    cl_count_lbl:'Клиенты', cl_empty:'Пока нет клиентов.', cl_noname:'Без имени', cl_room_alert:'Выберите комнату',
+    rs_empty:'Пока нет позиций.', rs_item_name_ph:'Название блюда', rs_item_price_ph:'Цена, LKR', rs_item_alert:'Введите название блюда',
+    st_roles_lbl:'Отделы / роли (свои — добавляйте и убирайте)', st_roles_hint:'Это ваши отделы. По ним назначается персонал и маршрутизация заявок. Добавьте нужные, уберите лишние — напр., нет охраны, уберите «Охрана». Нажмите × чтобы убрать роль.', role_add_ph:'Новая роль, напр. Менеджер', role_add_btn:'+ Добавить роль', role_dup:'Такая роль уже есть', role_used_confirm:'Эта роль используется у сотрудника или в маршрутизации. Всё равно убрать?',
+    photo_upload:'+ Загрузить фото', photo_loaded:'✓ фото загружено · заменить', photo_replace:'✓ фото · заменить', photo_fail:'Не удалось сохранить фото.', saved_ok:'✓ Сохранено',
+    hotel_h2:'Отель — профиль', hotel_sub:'Название и контакты гостиницы (видит гость в приложении).', hotel_name_lbl:'Название отеля', hotel_addr_lbl:'Адрес', hotel_addr_ph:'город, улица', hotel_phone_lbl:'Телефон / контакт', hotel_photo_lbl:'Фото отеля (гость видит в шапке приложения)', hotel_guestlang_lbl:'Основной язык гостя (на нём открывается приложение)', hotel_guestlang_hint:'На этом языке приложение открывается у гостя по умолчанию (гость потом может выбрать свой). Это же — базовый язык, на котором вы заполняете названия услуг; остальные языки добавляются как переводы.', base_suffix:' · база', hotel_admin_lbl:'Вход администратора (эта панель / конструктор)', hotel_admin_hint:'Этим логином и паролем администратор входит в конструктор. Персонал-исполнитель заводится во вкладке «Персонал».', hotel_save_btn:'Сохранить профиль отеля', hotel_name_hint:'Название отеля показывается в шапке приложения у гостя.',
+    usl_h2:'Новая услуга', usl_sub:'Заполни слева — справа сразу видно, как увидит гость.', usl_name_lbl:'Название', usl_name_ph:'например, Ужин на террасе', usl_price_lbl:'Цена, LKR', usl_sect_lbl:'Раздел', usl_photo_lbl:'Фото услуги ', rec_800:'· реком. 800×450', usl_baselib_lbl:'Базовые картинки — если своё фото не загружено', usl_baselib_hint:'Нет своего фото — подставится выбранная базовая картинка.', usl_short_lbl:'Короткое описание', usl_long_lbl:'Подробное описание', usl_tr_lbl:'Переводы на языки гостя (вручную, свой текст на каждый язык)', usl_tr_hint:'Один язык = один набор полей, авто-перевода нет. Добавишь язык в «Языки» — он появится здесь во всех услугах.', usl_diet_lbl:'Категория питания (вегетарианское / веганское / мясное / рыбное)', usl_diet_hint:'Выбери одну категорию — по ней гость фильтрует еду. Показывается только для еды (Еда / Напитки / Завтрак).', usl_opts_lbl:'Опции', opt_date:'Нужна дата', opt_appr:'Требует одобрения', opt_phone:'Указать телефон', opt_free:'Бесплатно', s6opts:'Что делает каждая кнопка (можно включить несколько): «Нужна дата» — гость при заказе выбирает дату/время (напр., трансфер, экскурсия). «Требует одобрения» — заявка не исполняется сразу: сначала её подтверждает персонал. «Указать телефон» — гость оставляет номер телефона (для сторонних услуг). «Бесплатно» — услуга без цены, гость не платит.', usl_add_btn:'+ Добавить услугу', usl_groups_lbl:'Фото групп (плитки у гостя) ', rec_600:'· реком. 600×400', grp_otel:'Услуги отеля', grp_rest:'Ресторан', grp_bf:'Завтрак/ужин', grp_ext:'Сторонние', usl_name_alert:'Введите название услуги', stp1:'Шаг 1. Название и цена', s1price:'Цена в рупиях (LKR). Если бесплатно — поставьте 0 или отметьте «Бесплатно» в шаге 6.', s1sect:'Раздел — группа, в которой услуга появится у гостя.', stp2:'Шаг 2. Картинка услуги', s2how:'Нажмите «Загрузить фото» и выберите снимок на компьютере. Или выберите готовую иконку ниже. Если ничего не выбрать — покажется иконка.', s2icons:'Готовые иконки (если фото не загрузили)', stp3:'Шаг 3. Описание', s3short:'Короткое описание — одна строка, гость видит её в списке', s3long:'Подробное описание — гость видит, когда откроет услугу', stp4:'Шаг 4. Переводы для иностранных гостей (можно пропустить)', s4how:'Текст выше — на вашем языке. Чтобы гость видел услугу на своём языке: нажмите нужный язык ниже и впишите перевод в 3 поля. Не впишете — гость увидит ваш основной текст. Добавить или убрать языки — во вкладке «Языки».', stp5:'Шаг 5. Категория еды (только для блюд и напитков)', stp6:'Шаг 6. Дополнительно', usl_save:'✓ Сохранить услугу', grp_h:'Фото больших плиток на главном экране гостя', grp_how:'На главном экране у гостя 4 большие плитки: Услуги отеля, Ресторан, Завтрак/ужин, Сторонние. Чтобы поставить на плитку своё фото — нажмите нужную плитку ниже и выберите снимок на компьютере. Фото встанет фоном плитки. Галочка ✓ = фото стоит, × = убрать. Без фото плитка остаётся цветной с иконкой. Лучший размер ~600×400.',
+    rooms_h2:'Номера (комнаты) — базовая настройка', rooms_sub:'Просто список комнат отеля. Завтрак/ужин здесь ни при чём — их заказывает сам гость.', rooms_lbl:'Комнаты отеля', rooms_hint:'Привязка гостя к комнате — в разделе «Клиенты».', room_prompt:'Номер комнаты:',
+    cl_h2:'Новый клиент', cl_sub:'Выбери комнату и даты, задай вход.', cl_room_lbl:'Комната', cl_in_lbl:'Заезд', cl_out_lbl:'Выезд (до)', cl_hint:'📅 Один день — два клиента: до 12:00 выезд, после — заезд.', cl_guest_lbl:'Имя гостя', cl_qr_btn:'🔳 Сформировать QR-код (визитка для гостя)', cl_remind_lbl:'Напоминание', cl_remind_chip:'🔔 Напомнить за сутки о выезде', cl_create_btn:'+ Создать клиента', cl_edit:'Изменить', cl_new_title:'➕ Новый клиент', cl_edit_title:'✎ Редактирование клиента', cl_save_btn:'✓ Сохранить изменения', cl_cancel:'Отмена', cl_pwd_ph:'необязательно', cl_guest_ph:'напр., семья Ивановых', cl_qr_hint:'QR-визитка: гость сканирует её телефоном и сразу попадает в своё приложение — без логина и пароля, по номеру комнаты. Логин вида room-<номер> подставляется сам.', qr_gen:'Генерирую…', qr_scan:'Отсканируйте — вход без логина и пароля', qr_noslug:'Сначала сохраните отель (войдите в кабинет владельца) — тогда QR привяжется к вашей гостинице.', qr_save:'⬇ Сохранить PNG', qr_print:'🖨 Печать', qr_popup:'Разрешите всплывающие окна для печати, либо скачайте PNG.', qr_nopwd:'Вход без пароля — отсканируйте QR', qr_err:'Ошибка QR', qr_lib:'QR-библиотека не загрузилась (нужен интернет).',
+    st_h2:'Персонал — сотрудники', st_sub:'Заведите сотрудников: они входят в приложение персонала по своему логину и видят заявки.', st_count_lbl:'Сотрудники', st_empty:'Пока нет сотрудников.', st_new_lbl:'Новый сотрудник', st_name_ph:'Имя сотрудника', st_role_lbl:'Роль', st_pwd_ph:'авто', st_gen_btn:'🎲 Сгенерировать логин и пароль', st_add_btn:'+ Добавить сотрудника', st_hint:'Роль определяет, какие заявки показывать сотруднику (горничная — уборка/бельё, ресепшн — все и т.д.).', st_tg_ph:'Telegram-код сотрудника', st_tg_on:'Оповещать в Telegram', st_tg_yes:'📨 в Telegram', st_tg_no:'не в Telegram', st_tg_hint:'Личный Telegram сотрудника: пусть откроет @Hotelservice94_bot, нажмёт «Старт», получит код — впишите его сюда. Галочка включает оповещение этому человеку индивидуально; приходят только заказы его роли, приложение не нужно.', st_name_alert:'Введите имя сотрудника',
+    rt_h2:'Маршрутизация заявок', rt_sub:'Откуда и кому уходят сообщения: для каждого типа заявки выбери роль персонала, которой она приходит.', rt_control_lbl:'Контроль', rt_recall:'Ресепшн видит ВСЕ заявки', rt_esc_lbl:'Эскалация, если не приняли (мин)', rt_hint:'Сотрудник получает push и видит в приложении только заявки своей роли. Если за это время никто не принял — заявка дублируется ресепшну/админу. У конкретной услуги можно задать свою роль отдельно (во вкладке «Услуги»).',
+    ac_h2:'Доступы', ac_sub:'Веб-ссылки на приложения и учётные данные для входа. Храните в надёжном месте.', ac_links_lbl:'Веб-ссылки', ac_link_client:'Клиент (гость)', ac_link_staff:'Персонал', ac_link_admin:'Кабинет-конструктор (владелец, вход по email)', ac_admin_lbl:'Админ — вход в панель персонала (staff.html), не в конструктор', ac_staff_lbl:'Персонал (вход в приложение персонала)', col_name:'Имя', col_role:'Роль', col_login:'Логин', col_pwd:'Пароль', ac_hint:'Логины и пароли задаются во вкладках «Персонал» и «Отель». Здесь — только сводка для удобства.', gate_title:'Вход в конструктор', gate_login_ph:'Логин', gate_pwd_ph:'Пароль', gate_btn:'Войти', gate_err:'Неверный логин или пароль',
+    ab_h2:'О приложении', ab_sub:'Версия, лицензия и контакт разработчика — показываются внизу приложения мелким текстом, ненавязчиво.', ab_ver_lbl:'Версия', ab_lic_lbl:'Лицензия', ab_dev_lbl:'Разработчик', ab_con_lbl:'Контакт для вопросов (email / телефон / @)', ab_con_ph:'например, support@hotelserve.app или @telegram', ab_terms_lbl:'Условия использования', ab_hint:'Внизу приложения гость нажимает «О приложении» — открывается окно с лицензией, связью с разработчиком и условиями.',
+    nt_h2:'Оповещения', nt_sub:'Куда уходят новые заказы. На нашем сервисе всё основное уже подключено — отметки ниже показывают, что готово, а что настраиваете вы.', nt_badge_on:'✅ Подключено — делать ничего не нужно', nt_badge_todo:'⚙️ Нужна ваша настройка', nt_self_sum:'Разворачиваете сервис сами из GitHub? Нажмите — покажем шаги.', nt_fcm_h:'Пуш персоналу (на телефон)', nt_fcm_on:'Уже работает на нашем сервисе. Как только гость делает заказ, у персонала на телефоне появляется уведомление. Настраивать ничего не нужно.', nt_fcm_self:'<b>Если ставите сервис сами из GitHub:</b><ol><li>Откройте console.firebase.google.com и войдите аккаунтом Google.</li><li>Нажмите «Add project», придумайте имя, жмите «Continue» до конца.</li><li>Слева откройте «Project settings» (шестерёнка) → вкладка «Service accounts» → кнопка «Generate new private key» → скачается файл JSON.</li><li>Этот файл целиком отдайте тому, кто ставит сервер — он вставит его в секрет FIREBASE_SERVICE_ACCOUNT. В коде он не хранится.</li><li>Готово — пуш заработает.</li></ol>', nt_bot_h:'Заказы внешним исполнителям — Telegram', nt_bot_on:'Общий бот платформы уже работает. Вам нужно только вписать код исполнителя в поле ниже.', nt_extcode_lbl:'Код исполнителя (Telegram)', nt_extcode_ph:'например, K7F2QX', nt_extcode_hint:'<b>Как получить код — объясните исполнителю (водителю, гиду, врачу):</b><ol><li>Пусть откроет Telegram и в поиске наберёт <b>@Hotelservice94_bot</b>.</li><li>Пусть нажмёт кнопку <b>«Старт» (Start)</b> внизу.</li><li>Бот сразу пришлёт короткий код, например K7F2QX.</li><li>Исполнитель диктует вам этот код — впишите его в поле выше.</li></ol>Теперь заказы сторонних услуг будут приходить ему прямо в Telegram. Ему не нужно ставить приложение и ни в какие группы вступать.', nt_bot_self:'<b>Если ставите сервис сами из GitHub и хотите свой бот:</b><ol><li>Откройте Telegram, найдите <b>@BotFather</b>, нажмите «Старт».</li><li>Отправьте команду <b>/newbot</b>, придумайте имя и логин бота.</li><li>BotFather пришлёт <b>токен</b> (длинная строка с двоеточием).</li><li>Токен отдайте тому, кто ставит сервер — он вставит его в секрет TELEGRAM_BOT_TOKEN.</li><li>Установите вебхук бота на функцию tg-webhook (см. файл CONTRACTORS.md).</li></ol>', nt_wa_h:'Заказы внешним исполнителям — WhatsApp (необязательно)', nt_wa_todo:'Необязательно. Основной канал у нас — Telegram-бот выше, его достаточно. WhatsApp можно подключить дополнительно, если захотите: тогда заказ будет приходить исполнителю ещё и в WhatsApp на его номер. Для этого платформе нужна подписка WhatsApp Business API у Meta. Ниже — шаги. Номер исполнителя впишите в поле.', nt_ext_lbl:'Номер WhatsApp исполнителя', nt_ext_ph:'+94 7X XXX XXXX', nt_ext_hint:'<b>Как подключить WhatsApp (один раз для всей платформы):</b><ol><li>Откройте сайт <b>developers.facebook.com</b> и войдите через свой Facebook.</li><li>Вверху справа нажмите <b>«My Apps»</b> → <b>«Create App»</b> (создать приложение).</li><li>Выберите тип <b>«Business»</b>, нажмите «Next», впишите название, создайте.</li><li>В списке продуктов найдите <b>«WhatsApp»</b> и нажмите <b>«Set up»</b>.</li><li>Откроется раздел <b>«API Setup»</b>. Там будет <b>Phone number ID</b> — скопируйте его.</li><li>Там же создайте постоянный ключ: раздел <b>«System Users»</b> → добавьте пользователя → выдайте право <b>whatsapp_business_messaging</b> → <b>«Generate token»</b> → скопируйте <b>Permanent token</b>.</li><li>Эти два значения (Phone number ID и Permanent token) отдайте тому, кто ставит сервер — он впишет их в секреты WHATSAPP_PHONE_ID и WHATSAPP_TOKEN. В коде они не хранятся.</li></ol><b>Важно:</b> номер исполнителя впишите в поле выше в международном формате, например +94 77 123 4567.', nt_grp_h:'Telegram-группа отеля (необязательно)', nt_tg_lbl:'Telegram-группа (chat id)', nt_tg_ph:'например, -1001234567890', nt_tg_hint:'<b>Необязательно.</b> Если хотите, чтобы копия каждого заказа падала ещё и в вашу рабочую Telegram-группу: создайте группу, добавьте в неё бота, узнайте chat id группы и впишите сюда.',
+    lg_h2:'Языки', lg_sub:'Основные переводим мы; названия услуг гостиница вписывает сама. Клиент выбирает язык в приложении.', lg_main_lbl:'Основные языки', lg_base_lbl:'Базовый язык отеля (по умолчанию)', lg_srilankan:' — шри-ланкийский', lg_addlang:'+ добавить язык', lg_main_hint:'Отметьте языки, которые гость сможет выбрать в приложении (серые — выключены). Основные переводим мы; названия услуг впишите сами во вкладке «Услуги».', lg_base_hint:'Язык по умолчанию — на нём приложение откроется у гостя, пока он не переключит. Выбирается только из включённых выше.', lg_min:'Нужен хотя бы один язык.',
+    rs_h2:'Ресторан', rs_sub:'Время работы, доставка и позиции.', rs_open_lbl:'Открытие', rs_close_lbl:'Закрытие', rs_deliv_lbl:'Доставка, LKR', rs_free_lbl:'Бесплатно от', rs_items_lbl:'Позиции', rs_add_btn:'+ Добавить позицию',
+    bf_h2:'Завтрак / ужин', bf_sub:'Кому включён, для кого платный, время и варианты.', bf_rooms_lbl:'Номера с бесплатным завтраком', bf_paid_lbl:'Платный для прочих', bf_time_lbl:'Время', bf_var_lbl:'Варианты (с фото)', bf_var1:'Континентальный', bf_var2:'Азиатский', bf_hint:'Ужин — так же, со своим временем.', bf_sec_bf:'Завтрак', bf_sec_dn:'Ужин', dn_rooms_lbl:'Номера с бесплатным ужином', dn_paid_lbl:'Платный для прочих', dn_time_lbl:'Время ужина', dn_var_lbl:'Варианты ужина (с фото)', dn_var_add_ph:'Добавить вариант ужина', bf_dn_hint:'Завтрак и ужин настраиваются отдельно — каждый со своими номерами, ценой, временем и вариантами.', bf_vname_ph:'Название, напр. Континентальный', bf_vdesc_ph:'Что входит — ассортимент (выпечка, яйца, фрукты…)',
+    fq_h2:'Порядок предоставления услуг', fq_sub:'Разделы-подсказки гостю. Нажал раздел — раскрывается текст (смена белья, уборка, время заселения и т.д.). Разделы можно добавлять свои.', fq_count_lbl:'Разделы', fq_empty:'Пока пусто.', fq_new_lbl:'Новый раздел', fq_q_ph:'Заголовок, напр. «Смена белья»', fq_a_ph:'Что открывается при нажатии — текст / порядок', fq_add_btn:'+ Добавить раздел', fq_q_alert:'Введите заголовок раздела',
+    pv_title:'🌴 Живой предпросмотр — экран гостя', pv_phone:'Телефон', pv_noname:'Без названия', pv_section:'Услуги по отелю', pv_hotel_fallback:'Отель', pv_order:'Заказать', pv_hint:'Меняешь слева — здесь сразу видно',
+    test_title:'Тест: гость и персонал — данные общие, действуют вживую', test_close:'Закрыть ✕', test_guest:'👤 ГОСТЬ', test_staff:'🛎 ПЕРСОНАЛ'
+  },
+  en: {
+    constructor_title:'Constructor', pcweb:'· PC/web',
+    btn_client:'👤 Client →', btn_staff:'🛎 Staff →', btn_test:'▶ Test screens',
+    nav_setup:'Setup', nav_conn:'Connections', nav_conn_hint:'FCM key and API — in the "Notifications" section.',
+    tab_hotel:'Hotel', tab_uslugi:'Services', tab_rest:'Restaurant', tab_bf:'Breakfast / dinner', tab_faq:'Service order', tab_rooms:'Rooms', tab_clients:'Clients', tab_staff:'Staff', tab_access:'Access', tab_route:'Routing', tab_notif:'Notifications · FCM · API', tab_lang:'Languages', tab_about:'About',
+    base_food:'Food', base_drink:'Drinks', base_brk:'Breakfast', base_laundry:'Laundry', base_clean:'Cleaning', base_linen:'Linen', base_car:'Transfer', base_spa:'SPA',
+    diet_veg:'🥬 Vegetarian', diet_vegan:'🌱 Vegan', diet_meat:'🥩 Meat', diet_fish:'🐟 Fish',
+    del:'delete', del_x:'× delete', reset_x:'× reset', add_plus:'+ add',
+    login:'Login', pwd:'Password', login_ph:'login', pwd_ph:'password', login_label:'Login:', pwd_label:'Password:',
+    gen_btn:'🎲 Generate',
+    bf_norooms:'First add rooms in the “Rooms” tab.', bf_var_add_ph:'New option (e.g. Vegan)', bf_var_add_btn:'+ Option',
+    cl_count_lbl:'Clients', cl_empty:'No clients yet.', cl_noname:'No name', cl_room_alert:'Pick a room',
+    rs_empty:'No items yet.', rs_item_name_ph:'Dish name', rs_item_price_ph:'Price, LKR', rs_item_alert:'Enter the dish name',
+    st_roles_lbl:'Departments / roles (your own — add and remove)', st_roles_hint:'These are your departments. Staff and request routing are assigned by them. Add what you need, remove the rest — e.g. no security, remove “Security”. Click × to remove a role.', role_add_ph:'New role, e.g. Manager', role_add_btn:'+ Add role', role_dup:'That role already exists', role_used_confirm:'This role is used by an employee or in routing. Remove anyway?',
+    photo_upload:'+ Upload photo', photo_loaded:'✓ photo uploaded · replace', photo_replace:'✓ photo · replace', photo_fail:'Failed to save the photo.', saved_ok:'✓ Saved',
+    hotel_h2:'Hotel — profile', hotel_sub:'Hotel name and contacts (the guest sees them in the app).', hotel_name_lbl:'Hotel name', hotel_addr_lbl:'Address', hotel_addr_ph:'city, street', hotel_phone_lbl:'Phone / contact', hotel_photo_lbl:'Hotel photo (the guest sees it in the app header)', hotel_guestlang_lbl:'Main guest language (the app opens in it)', hotel_guestlang_hint:'The guest app opens in this language by default (the guest can switch later). It is also the base language in which you fill service names; other languages are added as translations.', base_suffix:' · base', hotel_admin_lbl:'Administrator login (this panel / constructor)', hotel_admin_hint:'The administrator logs into the constructor with this login and password. Staff members are added in the "Staff" tab.', hotel_save_btn:'Save hotel profile', hotel_name_hint:'The hotel name is shown in the guest app header.',
+    usl_h2:'New service', usl_sub:'Fill in on the left — on the right you immediately see how the guest will see it.', usl_name_lbl:'Name', usl_name_ph:'e.g., Dinner on the terrace', usl_price_lbl:'Price, LKR', usl_sect_lbl:'Section', usl_photo_lbl:'Service photo ', rec_800:'· rec. 800×450', usl_baselib_lbl:'Base images — if no photo of your own is uploaded', usl_baselib_hint:'No photo of your own — the selected base image will be used.', usl_short_lbl:'Short description', usl_long_lbl:'Detailed description', usl_tr_lbl:'Translations into guest languages (manually, your own text for each language)', usl_tr_hint:'One language = one set of fields, no auto-translation. Add a language in "Languages" — it will appear here in all services.', usl_diet_lbl:'Food category (vegetarian / vegan / meat / fish)', usl_diet_hint:'Choose one category — the guest filters food by it. Shown only for food (Food / Drinks / Breakfast).', usl_opts_lbl:'Options', opt_date:'Date required', opt_appr:'Requires approval', opt_phone:'Provide phone', opt_free:'Free', s6opts:'What each button does (several can be on): “Date required” — the guest picks a date/time when ordering (e.g. transfer, excursion). “Requires approval” — the request isn’t fulfilled right away: staff confirm it first. “Provide phone” — the guest leaves a phone number (for third-party services). “Free” — the service has no price, the guest pays nothing.', usl_add_btn:'+ Add service', usl_groups_lbl:'Group photos (tiles for the guest) ', rec_600:'· rec. 600×400', grp_otel:'Hotel services', grp_rest:'Restaurant', grp_bf:'Breakfast/dinner', grp_ext:'Third-party', usl_name_alert:'Enter the service name', stp1:'Step 1. Name and price', s1price:'Price in rupees (LKR). If free — enter 0 or tick “Free” in step 6.', s1sect:'Section — the group where the service appears for the guest.', stp2:'Step 2. Service image', s2how:'Click “Upload photo” and choose an image on your computer. Or pick a ready-made icon below. If you choose nothing — the icon is shown.', s2icons:'Ready-made icons (if you did not upload a photo)', stp3:'Step 3. Description', s3short:'Short description — one line, the guest sees it in the list', s3long:'Detailed description — the guest sees it when they open the service', stp4:'Step 4. Translations for foreign guests (optional)', s4how:'The text above is in your language. For a guest to see the service in their language: click the language below and fill the 3 fields. If left empty — the guest sees your main text. Add or remove languages in the “Languages” tab.', stp5:'Step 5. Food category (dishes and drinks only)', stp6:'Step 6. Extra', usl_save:'✓ Save service', grp_h:'Photos of the big tiles on the guest home screen', grp_how:'The guest home screen has 4 big tiles: Hotel services, Restaurant, Breakfast/dinner, Third-party. To put your photo on a tile — tap the tile below and choose an image on your computer. The photo becomes the tile background. A check ✓ = photo set, × = remove. Without a photo the tile stays colored with an icon. Best size ~600×400.',
+    rooms_h2:'Rooms — basic setup', rooms_sub:'Just a list of hotel rooms. Breakfast/dinner is unrelated here — the guest orders them.', rooms_lbl:'Hotel rooms', rooms_hint:'Linking a guest to a room — in the "Clients" section.', room_prompt:'Room number:',
+    cl_h2:'New client', cl_sub:'Choose a room and dates, set up the login.', cl_room_lbl:'Room', cl_in_lbl:'Check-in', cl_out_lbl:'Check-out (by)', cl_hint:'📅 One day — two clients: check-out before 12:00, check-in after.', cl_guest_lbl:'Guest name', cl_qr_btn:'🔳 Generate QR code (guest card)', cl_remind_lbl:'Reminder', cl_remind_chip:'🔔 Remind one day before check-out', cl_create_btn:'+ Create client', cl_edit:'Edit', cl_new_title:'➕ New client', cl_edit_title:'✎ Editing client', cl_save_btn:'✓ Save changes', cl_cancel:'Cancel', cl_pwd_ph:'optional', cl_guest_ph:'e.g., the Smith family', cl_qr_hint:'QR card: the guest scans it with a phone and enters their app at once — no login or password, by room number. A login like room-<number> is filled in automatically.', qr_gen:'Generating…', qr_scan:'Scan it — login without username and password', qr_noslug:'Save the hotel first (sign in as owner) — then the QR is linked to your hotel.', qr_save:'⬇ Save PNG', qr_print:'🖨 Print', qr_popup:'Allow pop-ups to print, or download the PNG.', qr_nopwd:'Login without a password — scan the QR', qr_err:'QR error', qr_lib:'The QR library did not load (internet required).',
+    st_h2:'Staff — employees', st_sub:'Add employees: they log into the staff app with their login and see requests.', st_count_lbl:'Employees', st_empty:'No employees yet.', st_new_lbl:'New employee', st_name_ph:'Employee name', st_role_lbl:'Role', st_pwd_ph:'auto', st_gen_btn:'🎲 Generate login and password', st_add_btn:'+ Add employee', st_hint:'The role determines which requests to show the employee (maid — cleaning/linen, reception — all, etc.).', st_tg_ph:'Employee Telegram code', st_tg_on:'Notify in Telegram', st_tg_yes:'📨 in Telegram', st_tg_no:'not in Telegram', st_tg_hint:'Personal staff Telegram: have them open @Hotelservice94_bot, press «Start» and get a code — enter it here. The checkbox enables notifications for this person individually; they receive only their role’s orders, no app needed.', st_name_alert:'Enter the employee name',
+    rt_h2:'Request routing', rt_sub:'Where messages go and to whom: for each request type choose the staff role that receives it.', rt_control_lbl:'Control', rt_recall:'Reception sees ALL requests', rt_esc_lbl:'Escalation if not accepted (min)', rt_hint:'The employee gets a push and sees only the requests for their role in the app. If no one accepts within that time, the request is duplicated to reception/admin. A specific service can be given its own role separately (in the "Services" tab).',
+    ac_h2:'Access', ac_sub:'Web links to the apps and login credentials. Keep them in a safe place.', ac_links_lbl:'Web links', ac_link_client:'Client (guest)', ac_link_staff:'Staff', ac_link_admin:'Constructor cabinet (owner, email login)', ac_admin_lbl:'Admin — login to the staff app (staff.html), not the constructor', ac_staff_lbl:'Staff (login to the staff app)', col_name:'Name', col_role:'Role', col_login:'Login', col_pwd:'Password', ac_hint:'Logins and passwords are set in the "Staff" and "Hotel" tabs. Here is only a summary for convenience.', gate_title:'Constructor login', gate_login_ph:'Login', gate_pwd_ph:'Password', gate_btn:'Enter', gate_err:'Wrong login or password',
+    ab_h2:'About the app', ab_sub:'Version, license and developer contact — shown at the bottom of the app in small text, unobtrusively.', ab_ver_lbl:'Version', ab_lic_lbl:'License', ab_dev_lbl:'Developer', ab_con_lbl:'Contact for questions (email / phone / @)', ab_con_ph:'e.g., support@hotelserve.app or @telegram', ab_terms_lbl:'Terms of use', ab_hint:'At the bottom of the app the guest taps "About" — a window opens with the license, developer contact and terms.',
+    nt_h2:'Notifications', nt_sub:'Where new orders go. On our hosted service the essentials are already connected — the marks below show what is ready and what you set up.', nt_badge_on:'✅ Connected — nothing to do', nt_badge_todo:'⚙️ Needs your setup', nt_self_sum:'Deploying the service yourself from GitHub? Tap to see the steps.', nt_fcm_h:'Push to staff (to the phone)', nt_fcm_on:'Already working on our service. The moment a guest orders, staff get a notification on their phone. Nothing to configure.', nt_fcm_self:'<b>If you install the service yourself from GitHub:</b><ol><li>Open console.firebase.google.com and sign in with a Google account.</li><li>Click «Add project», give it a name, keep pressing «Continue».</li><li>Open «Project settings» (gear) → tab «Service accounts» → button «Generate new private key» → a JSON file downloads.</li><li>Give that whole file to whoever runs the server — they put it into the secret FIREBASE_SERVICE_ACCOUNT. It is never kept in code.</li><li>Done — push will work.</li></ol>', nt_bot_h:'Orders to external contractors — Telegram', nt_bot_on:'The shared platform bot is already running. You only need to enter the contractor code in the field below.', nt_extcode_lbl:'Contractor code (Telegram)', nt_extcode_ph:'e.g. K7F2QX', nt_extcode_hint:'<b>How the contractor (driver, guide, doctor) gets the code — tell them:</b><ol><li>Open Telegram and search for <b>@Hotelservice94_bot</b>.</li><li>Tap the <b>«Start»</b> button at the bottom.</li><li>The bot immediately sends a short code, e.g. K7F2QX.</li><li>The contractor reads you the code — type it in the field above.</li></ol>Now external-service orders arrive to them right in Telegram. No app to install, no groups to join.', nt_bot_self:'<b>If you deploy the service yourself from GitHub and want your own bot:</b><ol><li>Open Telegram, find <b>@BotFather</b>, press Start.</li><li>Send <b>/newbot</b>, choose a name and a username.</li><li>BotFather sends a <b>token</b> (a long string with a colon).</li><li>Give the token to whoever runs the server — they put it into the secret TELEGRAM_BOT_TOKEN.</li><li>Set the bot webhook to the tg-webhook function (see CONTRACTORS.md).</li></ol>', nt_wa_h:'Orders to external contractors — WhatsApp (optional)', nt_wa_todo:'Optional. Our main channel is the Telegram bot above — it is enough. You may additionally enable WhatsApp if you wish: then the order also reaches the contractor in WhatsApp on their number. For that the platform needs a WhatsApp Business API subscription from Meta. Steps below. Enter the contractor number in the field.', nt_ext_lbl:'Contractor WhatsApp number', nt_ext_ph:'+94 7X XXX XXXX', nt_ext_hint:'<b>How to connect WhatsApp (once for the whole platform):</b><ol><li>Open <b>developers.facebook.com</b> and log in with your Facebook.</li><li>Top right, click <b>«My Apps»</b> → <b>«Create App»</b>.</li><li>Choose type <b>«Business»</b>, click «Next», enter a name, create.</li><li>In the product list find <b>«WhatsApp»</b> and click <b>«Set up»</b>.</li><li>The <b>«API Setup»</b> section opens. There you see a <b>Phone number ID</b> — copy it.</li><li>Also create a permanent key: <b>«System Users»</b> → add a user → grant <b>whatsapp_business_messaging</b> → <b>«Generate token»</b> → copy the <b>Permanent token</b>.</li><li>Give these two values (Phone number ID and Permanent token) to whoever runs the server — they put them into secrets WHATSAPP_PHONE_ID and WHATSAPP_TOKEN. Never kept in code.</li></ol><b>Important:</b> enter the contractor number above in international format, e.g. +94 77 123 4567.', nt_grp_h:'Hotel Telegram group (optional)', nt_tg_lbl:'Telegram group (chat id)', nt_tg_ph:'e.g., -1001234567890', nt_tg_hint:'<b>Optional.</b> If you also want a copy of every order in your working Telegram group: create a group, add the bot to it, get the group chat id and enter it here.',
+    lg_h2:'Languages', lg_sub:'We translate the main ones; the hotel enters the service names itself. The client chooses the language in the app.', lg_main_lbl:'Main languages', lg_base_lbl:'Base hotel language (default)', lg_srilankan:' — Sri Lankan', lg_addlang:'+ add language', lg_main_hint:'Tick the languages the guest can pick in the app (grey ones are off). We translate the main ones; enter service names yourself in the “Services” tab.', lg_base_hint:'Default language — the app opens in it for the guest until they switch. Chosen only from the enabled ones above.', lg_min:'At least one language is required.',
+    rs_h2:'Restaurant', rs_sub:'Opening hours, delivery and items.', rs_open_lbl:'Opening', rs_close_lbl:'Closing', rs_deliv_lbl:'Delivery, LKR', rs_free_lbl:'Free from', rs_items_lbl:'Items', rs_add_btn:'+ Add item',
+    bf_h2:'Breakfast / dinner', bf_sub:'Who gets it included, who pays, time and options.', bf_rooms_lbl:'Rooms with free breakfast', bf_paid_lbl:'Paid for others', bf_time_lbl:'Time', bf_var_lbl:'Options (with photo)', bf_var1:'Continental', bf_var2:'Asian', bf_hint:'Dinner — the same, with its own time.', bf_sec_bf:'Breakfast', bf_sec_dn:'Dinner', dn_rooms_lbl:'Rooms with free dinner', dn_paid_lbl:'Paid for others', dn_time_lbl:'Dinner time', dn_var_lbl:'Dinner options (with photo)', dn_var_add_ph:'Add a dinner option', bf_dn_hint:'Breakfast and dinner are configured separately — each with its own rooms, price, time and options.', bf_vname_ph:'Name, e.g. Continental', bf_vdesc_ph:'What is included — items (pastries, eggs, fruit…)',
+    fq_h2:'Service procedure', fq_sub:'Hint sections for the guest. Tap a section — the text expands (linen change, cleaning, check-in time, etc.). You can add your own sections.', fq_count_lbl:'Sections', fq_empty:'Empty for now.', fq_new_lbl:'New section', fq_q_ph:'Title, e.g. "Linen change"', fq_a_ph:'What opens on tap — text / procedure', fq_add_btn:'+ Add section', fq_q_alert:'Enter the section title',
+    pv_title:'🌴 Live preview — guest screen', pv_phone:'Phone', pv_noname:'No name', pv_section:'Hotel services', pv_hotel_fallback:'Hotel', pv_order:'Order', pv_hint:'Change on the left — it shows here immediately',
+    test_title:'Test: guest and staff — shared data, works live', test_close:'Close ✕', test_guest:'👤 GUEST', test_staff:'🛎 STAFF'
+  },
+  si: {
+    constructor_title:'සැකසුම් පුවරුව', pcweb:'· පරිගණක/වෙබ්',
+    btn_client:'👤 ආගන්තුක →', btn_staff:'🛎 කාර්ය මණ්ඩලය →', btn_test:'▶ තිර පරීක්ෂාව',
+    nav_setup:'සැකසුම්', nav_conn:'සම්බන්ධතා', nav_conn_hint:'FCM යතුර සහ API — «දැනුම්දීම්» කොටසේ ඇත.',
+    tab_hotel:'හෝටලය', tab_uslugi:'සේවා', tab_rest:'අවන්හල', tab_bf:'උදෑසන ආහාරය / රාත්‍රී ආහාරය', tab_faq:'සේවා පිළිවෙළ', tab_rooms:'කාමර', tab_clients:'ගනුදෙනුකරුවන්', tab_staff:'කාර්ය මණ්ඩලය', tab_access:'ප්‍රවේශ', tab_route:'මාර්ගගත කිරීම', tab_notif:'දැනුම්දීම් · FCM · API', tab_lang:'භාෂා', tab_about:'යෙදුම ගැන',
+    base_food:'ආහාර', base_drink:'පාන', base_brk:'උදෑසන ආහාරය', base_laundry:'රෙදි සේදීම', base_clean:'පිරිසිදු කිරීම', base_linen:'රෙදිපිළි', base_car:'ප්‍රවාහනය', base_spa:'ස්පා',
+    diet_veg:'🥬 නිර්මාංශ', diet_vegan:'🌱 වීගන්', diet_meat:'🥩 මස්', diet_fish:'🐟 මාළු',
+    del:'මකන්න', del_x:'× මකන්න', reset_x:'× යළි සකසන්න', add_plus:'+ එක් කරන්න',
+    login:'පිවිසුම', pwd:'මුරපදය', login_ph:'පිවිසුම', pwd_ph:'මුරපදය', login_label:'පිවිසුම:', pwd_label:'මුරපදය:',
+    gen_btn:'🎲 උත්පාදනය කරන්න',
+    bf_norooms:'පළමුව «කාමර» ටැබයේ කාමර එක් කරන්න.', bf_var_add_ph:'නව විකල්පය (උදා. වීගන්)', bf_var_add_btn:'+ විකල්පය',
+    cl_count_lbl:'ගනුදෙනුකරුවන්', cl_empty:'තවම ගනුදෙනුකරුවන් නැත.', cl_noname:'නමක් නැත', cl_room_alert:'කාමරයක් තෝරන්න',
+    rs_empty:'තවම අයිතම නැත.', rs_item_name_ph:'ආහාරයේ නම', rs_item_price_ph:'මිල, LKR', rs_item_alert:'ආහාරයේ නම ඇතුළත් කරන්න',
+    st_roles_lbl:'දෙපාර්තමේන්තු / භූමිකා (ඔබේම — එක් කර ඉවත් කරන්න)', st_roles_hint:'මේවා ඔබේ දෙපාර්තමේන්තු. ඒවා අනුව කාර්ය මණ්ඩලය සහ ඉල්ලීම් මාර්ගගත කිරීම පවරනු ලැබේ. අවශ්‍ය ඒවා එක් කර ඉතිරිය ඉවත් කරන්න. × ඔබා ඉවත් කරන්න.', role_add_ph:'නව භූමිකාව, උදා. කළමනාකරු', role_add_btn:'+ භූමිකාව එක් කරන්න', role_dup:'එම භූමිකාව දැනටමත් ඇත', role_used_confirm:'මෙම භූමිකාව සේවකයෙකු හෝ මාර්ගගත කිරීමේ භාවිතා වේ. කෙසේ වෙතත් ඉවත් කරන්නද?',
+    photo_upload:'+ ඡායාරූපය උඩුගත කරන්න', photo_loaded:'✓ ඡායාරූපය උඩුගත කර ඇත · ප්‍රතිස්ථාපනය', photo_replace:'✓ ඡායාරූපය · ප්‍රතිස්ථාපනය', photo_fail:'ඡායාරූපය සුරැකීමට නොහැකි විය.', saved_ok:'✓ සුරකින ලදි',
+    hotel_h2:'හෝටලය — පැතිකඩ', hotel_sub:'හෝටලයේ නම සහ සම්බන්ධතා (ආගන්තුකයා යෙදුමේ දකී).', hotel_name_lbl:'හෝටලයේ නම', hotel_addr_lbl:'ලිපිනය', hotel_addr_ph:'නගරය, වීදිය', hotel_phone_lbl:'දුරකථනය / සම්බන්ධතාව', hotel_photo_lbl:'හෝටල් ඡායාරූපය (ආගන්තුකයා යෙදුමේ ශීර්ෂයේ දකී)', hotel_guestlang_lbl:'ප්‍රධාන ආගන්තුක භාෂාව (යෙදුම එයින් විවෘත වේ)', hotel_guestlang_hint:'යෙදුම පෙරනිමියෙන් මෙම භාෂාවෙන් ආගන්තුකයාට විවෘත වේ (පසුව ආගන්තුකයාට වෙනස් කළ හැක). මෙයම ඔබ සේවා නම් පුරවන මූලික භාෂාවයි; අනෙක් භාෂා පරිවර්තන ලෙස එක් වේ.', base_suffix:' · පදනම', hotel_admin_lbl:'පරිපාලක පිවිසුම (මෙම පැනලය / සැකසුම් පුවරුව)', hotel_admin_hint:'මෙම පිවිසුම සහ මුරපදය මගින් පරිපාලක සැකසුම් පුවරුවට පිවිසෙයි. කාර්ය මණ්ඩලය «කාර්ය මණ්ඩලය» පටිත්තෙහි එක් කෙරේ.', hotel_save_btn:'හෝටල් පැතිකඩ සුරකින්න', hotel_name_hint:'හෝටලයේ නම ආගන්තුක යෙදුමේ ශීර්ෂයේ පෙන්වයි.',
+    usl_h2:'නව සේවාව', usl_sub:'වමෙන් පුරවන්න — දකුණෙන් ආගන්තුකයා දකින ආකාරය වහාම පෙනේ.', usl_name_lbl:'නම', usl_name_ph:'උදා., ටෙරස් මත රාත්‍රී ආහාරය', usl_price_lbl:'මිල, LKR', usl_sect_lbl:'කොටස', usl_photo_lbl:'සේවා ඡායාරූපය ', rec_800:'· නිර්දේශිත 800×450', usl_baselib_lbl:'මූලික පින්තූර — ඔබේම ඡායාරූපයක් උඩුගත කර නොමැති නම්', usl_baselib_hint:'ඔබේම ඡායාරූපයක් නැත — තෝරාගත් මූලික පින්තූරය යොදා ගනී.', usl_short_lbl:'කෙටි විස්තරය', usl_long_lbl:'විස්තරාත්මක විස්තරය', usl_tr_lbl:'ආගන්තුක භාෂාවලට පරිවර්තන (අතින්, එක් එක් භාෂාවට ඔබේම පෙළ)', usl_tr_hint:'එක් භාෂාවක් = ක්ෂේත්‍ර කට්ටලයක්, ස්වයංක්‍රීය පරිවර්තනයක් නැත. «භාෂා» හි භාෂාවක් එක් කළ විට — එය මෙහි සියලු සේවාවන්හි දිස්වේ.', usl_diet_lbl:'ආහාර කාණ්ඩය (නිර්මාංශ / වීගන් / මස් / මාළු)', usl_diet_hint:'එක් කාණ්ඩයක් තෝරන්න — ආගන්තුකයා ඒ අනුව ආහාර පෙරයි. ආහාර සඳහා පමණක් පෙන්වයි (ආහාර / පාන / උදෑසන ආහාරය).', usl_opts_lbl:'විකල්ප', opt_date:'දිනය අවශ්‍යයි', opt_appr:'අනුමැතිය අවශ්‍යයි', opt_phone:'දුරකථනය සඳහන් කරන්න', opt_free:'නොමිලේ', s6opts:'එක් එක් බොත්තම කරන්නේ (කිහිපයක් සක්‍රීය කළ හැක): «දිනය අවශ්‍යයි» — ආගන්තුකයා ඇණවුම් කිරීමේදී දිනය/වේලාව තෝරයි (උදා. ප්‍රවාහන, චාරිකා). «අනුමැතිය අවශ්‍යයි» — ඉල්ලීම වහාම ඉටු නොවේ: මුලින් කාර්ය මණ්ඩලය අනුමත කරයි. «දුරකථනය සඳහන් කරන්න» — ආගන්තුකයා දුරකථන අංකයක් තබයි (තෙවන පාර්ශ්ව සේවා සඳහා). «නොමිලේ» — සේවාවට මිලක් නැත, ආගන්තුකයා ගෙවන්නේ නැත.', usl_add_btn:'+ සේවාව එක් කරන්න', usl_groups_lbl:'කණ්ඩායම් ඡායාරූප (ආගන්තුකයාගේ කැටයම්) ', rec_600:'· නිර්දේශිත 600×400', grp_otel:'හෝටල් සේවා', grp_rest:'අවන්හල', grp_bf:'උදෑසන/රාත්‍රී ආහාරය', grp_ext:'තෙවන පාර්ශ්ව', usl_name_alert:'සේවාවේ නම ඇතුළත් කරන්න', stp1:'පියවර 1. නම සහ මිල', s1price:'මිල රුපියල්වලින් (LKR). නොමිලේ නම් — 0 ඇතුළත් කරන්න හෝ පියවර 6 හි «නොමිලේ» තෝරන්න.', s1sect:'කොටස — ආගන්තුකයාට සේවාව දිස්වන කණ්ඩායම.', stp2:'පියවර 2. සේවා පින්තූරය', s2how:'«ඡායාරූපය උඩුගත කරන්න» ක්ලික් කර පරිගණකයේ පින්තූරයක් තෝරන්න. නැතහොත් පහත සූදානම් නිරූපකයක් තෝරන්න. කිසිවක් නොතෝරුවහොත් — නිරූපකය පෙන්වයි.', s2icons:'සූදානම් නිරූපක (ඔබ ඡායාරූපයක් උඩුගත නොකළේ නම්)', stp3:'පියවර 3. විස්තරය', s3short:'කෙටි විස්තරය — එක් පේළියක්, ආගන්තුකයා ලැයිස්තුවේ දකී', s3long:'විස්තරාත්මක විස්තරය — සේවාව විවෘත කළ විට ආගන්තුකයා දකී', stp4:'පියවර 4. විදේශීය ආගන්තුකයන් සඳහා පරිවර්තන (මඟ හැරිය හැක)', s4how:'ඉහත පෙළ ඔබේ භාෂාවෙන්. ආගන්තුකයාට තම භාෂාවෙන් සේවාව දැකීමට: පහත අවශ්‍ය භාෂාව ක්ලික් කර ක්ෂේත්‍ර 3 පුරවන්න. නොපිරවුවහොත් — ආගන්තුකයා ඔබේ මූලික පෙළ දකී. භාෂා එක් කිරීම හෝ ඉවත් කිරීම «භාෂා» පටිත්තෙහි.', stp5:'පියවර 5. ආහාර කාණ්ඩය (ආහාර සහ පාන සඳහා පමණි)', stp6:'පියවර 6. අමතර', usl_save:'✓ සේවාව සුරකින්න', grp_h:'ආගන්තුකයාගේ මුල් තිරයේ විශාල කැටයම්වල ඡායාරූප', grp_how:'ආගන්තුකයාගේ මුල් තිරයේ විශාල කැටයම් 4ක්: හෝටල් සේවා, අවන්හල, උදෑසන/රාත්‍රී ආහාරය, තෙවන පාර්ශ්ව. කැටයමකට ඔබේ ඡායාරූපය තැබීමට — පහත අවශ්‍ය කැටයම තට්ටු කර පරිගණකයේ පින්තූරයක් තෝරන්න. ඡායාරූපය කැටයමේ පසුබිම වේ. ✓ = ඡායාරූපය ඇත, × = ඉවත් කරන්න. ඡායාරූපයක් නැතිව කැටයම නිරූපකය සහිත වර්ණවත්ව පවතී. හොඳම ප්‍රමාණය ~600×400.',
+    rooms_h2:'කාමර — මූලික සැකසුම', rooms_sub:'හෝටල් කාමර ලැයිස්තුවක් පමණි. උදෑසන/රාත්‍රී ආහාරය මෙහි අදාළ නැත — ඒවා ආගන්තුකයා විසින්ම ඇණවුම් කරයි.', rooms_lbl:'හෝටල් කාමර', rooms_hint:'ආගන්තුකයා කාමරයට සම්බන්ධ කිරීම — «ගනුදෙනුකරුවන්» කොටසේ.', room_prompt:'කාමර අංකය:',
+    cl_h2:'නව ගනුදෙනුකරු', cl_sub:'කාමරයක් සහ දිනයන් තෝරන්න, පිවිසුම සකසන්න.', cl_room_lbl:'කාමරය', cl_in_lbl:'පැමිණීම', cl_out_lbl:'පිටත්වීම (දක්වා)', cl_hint:'📅 එක් දිනක් — ගනුදෙනුකරුවන් දෙදෙනෙක්: 12:00 ට පෙර පිටත්වීම, පසුව — පැමිණීම.', cl_guest_lbl:'ආගන්තුකයාගේ නම', cl_qr_btn:'🔳 QR කේතය සාදන්න (ආගන්තුක කාඩ්පත)', cl_remind_lbl:'මතක් කිරීම', cl_remind_chip:'🔔 පිටත්වීමට දිනකට පෙර මතක් කරන්න', cl_create_btn:'+ ගනුදෙනුකරු සාදන්න', cl_edit:'වෙනස් කරන්න', cl_new_title:'➕ නව ගනුදෙනුකරු', cl_edit_title:'✎ ගනුදෙනුකරු සංස්කරණය', cl_save_btn:'✓ වෙනස්කම් සුරකින්න', cl_cancel:'අවලංගු', cl_pwd_ph:'විකල්ප', cl_guest_ph:'උදා., ස්මිත් පවුල', cl_qr_hint:'QR කාඩ්පත: ආගන්තුකයා දුරකථනයෙන් ස්කෑන් කර වහාම තම යෙදුමට පිවිසේ — පිවිසුමක් හෝ මුරපදයක් නැතිව, කාමර අංකය අනුව. room-<අංකය> ස්වයංක්‍රීයව පිරවේ.', qr_gen:'උත්පාදනය වෙමින්…', qr_scan:'ස්කෑන් කරන්න — පිවිසුමක් හා මුරපදයක් නොමැතිව ප්‍රවේශය', qr_noslug:'පළමුව හෝටලය සුරකින්න (හිමිකරු ලෙස පිවිසෙන්න) — එවිට QR ඔබේ හෝටලයට සම්බන්ධ වේ.', qr_save:'⬇ PNG සුරකින්න', qr_print:'🖨 මුද්‍රණය', qr_popup:'මුද්‍රණය සඳහා උත්පතන කවුළු ඉඩ දෙන්න, නැතහොත් PNG බාගන්න.', qr_nopwd:'මුරපදයක් නොමැතිව ප්‍රවේශය — QR ස්කෑන් කරන්න', qr_err:'QR දෝෂය', qr_lib:'QR පුස්තකාලය පූරණය නොවීය (අන්තර්ජාලය අවශ්‍යයි).',
+    st_h2:'කාර්ය මණ්ඩලය — සේවකයින්', st_sub:'සේවකයින් එක් කරන්න: ඔවුන් තම පිවිසුමෙන් කාර්ය මණ්ඩල යෙදුමට පිවිස ඉල්ලීම් දකී.', st_count_lbl:'සේවකයින්', st_empty:'තවම සේවකයින් නැත.', st_new_lbl:'නව සේවකයා', st_name_ph:'සේවකයාගේ නම', st_role_lbl:'භූමිකාව', st_pwd_ph:'ස්වයං', st_gen_btn:'🎲 පිවිසුම සහ මුරපදය උත්පාදනය කරන්න', st_add_btn:'+ සේවකයා එක් කරන්න', st_hint:'භූමිකාව අනුව සේවකයාට පෙන්විය යුතු ඉල්ලීම් තීරණය වේ (කාමර සේවිකාව — පිරිසිදු කිරීම/රෙදිපිළි, පිළිගැනීම — සියල්ල ආදිය).', st_tg_ph:'සේවකයාගේ Telegram කේතය', st_tg_on:'Telegram හි දැනුම් දෙන්න', st_tg_yes:'📨 Telegram හි', st_tg_no:'Telegram හි නැත', st_tg_hint:'සේවකයාගේ පෞද්ගලික Telegram: @Hotelservice94_bot විවෘත කර «Start» ඔබා කේතය ලබාගෙන මෙහි ඇතුළත් කරන්න. සලකුණු කොටුව මගින් එම පුද්ගලයාට දැනුම්දීම් තනි තනිව සක්‍රීය වේ; ඔහුගේ භූමිකාවේ ඇණවුම් පමණක් ලැබේ, යෙදුමක් අවශ්‍ය නැත.', st_name_alert:'සේවකයාගේ නම ඇතුළත් කරන්න',
+    rt_h2:'ඉල්ලීම් මාර්ගගත කිරීම', rt_sub:'පණිවිඩ කොහෙද සහ කාටද යන්නේ: එක් එක් ඉල්ලීම් වර්ගය සඳහා එය ලැබෙන කාර්ය මණ්ඩල භූමිකාව තෝරන්න.', rt_control_lbl:'පාලනය', rt_recall:'පිළිගැනීම සියලු ඉල්ලීම් දකී', rt_esc_lbl:'පිළිගත්තේ නැතිනම් උත්සන්න කිරීම (මිනි)', rt_hint:'සේවකයාට push ලැබී යෙදුමේ තම භූමිකාවේ ඉල්ලීම් පමණක් දකී. එම කාලය තුළ කිසිවෙකු පිළිගත්තේ නැතිනම් — ඉල්ලීම පිළිගැනීමට/පරිපාලකයාට පිටපත් වේ. නිශ්චිත සේවාවකට වෙනම භූමිකාවක් දිය හැක («සේවා» පටිත්තෙහි).',
+    ac_h2:'ප්‍රවේශ', ac_sub:'යෙදුම් වෙත වෙබ් සබැඳි සහ පිවිසුම් අක්තපත්‍ර. ආරක්ෂිත ස්ථානයක තබා ගන්න.', ac_links_lbl:'වෙබ් සබැඳි', ac_link_client:'ගනුදෙනුකරු (ආගන්තුක)', ac_link_staff:'කාර්ය මණ්ඩලය', ac_link_admin:'සැකසුම් කබඩ් (හිමිකරු, email පිවිසුම)', ac_admin_lbl:'පරිපාලක — කාර්ය මණ්ඩල යෙදුමට පිවිසුම (staff.html), සැකසුම් කබඩයට නොවේ', ac_staff_lbl:'කාර්ය මණ්ඩලය (කාර්ය මණ්ඩල යෙදුමට පිවිසීම)', col_name:'නම', col_role:'භූමිකාව', col_login:'පිවිසුම', col_pwd:'මුරපදය', ac_hint:'පිවිසුම් සහ මුරපද «කාර්ය මණ්ඩලය» සහ «හෝටලය» පටිති වල සකසනු ලැබේ. මෙහි — පහසුව සඳහා සාරාංශයක් පමණි.', gate_title:'සංස්කාරක පිවිසුම', gate_login_ph:'පිවිසුම', gate_pwd_ph:'මුරපදය', gate_btn:'ඇතුළු වන්න', gate_err:'වැරදි පිවිසුම හෝ මුරපදය',
+    ab_h2:'යෙදුම ගැන', ab_sub:'අනුවාදය, බලපත්‍රය සහ සංවර්ධක සම්බන්ධතාව — යෙදුමේ පතුලේ කුඩා අකුරෙන්, නොපෙනෙන ලෙස පෙන්වයි.', ab_ver_lbl:'අනුවාදය', ab_lic_lbl:'බලපත්‍රය', ab_dev_lbl:'සංවර්ධක', ab_con_lbl:'ප්‍රශ්න සඳහා සම්බන්ධතාව (email / දුරකථන / @)', ab_con_ph:'උදා., support@hotelserve.app හෝ @telegram', ab_terms_lbl:'භාවිත කොන්දේසි', ab_hint:'යෙදුමේ පතුලේ ආගන්තුකයා «යෙදුම ගැන» ඔබයි — බලපත්‍රය, සංවර්ධක සම්බන්ධතාව සහ කොන්දේසි සහිත කවුළුවක් විවෘත වේ.',
+    nt_h2:'දැනුම්දීම්', nt_sub:'නව ඇණවුම් යන තැන. අපගේ සේවාවේ මූලික දේ දැනටමත් සම්බන්ධයි — පහත සලකුණු මගින් සූදානම් දේ සහ ඔබ සකසන දේ පෙන්වයි.', nt_badge_on:'✅ සම්බන්ධයි — කිසිවක් කළ යුතු නැත', nt_badge_todo:'⚙️ ඔබගේ සැකසුම අවශ්‍යයි', nt_self_sum:'GitHub වෙතින් සේවාව ඔබම ස්ථාපනය කරනවාද? පියවර බැලීමට ඔබන්න.', nt_fcm_h:'කාර්ය මණ්ඩලයට Push (දුරකථනයට)', nt_fcm_on:'අපගේ සේවාවේ දැනටමත් ක්‍රියා කරයි. ආගන්තුකයා ඇණවුමක් කළ විගස කාර්ය මණ්ඩලයට දුරකථනයට දැනුම්දීමක් එයි. සැකසීමට කිසිවක් නැත.', nt_fcm_self:'<b>GitHub වෙතින් ඔබම ස්ථාපනය කරන්නේ නම්:</b><ol><li>console.firebase.google.com විවෘත කර Google ගිණුමෙන් පිවිසෙන්න.</li><li>«Add project» ඔබා නමක් දී «Continue» ඔබමින් යන්න.</li><li>«Project settings» (gear) → «Service accounts» → «Generate new private key» → JSON ගොනුවක් බාගනී.</li><li>එම ගොනුව සම්පූර්ණයෙන් සේවාදායකය ක්‍රියාත්මක කරන්නාට දී FIREBASE_SERVICE_ACCOUNT රහසට දමන්න. කේතයේ නොතබයි.</li><li>අවසන් — push ක්‍රියා කරයි.</li></ol>', nt_bot_h:'බාහිර සේවා සපයන්නන්ට ඇණවුම් — Telegram', nt_bot_on:'වේදිකාවේ පොදු bot දැනටමත් ක්‍රියා කරයි. ඔබට අවශ්‍ය වන්නේ පහත සේවා සපයන්නාගේ කේතය ඇතුළත් කිරීම පමණි.', nt_extcode_lbl:'සේවා සපයන්නාගේ කේතය (Telegram)', nt_extcode_ph:'උදා. K7F2QX', nt_extcode_hint:'<b>සේවා සපයන්නා (රියදුරු/මගපෙන්වන්නා/වෛද්‍ය) කේතය ලබාගන්නේ කෙසේද — ඔහුට කියන්න:</b><ol><li>Telegram විවෘත කර <b>@Hotelservice94_bot</b> සොයන්න.</li><li>පහළ ඇති <b>«Start»</b> බොත්තම ඔබන්න.</li><li>bot විසින් කෙටි කේතයක් වහාම එවයි, උදා. K7F2QX.</li><li>සේවා සපයන්නා එම කේතය ඔබට කියයි — ඉහත ක්ෂේත්‍රයේ ඇතුළත් කරන්න.</li></ol>දැන් බාහිර සේවා ඇණවුම් ඔහුට Telegram හරහාම එයි. යෙදුමක් ස්ථාපනය කිරීමට හෝ කණ්ඩායමකට එක් වීමට අවශ්‍ය නැත.', nt_bot_self:'<b>GitHub වෙතින් ඔබම ස්ථාපනය කර ඔබේම bot අවශ්‍ය නම්:</b><ol><li>Telegram හි <b>@BotFather</b> සොයා «Start» ඔබන්න.</li><li><b>/newbot</b> යවා නමක් සහ username එකක් දෙන්න.</li><li>BotFather <b>token</b> එකක් එවයි.</li><li>token එක සේවාදායකය ක්‍රියාත්මක කරන්නාට දී TELEGRAM_BOT_TOKEN රහසට දමන්න.</li><li>bot webhook එක tg-webhook function එකට සකසන්න (CONTRACTORS.md බලන්න).</li></ol>', nt_wa_h:'බාහිර සේවා සපයන්නන්ට ඇණවුම් — WhatsApp (විකල්ප)', nt_wa_todo:'විකල්පයි. අපගේ ප්‍රධාන නාලිකාව ඉහත Telegram bot — එය ප්‍රමාණවත්. අවශ්‍ය නම් WhatsApp අමතරව සක්‍රීය කළ හැක: එවිට ඇණවුම සේවා සපයන්නාගේ WhatsApp අංකයට ද එයි. ඒ සඳහා වේදිකාවට Meta WhatsApp Business API දායකත්වයක් අවශ්‍යයි. පහත පියවර. අංකය ක්ෂේත්‍රයේ ඇතුළත් කරන්න.', nt_ext_lbl:'සේවා සපයන්නාගේ WhatsApp අංකය', nt_ext_ph:'+94 7X XXX XXXX', nt_ext_hint:'<b>WhatsApp සම්බන්ධ කරන්නේ කෙසේද (සම්පූර්ණ වේදිකාවට එක් වරක්):</b><ol><li><b>developers.facebook.com</b> විවෘත කර ඔබේ Facebook එකෙන් පිවිසෙන්න.</li><li>ඉහළ දකුණේ <b>«My Apps»</b> → <b>«Create App»</b> ඔබන්න.</li><li><b>«Business»</b> වර්ගය තෝරා «Next» ඔබා නමක් දී සාදන්න.</li><li>නිෂ්පාදන ලැයිස්තුවේ <b>«WhatsApp»</b> සොයා <b>«Set up»</b> ඔබන්න.</li><li><b>«API Setup»</b> කොටස විවෘත වේ. එහි <b>Phone number ID</b> පිටපත් කරගන්න.</li><li>එහිම ස්ථිර යතුරක්: <b>«System Users»</b> → පරිශීලකයෙක් එක් කර <b>whatsapp_business_messaging</b> අවසරය දී <b>«Generate token»</b> → <b>Permanent token</b> පිටපත් කරගන්න.</li><li>මෙම අගයන් දෙක (Phone number ID සහ Permanent token) සේවාදායකය ක්‍රියාත්මක කරන්නාට දී WHATSAPP_PHONE_ID සහ WHATSAPP_TOKEN රහස් වල දමන්න. කේතයේ නොතබයි.</li></ol><b>වැදගත්:</b> ඉහත ක්ෂේත්‍රයේ අංකය ජාත්‍යන්තර ආකෘතියෙන් ඇතුළත් කරන්න, උදා. +94 77 123 4567.', nt_grp_h:'හෝටලයේ Telegram කණ්ඩායම (විකල්ප)', nt_tg_lbl:'Telegram කණ්ඩායම (chat id)', nt_tg_ph:'උදා., -1001234567890', nt_tg_hint:'<b>විකල්ප.</b> සෑම ඇණවුමක්ම ඔබේ වැඩ Telegram කණ්ඩායමටද යැවීමට අවශ්‍ය නම්: කණ්ඩායමක් සාදා bot එක් කර, කණ්ඩායමේ chat id ලබාගෙන මෙහි ඇතුළත් කරන්න.',
+    lg_h2:'භාෂා', lg_sub:'ප්‍රධාන ඒවා අපි පරිවර්තනය කරමු; සේවා නම් හෝටලය විසින්ම ඇතුළත් කරයි. ගනුදෙනුකරු යෙදුමේ භාෂාව තෝරයි.', lg_main_lbl:'ප්‍රධාන භාෂා', lg_base_lbl:'හෝටලයේ මූලික භාෂාව (පෙරනිමි)', lg_srilankan:' — ශ්‍රී ලාංකික', lg_addlang:'+ භාෂාවක් එක් කරන්න', lg_main_hint:'ආගන්තුකයාට යෙදුමේ තෝරාගත හැකි භාෂා සලකුණු කරන්න (අළු — අක්‍රීයයි). ප්‍රධාන ඒවා අපි පරිවර්තනය කරමු; සේවා නම් «සේවා» පටිත්තෙහි ඔබම ඇතුළත් කරන්න.', lg_base_hint:'පෙරනිමි භාෂාව — ආගන්තුකයා මාරු කරන තෙක් යෙදුම එයින් විවෘත වේ. ඉහත සක්‍රීය ඒවායින් පමණක් තෝරයි.', lg_min:'අවම වශයෙන් එක් භාෂාවක් අවශ්‍යයි.',
+    rs_h2:'අවන්හල', rs_sub:'වැඩ කරන වේලාව, බෙදා හැරීම සහ අයිතම.', rs_open_lbl:'විවෘත කිරීම', rs_close_lbl:'වැසීම', rs_deliv_lbl:'බෙදා හැරීම, LKR', rs_free_lbl:'නොමිලේ', rs_items_lbl:'අයිතම', rs_add_btn:'+ අයිතමයක් එක් කරන්න',
+    bf_h2:'උදෑසන ආහාරය / රාත්‍රී ආහාරය', bf_sub:'කාටද ඇතුළත්, කාටද ගෙවිය යුතු, වේලාව සහ විකල්ප.', bf_rooms_lbl:'නොමිලේ උදෑසන ආහාරය සහිත කාමර', bf_paid_lbl:'අන් අය සඳහා ගෙවිය යුතු', bf_time_lbl:'වේලාව', bf_var_lbl:'විකල්ප (ඡායාරූප සමඟ)', bf_var1:'මහාද්වීපික', bf_var2:'ආසියානු', bf_hint:'රාත්‍රී ආහාරය — එලෙසම, තමන්ගේ වේලාව සමඟ.', bf_sec_bf:'උදෑසන ආහාරය', bf_sec_dn:'රාත්‍රී ආහාරය', dn_rooms_lbl:'නොමිලේ රාත්‍රී ආහාරය ඇති කාමර', dn_paid_lbl:'අනෙක් අයට ගෙවිය යුතු', dn_time_lbl:'රාත්‍රී ආහාර වේලාව', dn_var_lbl:'රාත්‍රී ආහාර විකල්ප (ඡායාරූප සහිත)', dn_var_add_ph:'රාත්‍රී ආහාර විකල්පයක් එක් කරන්න', bf_dn_hint:'උදෑසන සහ රාත්‍රී ආහාර වෙන වෙනම සකසනු ලැබේ — එක් එක් සඳහා කාමර, මිල, වේලාව සහ විකල්ප.', bf_vname_ph:'නම, උදා. කොන්ටිනෙන්ටල්', bf_vdesc_ph:'ඇතුළත් දේ — අයිතම (බේක්, බිත්තර, පළතුරු…)',
+    fq_h2:'සේවා සැපයීමේ පිළිවෙළ', fq_sub:'ආගන්තුකයාට ඉඟි කොටස්. කොටසක් ඔබන්න — පෙළ විහිදේ (රෙදි මාරුව, පිරිසිදු කිරීම, පැමිණීමේ වේලාව ආදිය). ඔබේම කොටස් එක් කළ හැක.', fq_count_lbl:'කොටස්', fq_empty:'තවම හිස්.', fq_new_lbl:'නව කොටස', fq_q_ph:'ශීර්ෂය, උදා. «රෙදි මාරුව»', fq_a_ph:'ඔබන විට විවෘත වන දේ — පෙළ / පිළිවෙළ', fq_add_btn:'+ කොටසක් එක් කරන්න', fq_q_alert:'කොටසේ ශීර්ෂය ඇතුළත් කරන්න',
+    pv_title:'🌴 සජීවී පෙරදසුන — ආගන්තුක තිරය', pv_phone:'දුරකථනය', pv_noname:'නමක් නැත', pv_section:'හෝටල් සේවා', pv_hotel_fallback:'හෝටලය', pv_order:'ඇණවුම් කරන්න', pv_hint:'වමෙන් වෙනස් කරන්න — මෙහි වහාම පෙනේ',
+    test_title:'පරීක්ෂණය: ආගන්තුක සහ කාර්ය මණ්ඩලය — දත්ත පොදු, සජීවීව ක්‍රියා කරයි', test_close:'වසන්න ✕', test_guest:'👤 ආගන්තුක', test_staff:'🛎 කාර්ය මණ්ඩලය'
+  }
+};
+function A(k){ const l=S.adminLang||'ru'; return (AL[l]&&AL[l][k]!=null)?AL[l][k]:(AL.ru[k]!=null?AL.ru[k]:k); }
+
+const TABS = [['hotel','Отель'],['uslugi','Услуги'],['rest','Ресторан'],['bf','Завтрак / ужин'],['faq','Порядок услуг'],['rooms','Номера (комнаты)'],['clients','Клиенты'],['staff','Персонал'],['access','Доступы'],['route','Маршрутизация'],['notif','Оповещения · FCM · API'],['lang','Языки'],['about','О приложении']];
+let tab = 'hotel', test = false;
+
+function setTopBar(){
+  document.getElementById('hname').textContent = S.hotel.name || A('constructor_title');
+  const set=(id,k)=>{ const el=document.getElementById(id); if(el) el.textContent=A(k); };
+  set('pcweb','pcweb'); set('btnClient','btn_client'); set('btnStaff','btn_staff'); set('testBtn','btn_test');
+  const _sl=S._slug?('?hotel='+encodeURIComponent(S._slug)):'';
+  const _bc=document.getElementById('btnClient'); if(_bc) _bc.href='./client.html'+_sl;
+  const _bs=document.getElementById('btnStaff'); if(_bs) _bs.href='./staff.html'+_sl;
+  const al=S.adminLang||'ru';
+  [['alRu','ru'],['alEn','en'],['alSi','si']].forEach(([id,code])=>{ const b=document.getElementById(id); if(b) b.classList.toggle('on', al===code); });
+}
+function render(){
+  setTopBar();
+  renderNav(); renderMid(); renderPreview();
+}
+// Пункты нового меню (data-go) -> вкладки движка (tab). Логика вкладок не меняется.
+const GO2TAB = { hotel:'hotel', lang:'lang', about:'about', usl:'uslugi', rest:'rest', bf:'bf', order:'faq', rooms:'rooms', cli:'clients', staff:'staff', acc:'access', route:'route', notif:'notif' };
+const SEG = { hotel:'Отель', lang:'Отель', about:'Отель', uslugi:'Каталог', rest:'Каталог', bf:'Каталог', faq:'Каталог', rooms:'Размещение', clients:'Размещение', staff:'Размещение', access:'Система', route:'Система', notif:'Система' };
+function renderNav(){
+  // подсветка активного пункта + локализованные подписи (мультиязычность панели сохранена)
+  document.querySelectorAll('.side .mi').forEach(mi => {
+    const go = mi.dataset.go, t = GO2TAB[go];
+    mi.classList.toggle('on', t === tab);
+    const lab = mi.querySelector('.t'); if (lab) lab.textContent = A('tab_' + t);
+  });
+  const bc = document.getElementById('bc'); if (bc) bc.textContent = (SEG[tab] || '') + ' · ' + A('tab_' + tab);
+}
+// клики по пунктам меню — один раз (разметка статична)
+document.querySelectorAll('.side .mi').forEach(mi => mi.onclick = () => { const t = GO2TAB[mi.dataset.go]; if (t) { tab = t; render(); document.querySelector('.main').scrollTo(0,0); } });
+
+function renderMid(){
+  const m = document.getElementById('mid');
+  if (tab === 'hotel') m.innerHTML = tabHotel();
+  else if (tab === 'uslugi') m.innerHTML = tabUslugi();
+  else if (tab === 'rooms') m.innerHTML = tabRooms();
+  else if (tab === 'clients') m.innerHTML = tabClients();
+  else if (tab === 'staff') m.innerHTML = tabStaff();
+  else if (tab === 'route') m.innerHTML = tabRoute();
+  else if (tab === 'notif') m.innerHTML = tabNotif();
+  else if (tab === 'lang') m.innerHTML = tabLang();
+  else if (tab === 'about') m.innerHTML = tabAbout();
+  else if (tab === 'access') m.innerHTML = tabAccess();
+  else if (tab === 'rest') m.innerHTML = tabRest();
+  else if (tab === 'bf') m.innerHTML = tabBf();
+  else if (tab === 'faq') m.innerHTML = tabFaq();
+  wire();
+}
+
+function tabHotel(){
+  const h = S.hotel;
+  return `<h2 class="h">${A('hotel_h2')}</h2><p class="sub">${A('hotel_sub')}</p>
+    <label class="lbl">${A('hotel_name_lbl')}</label><input class="in" id="h_name" value="${esc(h.name)}">
+    <label class="lbl">${A('hotel_addr_lbl')}</label><input class="in" id="h_addr" value="${esc(h.addr)}" placeholder="${A('hotel_addr_ph')}">
+    <label class="lbl">${A('hotel_phone_lbl')}</label><input class="in" id="h_phone" value="${esc(h.phone)}" placeholder="+94 ...">
+    <label class="lbl">${A('hotel_photo_lbl')}</label>
+    <div class="ups" style="align-items:center"><label class="up" style="width:auto;min-width:160px;padding:0 16px;cursor:pointer">${S.hotel.photo?A('photo_loaded'):A('photo_upload')}<input type="file" id="h_photo" accept="image/*" style="display:none"></label>${S.hotel.photo?`<button class="chip" id="h_photo_del">${A('del')}</button>`:''}</div>
+    ${S.hotel.photo?`<img src="${S.hotel.photo}" style="width:100%;max-width:360px;border-radius:14px;margin-top:8px;display:block" alt="">`:''}
+    <label class="lbl">${A('hotel_guestlang_lbl')}</label>
+    <div class="chips">${S.langs.map(l=>`<button class="chip${(h.lang||'si')===l?' on':''}" data-hlang="${l}">${LANG_RU[l]||l}${l==='si'?A('base_suffix'):''}</button>`).join('')}</div>
+    <div class="hint">${A('hotel_guestlang_hint')}</div>
+    <label class="lbl">${A('hotel_admin_lbl')}</label>
+    <div class="grid2"><div><input class="in" id="a_login" value="${esc(S.admin.login)}" placeholder="${A('login_ph')}"></div><div><input class="in" id="a_pwd" value="${esc(S.admin.pwd)}" placeholder="${A('pwd_ph')}"></div></div>
+    <div class="hint">${A('hotel_admin_hint')}</div>
+    <button class="add" id="h_save">${A('hotel_save_btn')}</button>
+    <div class="hint">${A('hotel_name_hint')}</div>`;
+}
+function tabUslugi(){
+  const d = S.draft;
+  const lib = Object.keys(BASE).map(id => `<button class="bt${d.icon===id?' on':''}" data-base="${id}"><span class="bi">${svg(id)}</span>${A('base_'+id)}</button>`).join('');
+  const optc = (k,t) => `<button class="chip${d.opts[k]?' on':''}" data-opt="${k}">${t}</button>`;
+  const otherLangs = S.langs.filter(l => l !== S.hotel.lang);
+  const langchips = otherLangs.map((l,i) => `<button class="chip${i===0?' on':''}" data-trlang="${l}">${LANG_RU[l]}</button>`).join('');
+  const stepH = (t)=>`<div class="lbl" style="color:#fff;background:#1E7A42;border-radius:8px;padding:6px 10px;margin:16px 0 7px;letter-spacing:0;font-size:12.5px">${t}</div>`;
+  return `<h2 class="h">${A('usl_h2')}</h2><p class="sub">${A('usl_sub')}</p>
+    ${stepH(A('stp1'))}
+    <label class="lbl" style="margin-top:0">${A('usl_name_lbl')}</label><input class="in" id="d_name" value="${esc(d.name)}" placeholder="${A('usl_name_ph')}">
+    <div class="grid2"><div><label class="lbl">${A('usl_price_lbl')}</label><input class="in" id="d_price" value="${esc(d.price)}" placeholder="2 500"></div><div><label class="lbl">${A('usl_sect_lbl')}</label><input class="in" id="d_sect" value="${esc(d.sect)}"></div></div>
+    <div class="hint">${A('s1price')}<br>${A('s1sect')}</div>
+    ${stepH(A('stp2'))}
+    <div class="hint" style="margin-top:0">${A('s2how')}</div>
+    <div class="chips" style="margin-top:7px"><label class="chip${d.photo?' on':''}" style="cursor:pointer">${d.photo?A('photo_replace'):A('photo_upload')}<input type="file" id="d_photo" accept="image/*" style="display:none"></label>${d.photo?`<button class="chip" id="d_photo_del">${A('del_x')}</button>`:''}<span class="muted" style="align-self:center">${A('rec_800')}</span></div>
+    <label class="lbl">${A('s2icons')}</label>
+    <div class="baselib">${lib}</div>
+    ${stepH(A('stp3'))}
+    <label class="lbl" style="margin-top:0">${A('usl_short_lbl')}</label><input class="in" id="d_short" value="${esc(d.short)}" placeholder="${A('s3short')}">
+    <label class="lbl">${A('usl_long_lbl')}</label><input class="in" id="d_long" value="${esc(d.long)}" placeholder="${A('s3long')}">
+    ${stepH(A('stp4'))}
+    <div class="hint" style="margin-top:0">${A('s4how')}</div>
+    <div class="chips" style="margin-top:7px">${otherLangs.map(l=>`<button class="chip${(d.trLang||otherLangs[0])===l?' on':''}" data-trlang="${l}">${LANG_RU[l]}</button>`).join('')}</div>
+    ${(()=>{ const tl=d.trLang||otherLangs[0]; const tr=(d.tr&&d.tr[tl])||{}; return `<input class="in" id="tr_name" style="margin-top:8px" value="${esc(tr.name||'')}" placeholder="${A('usl_name_lbl')} · ${LANG_RU[tl]}"><input class="in" id="tr_short" style="margin-top:8px" value="${esc(tr.short||'')}" placeholder="${A('usl_short_lbl')} · ${LANG_RU[tl]}"><input class="in" id="tr_long" style="margin-top:8px" value="${esc(tr.long||'')}" placeholder="${A('usl_long_lbl')} · ${LANG_RU[tl]}">`; })()}
+    ${['food','drink','brk'].includes(d.icon)?`${stepH(A('stp5'))}
+    <div class="chips">${['veg','vegan','meat','fish'].map(k=>`<button class="chip${d.diet===k?' on':''}" data-ddiet="${k}">${A('diet_'+k)}</button>`).join('')}${d.diet?`<button class="chip" data-ddiet="">${A('reset_x')}</button>`:''}</div>
+    <div class="hint" style="margin-top:4px">${A('usl_diet_hint')}</div>`:''}
+    ${stepH(A('stp6'))}
+    <div class="chips">${optc('date',A('opt_date'))}${optc('appr',A('opt_appr'))}${optc('phone',A('opt_phone'))}${optc('free',A('opt_free'))}</div>
+    <div class="hint">${A('s6opts')}</div>
+    <button class="add" id="d_add">${A('usl_save')}</button>
+    ${stepH(A('grp_h'))}
+    <div class="hint" style="margin-top:0">${A('grp_how')}</div>
+    <div class="chips" style="margin-top:7px">${[['otel',A('grp_otel')],['rest',A('grp_rest')],['bf',A('grp_bf')],['ext',A('grp_ext')]].map(g=>{ const ph=(S.groupPhotos||{})[g[0]]; return `<label class="chip${ph?' on':''}" style="cursor:pointer">${esc(g[1])} ${ph?'✓':'+'}<input type="file" class="gphoto" data-g="${g[0]}" accept="image/*" style="display:none"></label>${ph?`<button class="chip gphoto-del" data-g="${g[0]}" title="${A('del')}">×</button>`:''}`; }).join('')}</div>`;
+}
+function tabRooms(){
+  // GAP: группировка по ЭТАЖАМ. В бэкенде S.rooms — плоский массив строк, поля этажа нет.
+  // Рендерим одним блоком «Номера отеля». Добавление/удаление комнаты — рабочие (roomadd / data-roomdel).
+  return `<h2 class="h">${A('rooms_h2')}</h2><p class="sub">${A('rooms_sub')}</p>
+    <div class="floor">
+      <div class="fh"><b>${A('rooms_lbl')}</b></div>
+      <div>${S.rooms.map(r=>`<span class="rm">${esc(r)}<span class="x" data-roomdel="${esc(r)}" title="${A('del')}">×</span></span>`).join('')}<button class="addrm" id="roomadd">${A('add_plus')}</button></div>
+    </div>
+    <div class="hint">${A('rooms_hint')}</div>`;
+}
+function tabClients(){
+  const d=S.clientDraft||(S.clientDraft={room:'',cin:'',cout:'',name:'',login:'',pwd:'',remind:true,editIdx:-1});
+  if(!d.room) d.room=(S.rooms&&S.rooms[0])||'';
+  if(!d.login) d.login=d.room?('room-'+d.room):'';
+  const editing = Number.isInteger(d.editIdx) && d.editIdx>=0;
+  const fmtDT=(v)=>{ const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m?(m[3]+'.'+m[2]+' '+m[4]+':'+m[5]):esc(v||''); };
+  const list=(S.clients||[]).length?S.clients.map((c,i)=>{
+    const hl=editing&&d.editIdx===i;
+    const stay=(c.cin||c.cout)?`<div class="cdiv"></div><div class="stay"><div class="leg"><div class="lb">${A('cl_in_lbl')}</div><div class="vl">${fmtDT(c.cin)||'—'}</div></div><div class="arr">→</div><div class="leg out"><div class="lb">${A('cl_out_lbl')}</div><div class="vl">${fmtDT(c.cout)||'—'}</div></div></div>`:'';
+    const pw=c.pwd?`<div class="pwdbox"><div><div class="pl2">${A('pwd')}</div><div class="pv">${esc(c.pwd)}</div></div></div>`:'';
+    return `<div class="ccard"${hl?' style="outline:2px solid #1E7A42;outline-offset:1px"':''}>
+      <div class="hdr">
+        <div class="room"><span class="rn">${esc(c.room||'—')}</span><span class="rl">${esc(A('cl_room_lbl')).toUpperCase()}</span></div>
+        <div class="who"><b>${esc(c.name||A('cl_noname'))}</b>${c.login?`<div class="subc">🔑 ${esc(c.login)}</div>`:''}</div>
+        <div class="acts"><span class="editbtn" data-cledit="${i}" title="${A('cl_edit')}">✎</span><span class="delbtn" data-cldel="${i}" title="${A('del')}">🗑</span></div>
+      </div>${stay}${pw}
+    </div>`;
+  }).join(''):`<div class="hint">${A('cl_empty')}</div>`;
+  return `<h2 class="h">${A('cl_h2')}</h2><p class="sub">${A('cl_sub')}</p>
+    <label class="lbl">${A('cl_count_lbl')} (${(S.clients||[]).length})</label>
+    ${list}
+    <label class="lbl" style="margin-top:12px;color:#1E7A42">${editing?A('cl_edit_title'):A('cl_new_title')}</label>
+    <label class="lbl">${A('cl_guest_lbl')}</label><input class="in" id="c_guest" value="${esc(d.name)}" placeholder="${A('cl_guest_ph')}">
+    <label class="lbl">${A('cl_room_lbl')}</label><div class="chips">${(S.rooms||[]).map(r=>`<button class="chip${d.room===r?' on':''}" data-clroom="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+    <!-- GAP: страна гостя (полный список стран, «для информации», CONTRACT п.7). В бэкенде нет S.clientDraft.country и его сохранения. Нужна функция сохранения страны гостя. Поле отключено, не имитируем работу. -->
+    <label class="lbl">Страна гостя</label><select class="in" disabled><option>— нужна функция сохранения (GAP) —</option></select>
+    <div class="grid2"><div><label class="lbl">${A('cl_in_lbl')}</label><input class="in" type="datetime-local" id="c_in" value="${esc(d.cin)}"></div><div><label class="lbl">${A('cl_out_lbl')}</label><input class="in" type="datetime-local" id="c_out" value="${esc(d.cout)}"></div></div>
+    <div class="hint">${A('cl_hint')}</div>
+    <label class="lbl">${A('login')}</label><input class="in" id="c_login" value="${esc(d.login)}" placeholder="room-101">
+    <label class="lbl">${A('pwd')}</label>
+    <div style="display:flex;gap:9px"><input class="in" id="c_pwd" value="${esc(d.pwd)}" style="flex:1" placeholder="${A('cl_pwd_ph')}"><button class="chip" id="c_gen">${A('gen_btn')}</button></div>
+    <!-- GAP: внутренний комментарий для персонала (гость не видит, CONTRACT п.7). В бэкенде нет S.clientDraft.comment и его сохранения. Нужна функция сохранения комментария. Поле отключено. -->
+    <label class="lbl">Комментарий для персонала (гость не видит)</label><textarea class="in" disabled rows="2" placeholder="нужна функция сохранения (GAP)"></textarea>
+    <div class="hint">${A('cl_qr_hint')}</div>
+    <button class="chip" id="c_qr" style="margin-top:4px">${A('cl_qr_btn')}</button>
+    <div id="qrcard"></div>
+    <label class="lbl">${A('cl_remind_lbl')}</label><div class="chips"><button class="chip${d.remind?' on':''}" id="c_remind">${A('cl_remind_chip')}</button></div>
+    <button class="add" id="c_create">${editing?A('cl_save_btn'):A('cl_create_btn')}</button>${editing?`<button class="chip" id="c_cancel" style="margin-top:7px">${A('cl_cancel')}</button>`:''}`;
+}
+function rolesList(){ return (S.roles && S.roles.length) ? S.roles : ['Горничная','Ресепшн','Room service','Бар / ресторан','Техник','Охрана']; }
+function tabStaff(){
+  const roles=rolesList();
+  const d=S.staffDraft;
+  const editing = Number.isInteger(d.editIdx) && d.editIdx>=0;
+  const initials=(n)=>{ const p=(n||'').trim().split(/\s+/); return (((p[0]||'')[0]||'')+((p[1]||'')[0]||'')).toUpperCase()||'·'; };
+  const list = S.staff.length? S.staff.map((s,i)=>`<div class="scard">
+      <div class="av2">${esc(initials(s.name))}</div>
+      <div class="m"><b>${esc(s.name)}</b><div class="role">${esc(s.role)}</div>
+        <div class="meta"><span class="mchip2">${A('login_label')} ${esc(s.login)}</span><span class="mchip2">${A('pwd_label')} ${esc(s.pwd)}</span><span class="mchip2 ${s.tg?'tgon':'tgoff'}">${s.tg?A('st_tg_yes'):A('st_tg_no')}</span></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="in" data-stafftg="${i}" value="${esc(s.tg||'')}" placeholder="${A('st_tg_ph')}" style="flex:1;min-width:130px;font-size:13.5px;padding:7px 10px"><label style="display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#2F4A33;white-space:nowrap;cursor:pointer"><input type="checkbox" data-stafftgon="${i}" ${s.tgOn?'checked':''} ${s.tg?'':'disabled'}>${A('st_tg_on')}</label></div>
+      </div>
+      <div class="acts"><span class="editbtn" data-staffedit="${i}" title="${A('cl_edit')}">✎</span><span class="delbtn" data-staffdel="${i}" title="${A('del')}">🗑</span></div>
+    </div>`).join('') : `<div class="hint">${A('st_empty')}</div>`;
+  return `<h2 class="h">${A('st_h2')}</h2><p class="sub">${A('st_sub')}</p>
+    <label class="lbl">${A('st_count_lbl')} (${S.staff.length})</label>
+    ${list}
+    <div class="hint" style="margin-top:4px">${A('st_tg_hint')}</div>
+    <label class="lbl" style="margin-top:10px">${A('st_roles_lbl')}</label>
+    <div class="chips">${roles.map((r,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(r)}<b data-roledel="${i}" title="${A('del')}" style="color:#c0392b;cursor:pointer;font-size:15px">×</b></span>`).join('')}</div>
+    <div class="grid2" style="margin-top:6px"><div><input class="in" id="role_new" placeholder="${A('role_add_ph')}"></div><div><button class="chip" id="role_add">${A('role_add_btn')}</button></div></div>
+    <div class="hint" style="margin-top:4px">${A('st_roles_hint')}</div>
+    <label class="lbl" style="margin-top:10px${editing?';color:#1E7A42':''}">${editing?A('cl_edit_title'):A('st_new_lbl')}</label>
+    <input class="in" id="s_name" value="${esc(d.name)}" placeholder="${A('st_name_ph')}">
+    <label class="lbl">${A('st_role_lbl')}</label><div class="chips">${roles.map(r=>`<button class="chip${d.role===r?' on':''}" data-srole="${r}">${r}</button>`).join('')}</div>
+    <div class="grid2"><div><label class="lbl">${A('login')}</label><input class="in" id="s_login" value="${esc(d.login)}" placeholder="staff-1"></div><div><label class="lbl">${A('pwd')}</label><input class="in" id="s_pwd" value="${esc(d.pwd)}" placeholder="${A('st_pwd_ph')}"></div></div>
+    <button class="chip" id="s_gen" style="margin-top:8px">${A('st_gen_btn')}</button>
+    <button class="add" id="s_add">${editing?A('cl_save_btn'):A('st_add_btn')}</button>${editing?`<button class="chip" id="s_cancel" style="margin-top:7px">${A('cl_cancel')}</button>`:''}
+    <div class="hint">${A('st_hint')}</div>`;
+}
+function tabRoute(){
+  const roles=rolesList().concat(['Внешний исполнитель']);
+  const r=S.routing;
+  const extBox = rule => rule.role==='Внешний исполнитель' ? `<div style="margin-top:4px;border-top:1px dashed #e5e7eb;padding-top:9px"><b style="font-size:13px">${A('nt_bot_h')}</b><div class="hint" style="margin:4px 0">${A('nt_bot_on')}</div><label class="lbl">${A('nt_extcode_lbl')}</label><input class="in" id="rt_extcode" value="${esc((S.ext&&S.ext.code)||'')}" placeholder="${A('nt_extcode_ph')}"><div class="hint">${A('nt_extcode_hint')}</div></div>` : '';
+  const rows=r.rules.map((rule,i)=>`<div class="card" style="flex-direction:column;align-items:stretch;gap:9px"><b class="nm">${esc(rule.type)}</b><div class="chips">${roles.map(role=>`<button class="chip${rule.role===role?' on':''}" data-routerole="${i}|${role}">${role}</button>`).join('')}</div>${extBox(rule)}</div>`).join('');
+  return `<h2 class="h">${A('rt_h2')}</h2><p class="sub">${A('rt_sub')}</p>
+    ${rows}
+    <label class="lbl" style="margin-top:14px">${A('rt_control_lbl')}</label>
+    <div class="chips"><button class="chip${r.receptionAll?' on':''}" id="r_recall">${A('rt_recall')}</button></div>
+    <div class="grid2" style="margin-top:10px"><div><label class="lbl">${A('rt_esc_lbl')}</label><input class="in" id="r_esc" value="${esc(r.escalateMin)}"></div><div></div></div>
+    <div class="hint">${A('rt_hint')}</div>`;
+}
+function tabAccess(){
+  const base = location.origin + location.pathname.replace(/[^/]*$/,'');
+  const a = S.admin || {};
+  const box = 'background:#f3f6ee;border:1px solid #e0e6d6;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:14px;word-break:break-all';
+  const link = (label,file,withSlug)=>{ const q=(withSlug&&S._slug)?('?hotel='+encodeURIComponent(S._slug)):''; return `<div style="${box}"><span style="color:#5E7A5F;font-weight:700">${label}:</span> <a href="${base}${file}${q}" target="_blank" style="color:#0E7F4E;font-weight:700">${base}${file}${q}</a></div>`; };
+  const rows = (S.staff||[]).map(s=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.name)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.role)}</b></td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.login)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.pwd)}</b></td></tr>`).join('');
+  return `<h2 class="h">${A('ac_h2')}</h2><p class="sub">${A('ac_sub')}</p>
+    <label class="lbl">${A('ac_links_lbl')}</label>
+    ${link(A('ac_link_client'),'client.html',true)}
+    ${link(A('ac_link_staff'),'staff.html',true)}
+    ${link(A('ac_link_admin'),'cabinet.html',false)}
+    <label class="lbl" style="margin-top:14px">${A('ac_admin_lbl')}</label>
+    <div style="${box}">${A('login_label')} <b>${esc(a.login||'')}</b> &nbsp;·&nbsp; ${A('pwd_label')} <b>${esc(a.pwd||'')}</b></div>
+    <label class="lbl" style="margin-top:14px">${A('ac_staff_lbl')}</label>
+    <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px"><tr style="text-align:left;color:#5E7A5F"><th style="padding:7px 8px">${A('col_name')}</th><th style="padding:7px 8px">${A('col_role')}</th><th style="padding:7px 8px">${A('col_login')}</th><th style="padding:7px 8px">${A('col_pwd')}</th></tr>${rows}</table></div>
+    <div class="hint" style="margin-top:8px">${A('ac_hint')}</div>`;
+}
+function tabAbout(){
+  const a=S.about;
+  return `<h2 class="h">${A('ab_h2')}</h2><p class="sub">${A('ab_sub')}</p>
+    <label class="lbl">${A('ab_ver_lbl')}</label><input class="in" id="ab_ver" value="${esc(a.version)}">
+    <label class="lbl">${A('ab_lic_lbl')}</label><input class="in" id="ab_lic" value="${esc(a.license)}">
+    <label class="lbl">${A('ab_dev_lbl')}</label><input class="in" id="ab_dev" value="${esc(a.developer)}">
+    <label class="lbl">${A('ab_con_lbl')}</label><input class="in" id="ab_con" value="${esc(a.contact)}" placeholder="${A('ab_con_ph')}">
+    <label class="lbl">${A('ab_terms_lbl')}</label><textarea class="in" id="ab_terms" rows="4" style="resize:vertical;min-height:84px">${esc(a.terms||'')}</textarea>
+    <div class="hint">${A('ab_hint')}</div>`;
+}
+function tabNotif(){
+  return `<style>
+    .ntcard{border:1px solid #e5e7eb;border-radius:14px;padding:14px 16px;margin:12px 0;background:#fff}
+    .nttop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .nttop b{font-size:15px}
+    .ntbadge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+    .ntbadge.on{background:#e7f6ec;color:#137a3b}
+    .ntbadge.todo{background:#fff3d6;color:#9a6700}
+    .ntacc{margin-top:10px;border-top:1px dashed #e5e7eb;padding-top:8px}
+    .ntacc>summary{cursor:pointer;color:#2563eb;font-size:13px;list-style:none}
+    .ntacc>summary::-webkit-details-marker{display:none}
+    .ntacc>summary::before{content:"▸ ";}
+    .ntacc[open]>summary::before{content:"▾ ";}
+    .ntcard .hint ol{margin:6px 0 0;padding-left:20px}
+    .ntcard .hint li{margin:3px 0}
+  </style>
+  <h2 class="h">${A('nt_h2')}</h2><p class="sub">${A('nt_sub')}</p>
+
+  <div class="ntcard">
+    <div class="nttop"><b>${A('nt_fcm_h')}</b><span class="ntbadge on">${A('nt_badge_on')}</span></div>
+    <div class="hint">${A('nt_fcm_on')}</div>
+    <details class="ntacc"><summary>${A('nt_self_sum')}</summary><div class="hint">${A('nt_fcm_self')}</div></details>
+  </div>
+
+  <div class="ntcard">
+    <div class="nttop"><b>${A('nt_bot_h')}</b><span class="ntbadge on">${A('nt_badge_on')}</span></div>
+    <div class="hint">${A('nt_bot_on')}</div>
+    <label class="lbl">${A('nt_extcode_lbl')}</label><input class="in" id="nt_extcode" value="${esc((S.ext&&S.ext.code)||'')}" placeholder="${A('nt_extcode_ph')}">
+    <div class="hint">${A('nt_extcode_hint')}</div>
+    <details class="ntacc"><summary>${A('nt_self_sum')}</summary><div class="hint">${A('nt_bot_self')}</div></details>
+  </div>
+
+  <div class="ntcard">
+    <div class="nttop"><b>${A('nt_wa_h')}</b><span class="ntbadge todo">${A('nt_badge_todo')}</span></div>
+    <div class="hint">${A('nt_wa_todo')}</div>
+    <label class="lbl">${A('nt_ext_lbl')}</label><input class="in" id="nt_extphone" value="${esc((S.ext&&S.ext.phone)||'')}" placeholder="${A('nt_ext_ph')}">
+    <div class="hint">${A('nt_ext_hint')}</div>
+  </div>
+
+  <div class="ntcard">
+    <div class="nttop"><b>${A('nt_grp_h')}</b></div>
+    <label class="lbl">${A('nt_tg_lbl')}</label><input class="in" id="nt_tgchat" value="${esc((S.telegram&&S.telegram.chatId)||'')}" placeholder="${A('nt_tg_ph')}">
+    <div class="hint">${A('nt_tg_hint')}</div>
+  </div>`;
+}
+function tabLang(){
+  const ALL=['si','es','fr','ru','en','de','ar','zh','ja'];
+  const enabled=(S.langs&&S.langs.length)?S.langs:ALL.slice();
+  const base=(S.hotel&&S.hotel.lang)||'si';
+  return `<h2 class="h">${A('lg_h2')}</h2><p class="sub">${A('lg_sub')}</p>
+    <label class="lbl">${A('lg_main_lbl')}</label><div class="chips">${ALL.map(l=>`<button class="chip${enabled.includes(l)?' on':''}" data-glang="${l}">${LANG_RU[l]||l}${l==='si'?A('lg_srilankan'):''}</button>`).join('')}</div>
+    <div class="hint">${A('lg_main_hint')}</div>
+    <label class="lbl" style="margin-top:10px">${A('lg_base_lbl')}</label><div class="chips">${enabled.map(l=>`<button class="chip${base===l?' on':''}" data-blang="${l}">${LANG_RU[l]||l}</button>`).join('')}</div>
+    <div class="hint">${A('lg_base_hint')}</div>`;
+}
+function tabRest(){
+  const r=S.rest||(S.rest={open:'',close:'',deliv:'',free:'',items:[]});
+  const items=(r.items||[]).length?r.items.map((it,i)=>`<div class="card"><div class="th">${svg('food')}</div><span class="nm" style="flex:1">${esc(it.name)}</span><span class="pr">${esc(it.price)}</span><button class="chip" data-rsdel="${i}" style="flex:none;margin-left:8px">${A('del')}</button></div>`).join(''):`<div class="hint">${A('rs_empty')}</div>`;
+  return `<h2 class="h">${A('rs_h2')}</h2><p class="sub">${A('rs_sub')}</p>
+    <div class="grid2"><div><label class="lbl">${A('rs_open_lbl')}</label><input class="in" id="rs_open" value="${esc(r.open)}"></div><div><label class="lbl">${A('rs_close_lbl')}</label><input class="in" id="rs_close" value="${esc(r.close)}"></div></div>
+    <div class="grid2"><div><label class="lbl">${A('rs_deliv_lbl')}</label><input class="in" id="rs_deliv" value="${esc(r.deliv)}"></div><div><label class="lbl">${A('rs_free_lbl')}</label><input class="in" id="rs_free" value="${esc(r.free)}"></div></div>
+    <label class="lbl">${A('rs_items_lbl')}</label>${items}
+    <div class="grid2" style="margin-top:6px"><div><input class="in" id="rs_item_name" placeholder="${A('rs_item_name_ph')}"></div><div><input class="in" id="rs_item_price" placeholder="${A('rs_item_price_ph')}"></div></div>
+    <button class="chip" id="rs_add" style="margin-top:6px">${A('rs_add_btn')}</button>`;
+}
+function tabBf(){
+  const b=S.breakfast||(S.breakfast={freeRooms:[],paid:'',time:'',variants:[]});
+  const dn=S.dinner||(S.dinner={freeRooms:[],paid:'',time:'',variants:[]});
+  const rc=(cfg,attr)=>(S.rooms||[]).length?(S.rooms).map(r=>`<button class="chip${(cfg.freeRooms||[]).includes(r)?' on':''}" ${attr}="${esc(r)}">${esc(r)}</button>`).join(''):`<span class="muted">${A('bf_norooms')}</span>`;
+  const vlist=(cfg,pfx)=>(cfg.variants||[]).map((v,i)=>{ const o=(typeof v==='string')?{name:v}:(v||{}); return `<div class="card" style="gap:10px;align-items:center;padding:10px"><label class="th" style="padding:0;overflow:hidden;cursor:pointer;flex:none">${o.photo?`<img src="${esc(o.photo)}" style="width:100%;height:100%;object-fit:cover" alt="">`:`<span style="font-size:22px">📷</span>`}<input type="file" accept="image/*" data-${pfx}vphoto="${i}" style="display:none"></label><div style="flex:1;min-width:0"><input class="in" data-${pfx}vname="${i}" value="${esc(o.name||'')}" placeholder="${A('bf_vname_ph')}" style="padding:7px 10px"><input class="in" data-${pfx}vdesc="${i}" value="${esc(o.desc||'')}" placeholder="${A('bf_vdesc_ph')}" style="padding:7px 10px;margin-top:6px;font-size:13px"></div><button class="chip" data-${pfx}vdel="${i}" title="${A('del')}" style="flex:none;padding:7px 11px;font-size:15px">🗑</button></div>`; }).join('');
+  return `<h2 class="h">${A('bf_h2')}</h2><p class="sub">${A('bf_sub')}</p>
+    <label class="lbl" style="color:#15592F;font-size:16px">🍳 ${A('bf_sec_bf')}</label>
+    <label class="lbl">${A('bf_rooms_lbl')}</label><div class="chips">${rc(b,'data-bfroom')}</div>
+    <div class="grid2"><div><label class="lbl">${A('bf_paid_lbl')}</label><input class="in" id="bf_paid" value="${esc(b.paid)}"></div><div><label class="lbl">${A('bf_time_lbl')}</label><input class="in" id="bf_time" value="${esc(b.time)}"></div></div>
+    <label class="lbl">${A('bf_var_lbl')}</label>${vlist(b,'bf')}
+    <button class="chip" data-bfvadd="1" style="margin-top:6px">${A('bf_var_add_btn')}</button>
+    <div style="border-top:2px solid #d7e0bf;margin-top:16px"></div>
+    <label class="lbl" style="color:#15592F;font-size:16px;margin-top:12px">🍽️ ${A('bf_sec_dn')}</label>
+    <label class="lbl">${A('dn_rooms_lbl')}</label><div class="chips">${rc(dn,'data-dnroom')}</div>
+    <div class="grid2"><div><label class="lbl">${A('dn_paid_lbl')}</label><input class="in" id="dn_paid" value="${esc(dn.paid)}"></div><div><label class="lbl">${A('dn_time_lbl')}</label><input class="in" id="dn_time" value="${esc(dn.time)}"></div></div>
+    <label class="lbl">${A('dn_var_lbl')}</label>${vlist(dn,'dn')}
+    <button class="chip" data-dnvadd="1" style="margin-top:6px">${A('bf_var_add_btn')}</button>
+    <div class="hint" style="margin-top:8px">${A('bf_dn_hint')}</div>`;
+}
+function tabFaq(){
+  const items = S.faq.map((f,i)=>`<div class="card" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;align-items:center;gap:8px"><b class="nm" style="flex:1">${esc(f.q)}</b><button class="chip" data-faqdel="${i}" style="flex:none">${A('del')}</button></div><div class="hint" style="margin:0">${esc(f.a)}</div></div>`).join('');
+  const d = S.faqDraft;
+  return `<h2 class="h">${A('fq_h2')}</h2><p class="sub">${A('fq_sub')}</p>
+    <label class="lbl">${A('fq_count_lbl')} (${S.faq.length})</label>
+    ${items||`<div class="hint">${A('fq_empty')}</div>`}
+    <label class="lbl" style="margin-top:6px">${A('fq_new_lbl')}</label>
+    <input class="in" id="f_q" value="${esc(d.q)}" placeholder="${A('fq_q_ph')}">
+    <textarea id="f_a" placeholder="${A('fq_a_ph')}" style="width:100%;border:1px solid #dde0bd;border-radius:12px;padding:11px;font-size:14px;font-family:inherit;resize:vertical;min-height:72px;box-sizing:border-box;margin-top:8px">${esc(d.a)}</textarea>
+    <button class="add" id="f_add">${A('fq_add_btn')}</button>`;
+}
+
+function renderPreview(){
+  const rt = document.getElementById('rt');
+  const pbar = (title)=>`<div class="pbar"><svg class="plm" viewBox="0 0 92 132" aria-hidden="true"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg><small>${esc(S.hotel.name)||A('pv_hotel_fallback')}</small><b>${title}</b></div>`;
+  if(tab==='rest'){
+    const r=S.rest||{}; const items=(r.items||[]);
+    const rows=items.length?items.map(it=>`<div class="pc"><div class="th">${svg('food')}</div><span class="nm">${esc(it.name)}</span><span class="pr">${esc(it.price)}</span></div>`).join(''):`<div class="empty">${A('rs_empty')}</div>`;
+    rt.innerHTML=`<div class="mini">${A('pv_title')}</div><div class="ph">${pbar(A('rs_h2'))}<div class="pbd"><div class="mini">${esc(r.open||'')}–${esc(r.close||'')} · ${A('rs_deliv_lbl')}: ${esc(r.deliv||'')}</div>${rows}</div></div><div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
+    return;
+  }
+  if(tab==='bf'){
+    const b=S.breakfast||{}, dn=S.dinner||{};
+    const vrow=(v)=>{ const o=(typeof v==='string')?{name:v}:(v||{}); return `<div class="pc" style="gap:9px">${o.photo?`<div class="th" style="padding:0;overflow:hidden"><img src="${esc(o.photo)}" style="width:100%;height:100%;object-fit:cover" alt=""></div>`:`<div class="th">🍽️</div>`}<div style="min-width:0"><div class="nm" style="font-size:13.5px">${esc(o.name||'')}</div>${o.desc?`<div class="mini" style="line-height:1.4">${esc(o.desc)}</div>`:''}</div></div>`; };
+    const rooms=(b.freeRooms||[]).map(x=>`<span class="bd1">${esc(x)}</span>`).join('');
+    rt.innerHTML=`<div class="mini">${A('pv_title')}</div><div class="ph">${pbar(A('bf_h2'))}<div class="pbd"><div class="mini" style="font-weight:800;color:#15592F">☕ ${A('bf_sec_bf')} · ${esc(b.time||'')} · ${A('bf_paid_lbl')}: ${esc(b.paid||'')}</div>${(b.variants||[]).map(vrow).join('')}<div class="mini">${A('bf_rooms_lbl')}:</div><div class="bdg">${rooms}</div><div class="mini" style="font-weight:800;color:#15592F;margin-top:9px">🍽️ ${A('bf_sec_dn')} · ${esc(dn.time||'')} · ${A('dn_paid_lbl')}: ${esc(dn.paid||'')}</div>${(dn.variants||[]).map(vrow).join('')}</div></div><div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
+    return;
+  }
+  if(tab==='about'){
+    const a=S.about||{}; const sec=(lbl,txt)=> txt?`<div style="margin-top:11px"><div style="font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#15592F">${lbl}</div><div class="mini" style="line-height:1.5;color:#3a4a36;margin-top:2px">${esc(txt)}</div></div>`:'';
+    rt.innerHTML=`<div class="mini">${A('pv_title')}</div><div class="ph">${pbar(A('ab_h2'))}<div class="pbd"><div class="pc" style="align-items:center;gap:10px"><div class="th">🌴</div><div style="min-width:0"><div class="nm">${esc(S.hotel.name)||A('pv_hotel_fallback')}</div><div class="mini">${A('ab_ver_lbl')} ${esc(a.version||'')}</div></div></div>${sec(A('ab_lic_lbl'),a.license)}${sec(A('ab_dev_lbl'),a.developer)}${sec(A('ab_con_lbl'),a.contact)}${sec(A('ab_terms_lbl'),a.terms)}</div></div><div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
+    return;
+  }
+  const d = S.draft;
+  const badges = Object.keys(d.opts).filter(k=>d.opts[k]).map(k=>({date:A('opt_date'),appr:A('opt_appr'),phone:A('pv_phone'),free:A('opt_free')}[k])).filter(Boolean);
+  const th = (o)=> o.photo ? `<div class="th" style="padding:0;overflow:hidden"><img src="${o.photo}" style="width:100%;height:100%;object-fit:cover" alt=""></div>` : `<div class="th">${svg(o.icon)}</div>`;
+  const draftCard = (d.name||d.price) ? `<div class="pc">${th(d)}<div style="min-width:0"><div class="nm">${esc(d.name)||A('pv_noname')}</div><div class="mini">${esc(d.price)||'—'} LKR</div><div class="bdg">${d.diet&&A('diet_'+d.diet)?`<span class="bd1">${A('diet_'+d.diet)}</span>`:''}${badges.map(b=>`<span class="bd1">${b}</span>`).join('')}</div></div><button class="pbtn">${A('pv_order')}</button></div>` : '';
+  const list = S.services.map(s=>`<div class="pc">${th(s)}<span class="nm">${esc(s.name)}</span><span class="pr">${esc(s.price)}</span></div>`).join('');
+  rt.innerHTML = `<div class="mini">${A('pv_title')}</div>
+    <div class="ph"><div class="pbar"><svg class="plm" viewBox="0 0 92 132" aria-hidden="true"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg><small>${esc(S.hotel.name)||A('pv_hotel_fallback')}</small><b>${A('pv_section')}</b></div>
+      <div class="pbd">${draftCard}${list}</div></div>
+    <div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
+}
+
+function wire(){
+  const bind = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+  // Отель
+  bind('h_name', el => el.oninput = e => { S.hotel.name = e.target.value; save(); document.getElementById('hname').textContent = S.hotel.name||A('constructor_title'); renderPreview(); });
+  bind('h_addr', el => el.oninput = e => { S.hotel.addr = e.target.value; save(); });
+  bind('h_phone', el => el.oninput = e => { S.hotel.phone = e.target.value; save(); });
+  bind('h_photo', el => el.onchange = e => {
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => {
+      const cv = document.createElement('canvas'); const mw = 1100; const sc = Math.min(1, mw/img.width);
+      cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      try { S.hotel.photo = cv.toDataURL('image/jpeg',0.8); save(); renderMid(); renderPreview(); }
+      catch(err){ alert(A('photo_fail')); }
+    }; img.src = r.result; };
+    r.readAsDataURL(f);
+  });
+  bind('h_photo_del', el => el.onclick = () => { delete S.hotel.photo; save(); renderMid(); renderPreview(); });
+  bind('h_save', el => el.onclick = () => { save(); el.textContent = A('saved_ok'); setTimeout(()=>el.textContent=A('hotel_save_btn'),1200); });
+  document.querySelectorAll('[data-hlang]').forEach(b => b.onclick = () => { S.hotel.lang = b.dataset.hlang; save(); renderMid(); renderPreview(); });
+  document.querySelectorAll('[data-glang]').forEach(b => b.onclick = () => { const l=b.dataset.glang; if(!S.langs||!S.langs.length)S.langs=['si','es','fr','ru','en','de','ar','zh','ja']; const i=S.langs.indexOf(l); if(i<0){ S.langs.push(l); } else { if(S.langs.length<=1){ alert(A('lg_min')); return; } S.langs.splice(i,1); if(((S.hotel&&S.hotel.lang)||'si')===l){ S.hotel=S.hotel||{}; S.hotel.lang=S.langs[0]; } } save(); renderMid(); renderPreview(); });
+  document.querySelectorAll('[data-blang]').forEach(b => b.onclick = () => { S.hotel=S.hotel||{}; S.hotel.lang=b.dataset.blang; save(); renderMid(); renderPreview(); });
+  // Услуги draft
+  bind('d_name', el => el.oninput = e => { S.draft.name = e.target.value; save(); renderPreview(); });
+  bind('d_price', el => el.oninput = e => { S.draft.price = e.target.value; save(); renderPreview(); });
+  bind('d_sect', el => el.oninput = e => { S.draft.sect = e.target.value; save(); });
+  bind('d_short', el => el.oninput = e => { S.draft.short = e.target.value; save(); });
+  bind('d_long', el => el.oninput = e => { S.draft.long = e.target.value; save(); });
+  document.querySelectorAll('[data-base]').forEach(b => b.onclick = () => { S.draft.icon = b.dataset.base; if(!['food','drink','brk'].includes(S.draft.icon)) S.draft.diet=''; save(); renderMid(); renderPreview(); });
+  document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { S.draft.opts[b.dataset.opt] = !S.draft.opts[b.dataset.opt]; save(); renderMid(); renderPreview(); });
+  document.querySelectorAll('[data-ddiet]').forEach(b => b.onclick = () => { S.draft.diet = b.dataset.ddiet; save(); renderMid(); renderPreview(); });
+  document.querySelectorAll('[data-trlang]').forEach(b => b.onclick = () => { S.draft.trLang = b.dataset.trlang; save(); renderMid(); renderPreview(); });
+  (function(){ const tl = S.draft.trLang || S.langs.filter(l=>l!==S.hotel.lang)[0]; const setTr=(f,v)=>{ if(!S.draft.tr)S.draft.tr={}; if(!S.draft.tr[tl])S.draft.tr[tl]={}; S.draft.tr[tl][f]=v; save(); }; bind('tr_name',el=>el.oninput=e=>setTr('name',e.target.value)); bind('tr_short',el=>el.oninput=e=>setTr('short',e.target.value)); bind('tr_long',el=>el.oninput=e=>setTr('long',e.target.value)); })();
+  bind('d_add', el => el.onclick = () => {
+    if (!S.draft.name) { alert(A('usl_name_alert')); return; }
+    S.services.push({ icon:S.draft.icon, name:S.draft.name, price:S.draft.price||'0', sect:S.draft.sect, short:S.draft.short, long:S.draft.long, opts:Object.assign({},S.draft.opts), tr:Object.assign({},S.draft.tr||{}), diet:S.draft.diet||'', photo:S.draft.photo||'' });
+    S.draft = JSON.parse(JSON.stringify(DEFAULT.draft));
+    save(); renderMid(); renderPreview();
+  });
+  // Загрузка фото услуги и фото групп (ужатие на canvas: большее фото уменьшается)
+  function loadPhoto(file, maxW, done){ if(!file) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); const sc=Math.min(1, maxW/img.width); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); try{ done(cv.toDataURL('image/jpeg',0.82)); }catch(err){ alert(A('photo_fail')); } }; img.src=r.result; }; r.readAsDataURL(file); }
+  bind('d_photo', el => el.onchange = e => { loadPhoto(e.target.files&&e.target.files[0], 800, url=>{ S.draft.photo=url; save(); renderMid(); renderPreview(); }); });
+  bind('d_photo_del', el => el.onclick = () => { S.draft.photo=''; save(); renderMid(); renderPreview(); });
+  document.querySelectorAll('.gphoto').forEach(inp => inp.onchange = e => { const g=inp.dataset.g; loadPhoto(e.target.files&&e.target.files[0], 600, url=>{ if(!S.groupPhotos)S.groupPhotos={}; S.groupPhotos[g]=url; save(); renderMid(); renderPreview(); }); });
+  document.querySelectorAll('.gphoto-del').forEach(btn => btn.onclick = () => { const g=btn.dataset.g; if(S.groupPhotos) delete S.groupPhotos[g]; save(); renderMid(); renderPreview(); });
+  // Клиенты
+  bind('c_gen', el => el.onclick = () => { const d=S.clientDraft; const room=d.room||(S.rooms&&S.rooms[0])||'201'; const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+room+'-'; for(let i=0;i<4;i++)p+=c[Math.floor(Math.random()*c.length)]; d.login='room-'+room; d.pwd=p; save(); renderMid(); });
+  bind('c_remind', el => el.onclick = () => { S.clientDraft.remind=!S.clientDraft.remind; el.classList.toggle('on'); save(); });
+  bind('c_guest', el => el.oninput = e => { S.clientDraft.name=e.target.value; save(); });
+  bind('c_login', el => el.oninput = e => { S.clientDraft.login=e.target.value; save(); });
+  bind('c_pwd', el => el.oninput = e => { S.clientDraft.pwd=e.target.value; save(); });
+  bind('c_in', el => el.oninput = e => { S.clientDraft.cin=e.target.value; save(); });
+  bind('c_out', el => el.oninput = e => { S.clientDraft.cout=e.target.value; save(); });
+  document.querySelectorAll('[data-clroom]').forEach(b => b.onclick = () => { const d=S.clientDraft; d.room=b.dataset.clroom; if(!d.login || /^room-/.test(d.login)) d.login='room-'+d.room; save(); renderMid(); });
+  bind('c_create', el => el.onclick = () => { const d=S.clientDraft; if(!d.room){ alert(A('cl_room_alert')); return; } if(!d.login) d.login='room-'+d.room; if(!d.pwd){ const cs='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+d.room+'-'; for(let i=0;i<4;i++)p+=cs[Math.floor(Math.random()*cs.length)]; d.pwd=p; } const rec={ room:d.room, cin:d.cin, cout:d.cout, name:d.name, login:d.login, pwd:d.pwd, remind:d.remind }; S.clients=S.clients||[]; if(Number.isInteger(d.editIdx) && d.editIdx>=0){ S.clients[d.editIdx]=rec; } else { S.clients.push(rec); } S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, editIdx:-1 }; save(); renderMid(); });
+  bind('c_cancel', el => el.onclick = () => { S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, editIdx:-1 }; save(); renderMid(); });
+  document.querySelectorAll('[data-cledit]').forEach(b => b.onclick = () => { const i=+b.dataset.cledit, c=S.clients[i]; if(!c) return; S.clientDraft={ room:c.room||'', cin:c.cin||'', cout:c.cout||'', name:c.name||'', login:c.login||'', pwd:c.pwd||'', remind:c.remind!==false, editIdx:i }; save(); renderMid(); });
+  document.querySelectorAll('[data-cldel]').forEach(b => b.onclick = () => { const i=+b.dataset.cldel; S.clients.splice(i,1); if(S.clientDraft && S.clientDraft.editIdx===i){ S.clientDraft.editIdx=-1; } save(); renderMid(); });
+  bind('c_qr', el => el.onclick = () => {
+    let login=(document.getElementById('c_login')||{}).value||''; if(!login) login='room-'+((S.clientDraft&&S.clientDraft.room)||(S.rooms&&S.rooms[0])||'');
+    const pwd=(document.getElementById('c_pwd')||{}).value||'';
+    const guest=(document.getElementById('c_guest')||{}).value||'';
+    const hotel=S.hotel.name||A('pv_hotel_fallback');
+    const base=location.href.split('?')[0].replace(/[^/]*$/,'');
+    const hslug=(S._slug||(window.DB&&DB.slugFromUrl&&DB.slugFromUrl())||'');
+    if(!hslug){ const box0=document.getElementById('qrcard'); if(box0) box0.innerHTML='<div class="hint">'+A('qr_noslug')+'</div>'; return; }
+    const url=base+'client.html?hotel='+encodeURIComponent(hslug)+'&qr='+encodeURIComponent(btoa(login+':'+pwd));
+    const box=document.getElementById('qrcard'); if(!box) return;
+    box.innerHTML='<div class="hint">'+A('qr_gen')+'</div>';
+    const draw=(dataUrl)=>{ box.innerHTML='<div style="margin-top:12px;border:1px solid #dce0bd;border-radius:14px;padding:16px;max-width:360px;background:#fff;display:flex;gap:14px;align-items:center"><img src="'+dataUrl+'" width="120" height="120" alt="QR" style="border-radius:8px"><div style="min-width:0"><div style="font-weight:800;font-size:15px">'+hotel+'</div><div style="font-size:13px;color:#55693F">'+login+(guest?(' · '+guest):'')+'</div><div style="font-size:12px;color:#7E8E6B;margin-top:4px">'+A('qr_scan')+'</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="qr_save">'+A('qr_save')+'</button><button class="chip" id="qr_print">'+A('qr_print')+'</button></div>';
+      const pr=document.getElementById('qr_print'); if(pr) pr.onclick=()=>{ const w=window.open('','_blank'); if(!w){alert(A('qr_popup'));return;} w.document.write('<div style="font-family:sans-serif;text-align:center;padding:36px"><img src="'+dataUrl+'" width="240"><div style="font-weight:700;font-size:18px;margin-top:12px">'+hotel+'</div><div style="margin-top:2px">'+login+(guest?(' · '+guest):'')+'</div><div style="color:#777;font-size:13px;margin-top:6px">'+A('qr_nopwd')+'</div></div>'); w.document.close(); w.focus(); setTimeout(()=>w.print(),250); };
+      const sv=document.getElementById('qr_save'); if(sv) sv.onclick=async()=>{ try{ const blob=await (await fetch(dataUrl)).blob(); const dl=(window.claude&&claude.use)?await claude.use('downloads'):null; if(dl){ await dl.save({filename:'hotelserve-qr.png',data:blob}); } else { const a=document.createElement('a'); a.href=dataUrl; a.download='hotelserve-qr.png'; document.body.appendChild(a); a.click(); a.remove(); } }catch(e){ if(e&&e.code==='declined')return; try{ const a=document.createElement('a'); a.href=dataUrl; a.download='hotelserve-qr.png'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){} } };
+    };
+    if(window.QRCode&&QRCode.toDataURL){ QRCode.toDataURL(url,{width:240,margin:1},(e,d)=>{ if(e){box.innerHTML='<div class="hint">'+A('qr_err')+'</div>';return;} draw(d); }); }
+    else { box.innerHTML='<div class="hint">'+A('qr_lib')+'</div>'; }
+  });
+  // Завтрак/ужин
+  document.querySelectorAll('[data-bfroom]').forEach(b => b.onclick = () => { S.breakfast=S.breakfast||{freeRooms:[]}; const f=S.breakfast.freeRooms||(S.breakfast.freeRooms=[]); const r=b.dataset.bfroom; const i=f.indexOf(r); if(i<0)f.push(r);else f.splice(i,1); save(); renderMid(); });
+  bind('bf_paid', el => el.oninput = e => { S.breakfast=S.breakfast||{}; S.breakfast.paid=e.target.value; save(); });
+  bind('bf_time', el => el.oninput = e => { S.breakfast=S.breakfast||{}; S.breakfast.time=e.target.value; save(); });
+  document.querySelectorAll('[data-dnroom]').forEach(b => b.onclick = () => { S.dinner=S.dinner||{freeRooms:[]}; const f=S.dinner.freeRooms||(S.dinner.freeRooms=[]); const r=b.dataset.dnroom; const i=f.indexOf(r); if(i<0)f.push(r);else f.splice(i,1); save(); renderMid(); });
+  bind('dn_paid', el => el.oninput = e => { S.dinner=S.dinner||{}; S.dinner.paid=e.target.value; save(); });
+  bind('dn_time', el => el.oninput = e => { S.dinner=S.dinner||{}; S.dinner.time=e.target.value; save(); });
+  ['bf','dn'].forEach(pfx=>{ const cfg = pfx==='bf' ? (S.breakfast=S.breakfast||{variants:[]}) : (S.dinner=S.dinner||{variants:[]}); cfg.variants=(cfg.variants||[]).map(v=> (typeof v==='string')?{name:v,desc:'',photo:''}:v );
+    document.querySelectorAll('[data-'+pfx+'vname]').forEach(el=> el.oninput = e => { cfg.variants[+el.dataset[pfx+'vname']].name=e.target.value; save(); });
+    document.querySelectorAll('[data-'+pfx+'vdesc]').forEach(el=> el.oninput = e => { cfg.variants[+el.dataset[pfx+'vdesc']].desc=e.target.value; save(); });
+    document.querySelectorAll('[data-'+pfx+'vphoto]').forEach(el=> el.onchange = e => { const i=+el.dataset[pfx+'vphoto']; loadPhoto(e.target.files&&e.target.files[0],700,url=>{ cfg.variants[i].photo=url; save(); renderMid(); renderPreview(); }); });
+    document.querySelectorAll('[data-'+pfx+'vdel]').forEach(bt=> bt.onclick = () => { cfg.variants.splice(+bt.dataset[pfx+'vdel'],1); save(); renderMid(); });
+    const addb=document.querySelector('[data-'+pfx+'vadd]'); if(addb) addb.onclick=()=>{ cfg.variants.push({name:'',desc:'',photo:''}); save(); renderMid(); };
+  });
+  // Ресторан
+  bind('rs_open', el => el.oninput = e => { S.rest=S.rest||{}; S.rest.open=e.target.value; save(); });
+  bind('rs_close', el => el.oninput = e => { S.rest=S.rest||{}; S.rest.close=e.target.value; save(); });
+  bind('rs_deliv', el => el.oninput = e => { S.rest=S.rest||{}; S.rest.deliv=e.target.value; save(); });
+  bind('rs_free', el => el.oninput = e => { S.rest=S.rest||{}; S.rest.free=e.target.value; save(); });
+  bind('rs_add', el => el.onclick = () => { const n=document.getElementById('rs_item_name'), p=document.getElementById('rs_item_price'); const nm=(n&&n.value||'').trim(); if(!nm){alert(A('rs_item_alert'));return;} S.rest=S.rest||{items:[]}; const its=S.rest.items||(S.rest.items=[]); its.push({name:nm, price:(p&&p.value||'').trim()}); save(); renderMid(); });
+  document.querySelectorAll('[data-rsdel]').forEach(b => b.onclick = () => { S.rest.items.splice(+b.dataset.rsdel,1); save(); renderMid(); });
+  document.querySelectorAll('[data-roomdel]').forEach(b => b.onclick = () => { const r=b.dataset.roomdel; S.rooms=(S.rooms||[]).filter(x=>x!==r); save(); renderMid(); });
+  bind('roomadd', el => el.onclick = () => { const r = prompt(A('room_prompt')); if (r){ S.rooms.push(r); save(); renderMid(); } });
+  bind('f_q', el => el.oninput = e => { S.faqDraft.q = e.target.value; save(); });
+  bind('f_a', el => el.oninput = e => { S.faqDraft.a = e.target.value; save(); });
+  bind('f_add', el => el.onclick = () => { if(!S.faqDraft.q){ alert(A('fq_q_alert')); return; } S.faq.push({ q:S.faqDraft.q, a:S.faqDraft.a }); S.faqDraft={q:'',a:''}; save(); renderMid(); });
+  document.querySelectorAll('[data-faqdel]').forEach(b => b.onclick = () => { S.faq.splice(+b.dataset.faqdel,1); save(); renderMid(); });
+  // Вход администратора
+  bind('nt_tgchat', el => el.oninput = e => { S.telegram = S.telegram || {}; S.telegram.chatId = e.target.value.trim(); save(); });
+  bind('nt_extphone', el => el.oninput = e => { S.ext = S.ext || {}; S.ext.phone = e.target.value.trim(); save(); });
+  bind('nt_extcode', el => el.oninput = e => { S.ext = S.ext || {}; S.ext.code = e.target.value.trim().toUpperCase(); save(); });
+  bind('a_login', el => el.oninput = e => { S.admin.login = e.target.value; save(); });
+  bind('a_pwd', el => el.oninput = e => { S.admin.pwd = e.target.value; save(); });
+  // Персонал
+  bind('s_name', el => el.oninput = e => { S.staffDraft.name = e.target.value; save(); });
+  document.querySelectorAll('[data-srole]').forEach(b => b.onclick = () => { S.staffDraft.role = b.dataset.srole; save(); renderMid(); });
+  bind('s_login', el => el.oninput = e => { S.staffDraft.login = e.target.value; save(); });
+  bind('s_pwd', el => el.oninput = e => { S.staffDraft.pwd = e.target.value; save(); });
+  bind('s_gen', el => el.onclick = () => { const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p=''; for(let i=0;i<6;i++)p+=c[Math.floor(Math.random()*c.length)]; S.staffDraft.login='staff-'+(S.staff.length+1); S.staffDraft.pwd=p; save(); renderMid(); });
+  bind('s_add', el => el.onclick = () => { if(!S.staffDraft.name){ alert(A('st_name_alert')); return; } const d=S.staffDraft; const rec={ name:d.name, role:d.role, login:d.login||('staff-'+(S.staff.length+1)), pwd:d.pwd||'0000' }; if(Number.isInteger(d.editIdx)&&d.editIdx>=0){ const old=S.staff[d.editIdx]||{}; rec.tg=old.tg; rec.tgOn=old.tgOn; S.staff[d.editIdx]=rec; } else { S.staff.push(rec); } S.staffDraft={name:'',role:(rolesList()[0]||''),login:'',pwd:'',editIdx:-1}; save(); renderMid(); });
+  bind('s_cancel', el => el.onclick = () => { S.staffDraft={name:'',role:(rolesList()[0]||''),login:'',pwd:'',editIdx:-1}; save(); renderMid(); });
+  document.querySelectorAll('[data-staffedit]').forEach(b => b.onclick = () => { const i=+b.dataset.staffedit, s=S.staff[i]; if(!s) return; S.staffDraft={name:s.name||'',role:s.role||(rolesList()[0]||''),login:s.login||'',pwd:s.pwd||'',editIdx:i}; save(); renderMid(); });
+  document.querySelectorAll('[data-staffdel]').forEach(b => b.onclick = () => { const i=+b.dataset.staffdel; S.staff.splice(i,1); if(S.staffDraft && S.staffDraft.editIdx===i){ S.staffDraft.editIdx=-1; } save(); renderMid(); });
+  document.querySelectorAll('[data-stafftg]').forEach(el => el.onchange = e => { const i=+el.dataset.stafftg; S.staff[i].tg=(e.target.value||'').trim().toUpperCase(); if(!S.staff[i].tg) S.staff[i].tgOn=false; save(); renderMid(); });
+  document.querySelectorAll('[data-stafftgon]').forEach(el => el.onchange = e => { const i=+el.dataset.stafftgon; S.staff[i].tgOn=e.target.checked; save(); renderMid(); });
+  bind('role_add', el => el.onclick = () => { const inp=document.getElementById('role_new'); const v=(inp&&inp.value||'').trim(); if(!v)return; if(!S.roles)S.roles=rolesList().slice(); if(S.roles.includes(v)){alert(A('role_dup'));return;} S.roles.push(v); save(); renderMid(); });
+  document.querySelectorAll('[data-roledel]').forEach(b => b.onclick = () => { const i=+b.dataset.roledel; const L=rolesList(); const rn=L[i]; const used=(S.staff||[]).some(s=>s.role===rn)||((S.routing&&S.routing.rules)||[]).some(x=>x.role===rn); if(used && !confirm(A('role_used_confirm')))return; if(!S.roles)S.roles=L.slice(); S.roles.splice(i,1); save(); renderMid(); });
+  // Маршрутизация
+  document.querySelectorAll('[data-routerole]').forEach(b => b.onclick = () => { const p=b.dataset.routerole.split('|'); S.routing.rules[+p[0]].role=p[1]; save(); renderMid(); });
+  bind('r_recall', el => el.onclick = () => { S.routing.receptionAll = !S.routing.receptionAll; save(); renderMid(); });
+  bind('r_esc', el => el.oninput = e => { S.routing.escalateMin = e.target.value; save(); });
+  bind('rt_extcode', el => el.oninput = e => { S.ext = S.ext || {}; S.ext.code = e.target.value.trim().toUpperCase(); save(); });
+  // О приложении
+  bind('ab_ver', el => el.oninput = e => { S.about.version = e.target.value; save(); });
+  bind('ab_lic', el => el.oninput = e => { S.about.license = e.target.value; save(); });
+  bind('ab_dev', el => el.oninput = e => { S.about.developer = e.target.value; save(); });
+  bind('ab_con', el => el.oninput = e => { S.about.contact = e.target.value; save(); });
+  bind('ab_terms', el => el.oninput = e => { S.about.terms = e.target.value; save(); });
+}
+
+document.getElementById('testBtn').onclick = function(){
+  let ov=document.getElementById('testov'); if(ov){ ov.remove(); return; }
+  ov=document.createElement('div'); ov.id='testov';
+  ov.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(10,30,15,.86);display:flex;flex-direction:column;align-items:center;padding:18px;gap:12px;overflow:auto';
+  ov.innerHTML='<div style="color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;gap:14px;width:100%;max-width:980px"><span style="flex:1">'+A('test_title')+'</span><button id="testclose" style="border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;background:#fff;color:#15592F">'+A('test_close')+'</button></div><div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"><div style="text-align:center"><div style="color:#cfe3c6;font-weight:700;font-size:12px;margin-bottom:6px">'+A('test_guest')+'</div><iframe src="client.html" style="width:340px;height:664px;border:0;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.4);background:#fff"></iframe></div><div style="text-align:center"><div style="color:#cfe3c6;font-weight:700;font-size:12px;margin-bottom:6px">'+A('test_staff')+'</div><iframe src="staff.html" style="width:340px;height:664px;border:0;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.4);background:#fff"></iframe></div></div>';
+  document.body.appendChild(ov); document.getElementById('testclose').onclick=()=>ov.remove();
+};
+// Переключатель языка интерфейса админки (верхний бар)
+[['alRu','ru'],['alEn','en'],['alSi','si']].forEach(([id,code])=>{ const b=document.getElementById(id); if(b) b.onclick=()=>{ S.adminLang=code; save(); render(); }; });
+function mkSlug(name){ let s=(name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40); return s||'hotel'; }
+async function afterOwner(owner){
+  S._owner=owner.id;
+  try{
+    const h=await DB.myHotel();
+    if(h){ S=Object.assign(load(), h.config||{}); S._owner=owner.id; S._hotelId=h.id; S._slug=h.slug; }
+    else {
+      const want=(localStorage.getItem('hs_want_slug')||'').trim();
+      let r=null, last=null;
+      if(want){ try{ r=await DB.saveHotel({slug:want,name:(S.hotel&&S.hotel.name)||'',config:cloudConfig()}); }catch(e){ last=e; } if(!r) throw (last||new Error('slug')); }
+      else { let base=mkSlug(S.hotel&&S.hotel.name); for(let i=0;i<4&&!r;i++){ const slug=i?base+'-'+Math.random().toString(36).slice(2,6):base; try{ r=await DB.saveHotel({slug,name:(S.hotel&&S.hotel.name)||'',config:cloudConfig()}); }catch(e){ last=e; } } if(!r) throw last; }
+      S._hotelId=r.id; S._slug=r.slug; localStorage.removeItem('hs_want_slug');
+    }
+    localStorage.setItem(KEY,JSON.stringify(S));
+    try{ if(S._slug) DB.initPush(S._slug,'owner'); }catch(e){}
+  }catch(e){ console.error('[cloud] load',e); alert('Бэкенд недоступен: '+((e&&e.message)||e)); }
+  render();
+}
+function showGate(){
+  const g=document.createElement('div'); g.id='admgate';
+  g.style.cssText='position:fixed;inset:0;z-index:1000;background:linear-gradient(180deg,#0F8F5A,#0A5E3C);display:flex;align-items:center;justify-content:center;padding:20px';
+  const LB={ru:'РУ',en:'EN',si:'සිං'};
+  const TX={ru:{title:'Вход для владельца',sub_l:'Войдите в свой аккаунт',sub_r:'Создайте аккаунт владельца',email:'Почта',pwd:'Пароль',login:'Войти',reg:'Зарегистрироваться',toreg:'Нет аккаунта? Создать',tologin:'Уже есть аккаунт? Войти',empty:'Введите почту и пароль',mail:'Проверьте почту — подтвердите адрес, затем войдите',slug:'Адрес отеля в ссылке',slugPh:'например, ocean-breeze',slugHint:'Это постоянный адрес вашего отеля (в ссылке и QR-кодах). Потом изменить его будет нельзя — выбирайте внимательно.',slugReq:'Укажите адрес отеля',slugTaken:'Этот адрес уже занят — выберите другой'},
+    en:{title:'Owner sign in',sub_l:'Sign in to your account',sub_r:'Create an owner account',email:'Email',pwd:'Password',login:'Sign in',reg:'Register',toreg:'No account? Create one',tologin:'Have an account? Sign in',empty:'Enter email and password',mail:'Check your email to confirm, then sign in',slug:'Hotel address in the link',slugPh:'e.g. ocean-breeze',slugHint:'This is your hotel’s permanent address (in links and QR codes). It can’t be changed later — choose carefully.',slugReq:'Enter the hotel address',slugTaken:'This address is already taken — pick another'},
+    si:{title:'හිමිකරු පිවිසුම',sub_l:'ඔබගේ ගිණුමට පිවිසෙන්න',sub_r:'හිමිකරු ගිණුමක් සාදන්න',email:'විද්‍යුත් තැපෑල',pwd:'මුරපදය',login:'පිවිසෙන්න',reg:'ලියාපදිංචි වන්න',toreg:'ගිණුමක් නැද්ද? සාදන්න',tologin:'ගිණුමක් තිබේද? පිවිසෙන්න',empty:'තැපෑල සහ මුරපදය ඇතුළු කරන්න',mail:'තහවුරු කර පිවිසෙන්න — තැපෑල බලන්න',slug:'සබැඳියේ හෝටල් ලිපිනය',slugPh:'උදා. ocean-breeze',slugHint:'මෙය ඔබේ හෝටලයේ ස්ථිර ලිපිනයයි (සබැඳි සහ QR වල). පසුව එය වෙනස් කළ නොහැක — පරෙස්සමින් තෝරන්න.',slugReq:'හෝටල් ලිපිනය ඇතුළත් කරන්න',slugTaken:'මෙම ලිපිනය දැනටමත් ගෙන ඇත — වෙනත් එකක් තෝරන්න'}};
+  let mode='login';
+  const paint=()=>{
+    const cur=S.adminLang||'ru'; const T=TX[cur]||TX.ru;
+    g.innerHTML='<div style="position:absolute;top:14px;right:16px;display:flex;gap:6px">'
+      +['ru','en','si'].map(c=>'<button id="g_'+c+'" style="cursor:pointer;border:0;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12px;background:'+(cur===c?'#fff':'rgba(255,255,255,.18)')+';color:'+(cur===c?'#0A5E3C':'#fff')+'">'+LB[c]+'</button>').join('')+'</div>'
+      +'<div style="background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:360px;box-shadow:0 14px 50px rgba(0,0,0,.35)">'
+      +'<div style="font-size:30px;text-align:center">🌴</div>'
+      +'<div style="font-weight:800;font-size:19px;text-align:center;color:#15592F;margin:4px 0 2px">'+T.title+'</div>'
+      +'<div style="text-align:center;font-size:12px;color:#7a9;margin-bottom:14px">'+(mode==='login'?T.sub_l:T.sub_r)+'</div>'
+      +'<input id="g_email" class="in" type="email" placeholder="'+T.email+'" autocomplete="username" style="margin-bottom:9px">'
+      +'<input id="g_pwd" type="password" class="in" placeholder="'+T.pwd+'" autocomplete="current-password">'
+      +(mode==='reg'?'<input id="g_slug" class="in" placeholder="'+T.slugPh+'" autocapitalize="off" autocorrect="off" style="margin-top:9px"><div style="font-size:11.5px;color:#C46A00;background:#FFF6E6;border-radius:9px;padding:8px 10px;margin:7px 0 0;line-height:1.45">⚠️ '+T.slugHint+'</div>':'')
+      +'<div id="g_err" style="color:#C62828;font-size:13px;min-height:17px;margin:7px 2px 0"></div>'
+      +'<button id="g_btn" class="add" style="width:100%;margin-top:4px">'+(mode==='login'?T.login:T.reg)+'</button>'
+      +'<div style="text-align:center;margin-top:12px;font-size:13px"><a href="#" id="g_sw" style="color:#0A5E3C;font-weight:700;text-decoration:none">'+(mode==='login'?T.toreg:T.tologin)+'</a></div></div>';
+    ['ru','en','si'].forEach(c=>{ const b=g.querySelector('#g_'+c); if(b) b.onclick=()=>{ S.adminLang=c; localStorage.setItem(KEY,JSON.stringify(S)); paint(); }; });
+    g.querySelector('#g_sw').onclick=e=>{ e.preventDefault(); mode=(mode==='login'?'reg':'login'); paint(); };
+    const seterr=m=>{ const el=g.querySelector('#g_err'); if(el) el.textContent=m; };
+    const go=async()=>{
+      const email=(g.querySelector('#g_email').value||'').trim(), pw=g.querySelector('#g_pwd').value||'';
+      if(!email||!pw){ seterr(T.empty); return; }
+      const btn=g.querySelector('#g_btn'); btn.disabled=true; seterr('');
+      try{
+        if(mode==='reg'){
+          const rawSlug=((g.querySelector('#g_slug')||{}).value||'').trim(); const slug=mkSlug(rawSlug);
+          if(!rawSlug){ seterr(T.slugReq); btn.disabled=false; return; }
+          try{ const exists=await DB.getHotelPublic(slug); if(exists){ seterr(T.slugTaken); btn.disabled=false; return; } }catch(ignore){}
+          localStorage.setItem('hs_want_slug',slug);
+          const d=await DB.registerOwner(email,pw); if(!d.session){ seterr(T.mail); btn.disabled=false; return; }
+        }
+        else { await DB.loginOwner(email,pw); }
+        const owner=await DB.currentOwner(); g.remove(); await afterOwner(owner);
+      }catch(ex){ seterr((ex&&ex.message)||String(ex)); btn.disabled=false; }
+    };
+    g.querySelector('#g_btn').onclick=go;
+    g.querySelector('#g_pwd').onkeydown=e=>{ if(e.key==='Enter') go(); };
+    setTimeout(()=>{ const f=g.querySelector('#g_email'); if(f) f.focus(); },30);
+  };
+  document.body.appendChild(g); paint();
+}
+(async()=>{ try{ if(window.DB){ const o=await DB.currentOwner(); if(o){ await afterOwner(o); return; } if(/[?&]demo=1(&|$)/.test(location.search)){ try{ await DB.loginOwner('demo-owner@hotelserve.test','Hotelserve2026'); const d=await DB.currentOwner(); if(d){ await afterOwner(d); return; } }catch(e){} } } }catch(e){} showGate(); })();
+</script>
+</body>
+</html>
