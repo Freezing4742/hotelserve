@@ -121,6 +121,8 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#1b1d29;background:
 .toast{position:absolute;left:16px;right:16px;bottom:16px;background:#1b1d29;color:#fff;padding:14px 16px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center;z-index:20}
 .toast.show{opacity:1}
 </style>
+<script type="module">import { polyfillCountryFlagEmojis } from "https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/index.min.js"; polyfillCountryFlagEmojis();</script>
+<style>body,select,option,input,button{font-family:'Twemoji Country Flags',Manrope,system-ui,sans-serif}</style>
 </head>
 <body>
 <div class="ph" id="ph"></div>
