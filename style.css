@@ -53,3 +53,19 @@ body{margin:0}
 .col{display:flex;flex-direction:column;gap:9px;align-items:center}
 .empty{font-size:12px;color:#8a9778;font-weight:600;text-align:center;padding:16px;border:1.5px dashed #cdd8b3;border-radius:12px}
 .reqc{border:1px solid #ecd9a5;background:#FBF6E6;border-radius:12px;padding:10px;width:100%}
+
+/* --- Мобильный режим конструктора (добавлено) --- */
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+@media (max-width:760px){
+  .app{height:auto;min-height:100vh}
+  .top{padding:12px 14px}
+  .body{flex-direction:column;flex-wrap:nowrap}
+  .nav{flex:0 0 auto;width:100%;flex-direction:row;flex-wrap:wrap;gap:6px;padding:10px}
+  .nav .nh{width:100%;padding:4px 6px 0}
+  .ni{font-size:13px;padding:8px 10px;background:#1f3d26;border-radius:8px}
+  .mid{flex:1 1 auto;width:100%;min-width:0;padding:12px;overflow:visible}
+  .rt{flex:1 1 auto;width:100%;min-width:0;border-left:0;border-top:1px solid #d7e0bf;padding:16px 12px;overflow:visible}
+  .grid2{grid-template-columns:1fr}
+  .baselib{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
