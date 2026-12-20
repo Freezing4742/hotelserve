@@ -511,7 +511,8 @@ function wire(){
     const guest=(document.getElementById('c_guest')||{}).value||'';
     const hotel=S.hotel.name||A('pv_hotel_fallback');
     const base=location.href.split('?')[0].replace(/[^/]*$/,'');
-    const url=base+'client.html?qr='+encodeURIComponent(btoa(login+':'+pwd));
+    const hslug=(S._slug||(window.DB&&DB.slugFromUrl&&DB.slugFromUrl())||'');
+    const url=base+'client.html?'+(hslug?('hotel='+encodeURIComponent(hslug)+'&'):'')+'qr='+encodeURIComponent(btoa(login+':'+pwd));
     const box=document.getElementById('qrcard'); if(!box) return;
     box.innerHTML='<div class="hint">'+A('qr_gen')+'</div>';
     const draw=(dataUrl)=>{ box.innerHTML='<div style="margin-top:12px;border:1px solid #dce0bd;border-radius:14px;padding:16px;max-width:360px;background:#fff;display:flex;gap:14px;align-items:center"><img src="'+dataUrl+'" width="120" height="120" alt="QR" style="border-radius:8px"><div style="min-width:0"><div style="font-weight:800;font-size:15px">'+hotel+'</div><div style="font-size:13px;color:#55693F">'+login+(guest?(' · '+guest):'')+'</div><div style="font-size:12px;color:#7E8E6B;margin-top:4px">'+A('qr_scan')+'</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="qr_save">'+A('qr_save')+'</button><button class="chip" id="qr_print">'+A('qr_print')+'</button></div>';
