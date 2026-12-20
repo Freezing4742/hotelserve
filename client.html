@@ -246,7 +246,7 @@ const T={
   photos:'写真',faqTitle:'サービスのご案内',
   tSent:'スタッフにリクエストを送信しました',tCancel:'リクエストをキャンセルしました',tOrdered:'注文を送信しました',tBfNo:'記録：朝食不要',tBfOk:'朝食を確定しました',tExtPhone:'電話番号を入力してください',tExtSent:'業者に送信しました',tPaid:'支払い済みとして記録 — 管理者の確認待ち',tDone:'🔔 サービス完了： '}
 };
-function curLang(){ const c=cstate(); return c.lang || (cfg().hotel&&cfg().hotel.lang) || 'si'; }
+function curLang(){ const c=cstate(); return c.lang || 'si'; }
 function L(k){ const d=T[curLang()]||T.en; return (d&&d[k]!==undefined)?d[k]:(T.en[k]!==undefined?T.en[k]:k); }
 function setLang(l){ const c=cstate(); c.lang=l; csave(c); }
 
