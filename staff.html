@@ -75,7 +75,7 @@ function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(
 let _srv=null, _orders=null, _pollT=null;
 function orders(){ if(_orders) return _orders; try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
 let _clients=null;
-async function refresh(){ if(!_srv){ render(); return; } try{ if(DB.staffClients){ DB.staffClients(_srv.token).then(c=>{ _clients=c; }).catch(()=>{}); } const rows=await DB.staffOrders(_srv.token); _orders=rows.map(r=>Object.assign({}, r.payload||{}, {id:r.id, status:r.status, ts:r.ts, offer:(r.payload&&r.payload.offer)||''})); }catch(e){ console.error('[staff]',e); } render(); }
+async function refresh(){ if(!_srv){ render(); return; } try{ if(DB.staffClients){ DB.staffClients(_srv.token).then(c=>{ const ch=JSON.stringify(c)!==JSON.stringify(_clients); _clients=c; if(ch&&sstate().tab==='долги') render(); }).catch(()=>{}); } const rows=await DB.staffOrders(_srv.token); _orders=rows.map(r=>Object.assign({}, r.payload||{}, {id:r.id, status:r.status, ts:r.ts, offer:(r.payload&&r.payload.offer)||''})); }catch(e){ console.error('[staff]',e); } render(); }
 function startPoll(){ clearInterval(_pollT); _pollT=setInterval(()=>{ if(_srv) refresh(); }, 5000); }
 function osave(a){ localStorage.setItem(ORD, JSON.stringify(a)); }
 function sstate(){ try{ return JSON.parse(localStorage.getItem(STF)||'{}'); }catch(e){ return {}; } }
@@ -214,7 +214,7 @@ function bills(){
 const fdt=ts=>{ try{ return new Date(ts).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
 const fd=s=>{ const t=dOnly(s); if(t==null) return ''; try{ return new Date(t).toLocaleDateString('ru',{day:'2-digit',month:'2-digit'}); }catch(e){ return ''; } };
 function guestTitle(c){ return (c.name?esc(c.name)+' · ':'')+'номер '+esc(c.room||'—'); }
-function guestMeta(c,n){ const parts=[]; if(c.country) parts.push(esc(c.country)); if(c.cin||c.cout) parts.push(fd(c.cin)+' – '+fd(c.cout));
+function guestMeta(c,n){ const parts=[]; if(c.country) parts.push(esc(countryLabel(c.country)||c.country)); if(c.cin||c.cout) parts.push(fd(c.cin)+' – '+fd(c.cout));
   const today=new Date().toISOString().slice(0,10); if(c.cout&&String(c.cout).slice(0,10)===today) parts.push('выезд сегодня');
   if(n!=null) parts.push(n+' '+(n===1?'заказ':(n>=2&&n<=4?'заказа':'заказов'))); if(!c.login&&!c.name) parts.push('гость не указан в «Клиентах»'); return parts.join(' · '); }
 function billsView(){
