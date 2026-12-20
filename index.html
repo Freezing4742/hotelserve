@@ -64,6 +64,21 @@
     .cards{grid-template-columns:1fr} .steps{grid-template-columns:1fr}
     .hero{padding:36px 0 28px} .step{padding-left:60px}
   }
+  /* инструкция (вариант A, утверждён 21.12) */
+  .hlink{color:#fff;text-decoration:none;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);display:inline-flex;align-items:center;gap:6px}
+  .guide{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center;background:#fff;border:1.5px solid #bcd9a6;border-radius:22px;padding:20px 24px;text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(28,107,58,.10);position:relative;overflow:hidden}
+  .guide:after{content:'';position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(#F3C34B55,transparent 70%);pointer-events:none}
+  .gph{position:relative;height:150px}
+  .gph img{position:absolute;width:86px;border-radius:14px;border:3px solid #17351E;box-shadow:0 8px 18px rgba(0,0,0,.18);background:#fff}
+  .gph img:nth-child(1){left:6px;top:14px;transform:rotate(-7deg)}
+  .gph img:nth-child(2){left:86px;top:0;transform:rotate(6deg)}
+  .gk{display:inline-block;background:#FFF4D6;color:#7a5a12;font-weight:800;font-size:12px;border-radius:999px;padding:4px 11px;margin-bottom:8px}
+  .guide h3{margin:0 0 6px;font-size:21px;font-weight:800}
+  .guide p{margin:0 0 12px;color:#55693F;font-size:15px}
+  .gch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .gch span{background:#EEF4E4;color:#1C6B3A;font-weight:700;font-size:12.5px;border-radius:9px;padding:5px 10px}
+  .gbtn{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#1E7A42;font-size:15.5px}
+  @media(max-width:760px){.guide{grid-template-columns:1fr;padding:18px}.gph{height:236px;margin:0 auto;width:184px}}
 </style>
 </head>
 <body>
@@ -79,6 +94,7 @@
         <button class="lb" data-l="si">සිං</button>
         <button class="lb" data-l="ru">РУ</button>
       </div>
+      <a class="hlink" data-guide href="./intro-c930a2e6cc2b528a95975795d2d4c0a9/">📖 <span data-t="gNav">Инструкция</span></a>
       <a class="cta" href="./cabinet.html" data-t="navReg">Войти в кабинет</a>
     </div>
   </div>
@@ -95,6 +111,19 @@
         <a class="bs" href="./client.html?hotel=demo&qr=cm9vbS0yMDE6MTIzNDU2" data-t="btnDemo">Посмотреть глазами гостя</a>
         <a class="bs" href="./cabinet.html?demo=1" data-t="btnDemoAdmin">Посмотреть админку (демо)</a>
       </div>
+    </section>
+
+    <section style="padding-top:6px">
+      <a class="guide" data-guide href="./intro-c930a2e6cc2b528a95975795d2d4c0a9/">
+        <div class="gph"><img src="./intro-c930a2e6cc2b528a95975795d2d4c0a9/img/si-3-hotel-home.jpg" alt="" loading="lazy"><img src="./intro-c930a2e6cc2b528a95975795d2d4c0a9/img/si-4-my-orders-in-progress.jpg" alt="" loading="lazy"></div>
+        <div>
+          <span class="gk">📖 <span data-t="gTag">Инструкция со снимками экранов</span></span>
+          <h3 data-t="gH">Посмотрите, как это работает — шаг за шагом</h3>
+          <p data-t="gP">Что видит гость, как устроен кабинет и как за 12 шагов запустить свой отель.</p>
+          <div class="gch"><span data-t="gC1">Знакомство</span><span data-t="gC2">Демо-отель</span><span data-t="gC3">Свой отель · 12 шагов</span></div>
+          <span class="gbtn" data-t="gBtn">Открыть инструкцию →</span>
+        </div>
+      </a>
     </section>
 
     <section>
@@ -171,6 +200,7 @@
 <script>
 const T={
  ru:{
+  gNav:"Инструкция", gTag:"Инструкция со снимками экранов", gH:"Посмотрите, как это работает — шаг за шагом", gP:"Что видит гость, как устроен кабинет и как за 12 шагов запустить свой отель.", gC1:"Знакомство", gC2:"Демо-отель", gC3:"Свой отель · 12 шагов", gBtn:"Открыть инструкцию →",
   navReg:'Войти в кабинет', badge:'Благотворительный проект · бесплатно для отелей',
   h1:'Цифровой сервис для вашего отеля',
   lead:'Гость заказывает услуги прямо из номера, персонал получает заявку мгновенно, внешние партнёры — в Telegram. Без дорогих систем и установки приложений.',
@@ -195,6 +225,7 @@ const T={
   foot:'HotelService · благотворительный проект · Digital Decision JSC'
  },
  en:{
+  gNav:"Guide", gTag:"Guide with screenshots", gH:"See how it works — step by step", gP:"What the guest sees, how the cabinet works, and how to launch your own hotel in 12 steps.", gC1:"Introduction", gC2:"Demo hotel", gC3:"Your hotel · 12 steps", gBtn:"Open the guide (in Sinhala) →",
   navReg:'Open cabinet', badge:'A charity project · free for hotels',
   h1:'A digital service for your hotel',
   lead:'Guests order services straight from their room, staff receive each request instantly, external partners get it in Telegram. No costly systems, no app installs.',
@@ -219,6 +250,7 @@ const T={
   foot:'HotelService · a charity project · Digital Decision JSC'
  },
  si:{
+  gNav:"උපදෙස්", gTag:"තිර රූප සහිත උපදෙස්", gH:"මෙය ක්‍රියා කරන ආකාරය බලන්න — පියවරෙන් පියවර", gP:"අමුත්තා දකින දේ, කැබිනට් එක ක්‍රියා කරන ආකාරය සහ පියවර 12කින් ඔබේම හෝටලය ආරම්භ කරන ආකාරය.", gC1:"හැඳින්වීම", gC2:"ඩෙමෝ හෝටලය", gC3:"ඔබේ හෝටලය · පියවර 12", gBtn:"උපදෙස් විවෘත කරන්න →",
   navReg:'කැබිනට් එකට පිවිසෙන්න', badge:'පුණ්‍ය ව්‍යාපෘතියක් · හෝටල් සඳහා නොමිලේ',
   h1:'ඔබේ හෝටලය සඳහා ඩිජිටල් සේවාව',
   lead:'ආගන්තුකයා කාමරයේ සිටම සේවා ඇණවුම් කරයි, කාර්ය මණ්ඩලය ක්ෂණිකව ඉල්ලීම ලබා ගනී, බාහිර හවුල්කරුවන්ට Telegram හරහා. මිල අධික පද්ධති හෝ යෙදුම් ස්ථාපනය නැතිව.',
@@ -247,6 +279,7 @@ function apply(l){
   document.documentElement.lang=l;
   document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.getAttribute('data-t'); if(T[l][k]!==undefined) el.textContent=T[l][k]; });
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
+  document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='ru'?'?lang=ru':''));
 }
 document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>apply(b.dataset.l));
 (function(){ const p=new URLSearchParams(location.search).get('lang'); const n=(navigator.language||'en').slice(0,2).toLowerCase(); apply(p&&T[p]?p:(n==='ru'?'ru':n==='si'?'si':'en')); })();
