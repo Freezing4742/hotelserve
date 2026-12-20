@@ -51,7 +51,7 @@
   .ccard .room{width:54px;height:54px;border-radius:13px;background:linear-gradient(135deg,#1f7a45,#133f24);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-family:var(--disp);line-height:1}
   .ccard .room .rn{font-size:20px;font-weight:800}.ccard .room .rl{font-size:8px;opacity:.85;letter-spacing:.6px;margin-top:2px}
   .ccard .who{flex:1;min-width:0}.ccard .who b{font-family:var(--disp);font-size:17px}.ccard .who .subc{font-size:12px;color:var(--mut);margin-top:1px}
-  .ccard .acts{display:flex;gap:7px;align-items:center}
+  .ccard .acts{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
   .editbtn{width:33px;height:33px;border-radius:9px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--forest);cursor:pointer;font-size:15px}
   .delbtn{width:33px;height:33px;border-radius:9px;border:1px solid #efd3d3;background:#fdf2f2;display:flex;align-items:center;justify-content:center;color:#b23b3b;cursor:pointer;font-size:15px}
   .cdiv{height:1px;background:var(--line);margin:13px 0}
@@ -119,6 +119,49 @@
   .legacy .empty{font-size:12px;color:#8a9778;font-weight:600;text-align:center;padding:16px;border:1.5px dashed #cdd8b3;border-radius:12px}
   /* предпросмотр-колонка (сохранён живой предпросмотр справа) */
   #rt.legacy{display:flex;flex-direction:column;align-items:center;gap:10px}
+  /* ============ КАТАЛОГ: карточки элементов (из макета) ============ */
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:15px;margin:6px 0 8px}
+  .item{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;position:relative}
+  .iph{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#ffdca8,#e59a52)}
+  .iph img{width:100%;height:100%;object-fit:cover;display:block}
+  .item .cover{height:120px;border-radius:0;display:flex;align-items:center;justify-content:center}
+  .item .cover svg{width:46px;height:46px;color:#fff;opacity:.9}
+  .item .cover .cnt{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;z-index:1}
+  .item .iact{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:3}
+  .item .iact span{background:rgba(255,255,255,.94);border-radius:9px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+  .item.off .cover img{filter:grayscale(.85);opacity:.5}
+  .item.off .cover::after{content:attr(data-off);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,32,22,.4);color:#fff;font-family:var(--disp);font-weight:800;font-size:16px;letter-spacing:.5px}
+  .ib{padding:11px 13px 13px}.ib h4{font-family:var(--disp);font-weight:800;font-size:15.5px;margin:0}
+  .langdots{display:flex;gap:4px;margin:9px 0;flex-wrap:wrap}.langdots i{font-size:10.5px;font-weight:800;font-style:normal;color:#7a8a70;background:#eef1e4;border-radius:7px;padding:3px 6px}.langdots i.on{color:#fff;background:var(--forest2)}
+  .ir{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px}
+  .price{font-family:var(--disp);font-weight:800;font-size:14px;color:var(--amber)}.free{font-weight:800;font-size:12px;color:var(--forest2)}
+  .toggle{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#55663f;cursor:pointer;user-select:none}
+  .sw{width:34px;height:19px;border-radius:999px;background:#cfd8c2;position:relative;transition:.15s;flex:none}.sw::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.15s}
+  .sw.on{background:var(--forest2)}.sw.on::after{left:17px}
+  .additem{border:2px dashed #cdd6bb;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a9a7f;font-weight:800;min-height:180px;gap:3px;cursor:pointer}.additem .p{font-size:30px}
+  .floor .fh .x{font-size:11.5px;color:var(--danger);font-weight:700;cursor:pointer}
+  .addfloor{width:100%;border:2px dashed #cdd6bb;background:transparent;border-radius:13px;padding:12px;color:#55663f;font:inherit;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:6px}
+  .qrbtn{display:inline-flex;align-items:center;gap:5px;background:#eef1e4;color:var(--forest);font-weight:800;font-size:12px;border-radius:9px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+  .pwdbox .cp{background:#fff;border:1px solid #e9cf95;border-radius:8px;font-size:11px;font-weight:800;color:#a06c16;padding:7px 11px;cursor:pointer;white-space:nowrap}
+  /* маршрутизация — правило-карточка */
+  .rrule{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:11px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .rrule .cat{min-width:155px}.rrule .cat b{font-family:var(--disp);font-size:15px}
+  .rrule .ra{color:#aab6a2;font-size:20px;font-weight:800}
+  .rrule .dest{flex:1;min-width:170px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rrule .rwho{font-size:12.5px;color:var(--mut);font-weight:700}
+  .rrule .ed{margin-left:auto}
+  .rrule .rext{flex-basis:100%}
+  .chan{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12px;border-radius:9px;padding:6px 10px}
+  .chan.tg{background:#e4f1fb;color:#1c6fa6}.chan.wa{background:#e5f6ea;color:#1f8a44}.chan.app{background:#eef1e4;color:#55663f}
+  /* модалки */
+  .ov{position:fixed;inset:0;background:rgba(14,30,18,.45);display:none;align-items:flex-start;justify-content:center;padding:28px 16px;z-index:40;overflow-y:auto}
+  .ov.on{display:flex}
+  .modal{background:#fff;border-radius:18px;width:560px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.mh b{font-family:var(--disp);font-size:17px}.mh .cl{cursor:pointer;font-size:20px;color:var(--mut)}
+  .mb{padding:4px 18px 18px}
+  .photos{display:flex;gap:9px;flex-wrap:wrap}.photos .iph{width:80px;height:80px}.photos .iph .del{position:absolute;right:4px;top:4px;width:19px;height:19px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer}.photos .iph .cov{position:absolute;left:4px;bottom:4px;background:rgba(22,75,46,.9);color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:999px}
+  .addph{width:80px;height:80px;border-radius:11px;border:2px dashed #c3b48f;background:#fff7e9;color:#b07e2d;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:800;gap:1px;cursor:pointer}.addph .p{font-size:24px}
+  .langtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.langtabs b{font:inherit;font-weight:800;font-size:12px;padding:6px 10px;border-radius:9px;background:#eef1e4;color:#55663f;position:relative;cursor:pointer}.langtabs b.on{background:var(--forest);color:#fff}.langtabs b.full::after{content:'';position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--forest2);border:2px solid #fff}
 </style>
 </head>
 <body>
@@ -134,6 +177,7 @@
     <div class="mi" data-go="usl"><span class="ic">🛎️</span><span class="t">Услуги</span></div>
     <div class="mi" data-go="rest"><span class="ic">🍽️</span><span class="t">Ресторан</span></div>
     <div class="mi" data-go="bf"><span class="ic">🥐</span><span class="t">Завтрак / ужин</span></div>
+    <div class="mi" data-go="ext"><span class="ic">🚗</span><span class="t">Сторонние</span></div>
     <div class="mi" data-go="order"><span class="ic">📋</span><span class="t">Порядок услуг</span></div>
   </div>
   <div class="seg"><div class="sgh">Размещение</div>
@@ -203,8 +247,9 @@ const DEFAULT = {
   breakfast: { freeRooms:['101','102'], paid:'1 500 LKR', time:'07:00–10:00', variants:[{name:'Континентальный',desc:'Выпечка, масло, джем, сыр, йогурт, фрукты, кофе/чай',photo:''},{name:'Азиатский',desc:'Рис с далом и карри, роти, самбол, тропические фрукты',photo:''}] },
     dinner: { freeRooms:[], paid:'2 500 LKR', time:'18:00–22:00', variants:[{name:'Основное меню',desc:'Горячее блюдо на выбор, гарнир, салат, напиток',photo:''}] },
   clients: [],
-  clientDraft: { room:'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true },
+  clientDraft: { room:'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'' },
   rest: { open:'08:00', close:'22:00', deliv:'300', free:'3 000', items:[{name:'Паста Карбонара', price:'1 900'}] },
+  external: [],
   staffDraft: { name:'', role:'Горничная', login:'', pwd:'' },
   routing: {
     rules: [
@@ -227,10 +272,31 @@ const DEFAULT = {
     terms:'Приложение предоставляется бесплатно, на условиях «как есть». Индивидуальная техническая поддержка в рамках бесплатной версии не предоставляется. Для доработки под ваши задачи, интеграции с внешними системами или подключения эквайринга обращайтесь к сторонним специалистам либо направьте запрос на коммерческую версию по адресу info@digital-decision.eu.'
   }
 };
+// ===== Схема данных v4 (общая с гостевым приложением): photos[], off, floors[], external[], country/comment, channel, tr у faq =====
+const LANGS9 = ['si','es','fr','ru','en','de','ar','zh','ja'];
+const LANG_FLAG = { si:'🇱🇰', es:'🇪🇸', fr:'🇫🇷', ru:'🇷🇺', en:'🇬🇧', de:'🇩🇪', ar:'🇸🇦', zh:'🇨🇳', ja:'🇯🇵' };
+const EXT_ROLE = 'Внешний исполнитель';
+const CHANNELS = ['telegram','whatsapp','app'];
+function normItem(it){ const o=(typeof it==='string')?{name:it}:((it&&typeof it==='object')?it:{}); if(!Array.isArray(o.photos)) o.photos=o.photo?[o.photo]:[]; o.photos=o.photos.filter(Boolean); o.photo=o.photos[0]||''; if(typeof o.off!=='boolean') o.off=false; if(!o.tr||typeof o.tr!=='object') o.tr={}; return o; }
+function syncRooms(o){ const seen={}, out=[]; (o.floors||[]).forEach(f=>{ f.rooms=(f.rooms||[]).map(String).filter(r=>{ if(!r||seen[r]) return false; seen[r]=1; out.push(r); return true; }); }); o.rooms=out; }
+function migrate4(o){
+  o.services=(o.services||[]).map(normItem);
+  ['breakfast','dinner'].forEach(k=>{ if(o[k]) o[k].variants=(o[k].variants||[]).map(normItem); });
+  if(o.rest) o.rest.items=(o.rest.items||[]).map(normItem);
+  o.external=(Array.isArray(o.external)?o.external:[]).map(normItem);
+  if(!Array.isArray(o.floors)||!o.floors.length){ o.floors=[{name:'1',rooms:(o.rooms||[]).slice()}]; }
+  else { const inF={}; o.floors.forEach(f=>(f.rooms||[]).forEach(r=>inF[r]=1)); const miss=(o.rooms||[]).filter(r=>!inF[r]); if(miss.length) o.floors[0].rooms=(o.floors[0].rooms||[]).concat(miss); }
+  syncRooms(o);
+  (o.clients||[]).forEach(c=>{ if(c.country==null) c.country=''; if(c.comment==null) c.comment=''; });
+  if(o.clientDraft){ if(o.clientDraft.country==null) o.clientDraft.country=''; if(o.clientDraft.comment==null) o.clientDraft.comment=''; }
+  if(o.routing&&Array.isArray(o.routing.rules)) o.routing.rules.forEach(r=>{ if(!CHANNELS.includes(r.channel)) r.channel=(r.role===EXT_ROLE)?'whatsapp':'app'; });
+  (o.faq||[]).forEach(f=>{ if(!f.tr||typeof f.tr!=='object') f.tr={}; });
+  o.schemaVer=4; return o;
+}
 let _pushT=null;
 let S = load();
 save();
-function load(){ try { const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(localStorage.getItem(KEY)||'{}')); if(o.aboutVer!==2){ o.about=JSON.parse(JSON.stringify(DEFAULT.about)); o.aboutVer=2; } if(o.staffVer!==3){ o.staff=JSON.parse(JSON.stringify(DEFAULT.staff)); o.admin=JSON.parse(JSON.stringify(DEFAULT.admin)); o.staffVer=3; } return o; } catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); } }
+function load(){ try { const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(localStorage.getItem(KEY)||'{}')); if(o.aboutVer!==2){ o.about=JSON.parse(JSON.stringify(DEFAULT.about)); o.aboutVer=2; } if(o.staffVer!==3){ o.staff=JSON.parse(JSON.stringify(DEFAULT.staff)); o.admin=JSON.parse(JSON.stringify(DEFAULT.admin)); o.staffVer=3; } if(o.schemaVer!==4) migrate4(o); return o; } catch(e){ return migrate4(JSON.parse(JSON.stringify(DEFAULT))); } }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); pushCloud(); }
 function cloudConfig(){ const c=JSON.parse(JSON.stringify(S)); delete c._owner; delete c._hotelId; delete c._slug; return c; }
 function pushCloud(){ if(!window.DB||!S._owner) return; clearTimeout(_pushT); _pushT=setTimeout(async()=>{ try{ const r=await DB.saveHotel({id:S._hotelId,slug:S._slug,name:(S.hotel&&S.hotel.name)||"",config:cloudConfig()}); S._hotelId=r.id; S._slug=r.slug; localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.error("[cloud] save",e); } },800); }
@@ -347,6 +413,34 @@ const AL = {
     test_title:'පරීක්ෂණය: ආගන්තුක සහ කාර්ය මණ්ඩලය — දත්ත පොදු, සජීවීව ක්‍රියා කරයි', test_close:'වසන්න ✕', test_guest:'👤 ආගන්තුක', test_staff:'🛎 කාර්ය මණ්ඩලය'
   }
 };
+// строки для каталога/этажей/гостя/маршрутизации (схема v4)
+Object.assign(AL.ru, {
+  tab_ext:'Сторонние', cat_add:'+ Добавить', cat_off:'снято', cat_on:'активно', cat_incl:'Входит', cat_free:'Бесплатно', cat_photos:'фото', cat_del_confirm:'Удалить позицию?',
+  it_title_svc:'Услуга', it_title_rest:'Блюдо ресторана', it_title_bf:'Вариант завтрака', it_title_dn:'Вариант ужина', it_title_ext:'Сторонняя услуга', it_title_faq:'Раздел «Порядок услуг»',
+  it_photos:'Фотографии (несколько) — первая = обложка', it_addph:'фото', it_cover:'обложка', it_texts:'Название и описание — на 9 языках', it_name:'Название', it_desc:'Описание (с составом)', it_long:'Подробное описание', it_texts_hint:'● = язык заполнен. Основной язык гостя пишется в основные поля, остальные — переводы.', it_time:'Время (подача / готовность)', it_price:'Цена', it_price_ph:'пусто = входит / бесплатно', it_active:'Позиция активна (снять — «снято», гость не увидит)', it_provider:'Телефон исполнителя', it_save:'Сохранить', it_cancel:'Отмена', it_name_alert:'Введите название (основной язык)', it_q:'Заголовок раздела', it_a:'Текст раздела',
+  usl_list_lbl:'Услуги (каталог)', ext_h2:'Сторонние услуги', ext_sub:'Трансфер, экскурсии, врач и т.п. — выполняют внешние исполнители.', ext_lbl:'Каталог сторонних услуг',
+  floor_lbl:'Этаж', floor_del:'удалить этаж', floor_add:'+ Добавить этаж', floor_prompt:'Название / номер этажа:', floor_del_confirm:'Удалить этаж вместе с комнатами?', room_add:'+ комната', room_dup:'Такая комната уже есть',
+  cl_country_lbl:'Страна гостя (откуда)', cl_country_ph:'— выберите страну —', cl_comment_lbl:'Комментарий для персонала (гость не видит)', cl_comment_ph:'Напр.: VIP, аллергия на орехи, поздний заезд', cl_qr_card:'▣ QR-вход', cl_copy:'Копировать', cl_copied:'✓ Скопировано', qr_title:'QR-вход гостя',
+  rt_add:'+ Добавить правило', rt_edit_title:'Правило маршрутизации', rt_cat_lbl:'Категория заявок', rt_chan_lbl:'Канал', rt_role_lbl:'Получатель (роль)', ch_telegram:'✈ Telegram', ch_whatsapp:'✆ WhatsApp', ch_app:'▣ В приложении', rt_role_pfx:'роль: ', rt_del_confirm:'Удалить правило?', rt_cat_alert:'Введите категорию'
+});
+Object.assign(AL.en, {
+  tab_ext:'Third-party', cat_add:'+ Add', cat_off:'off', cat_on:'active', cat_incl:'Included', cat_free:'Free', cat_photos:'photos', cat_del_confirm:'Delete this item?',
+  it_title_svc:'Service', it_title_rest:'Restaurant dish', it_title_bf:'Breakfast option', it_title_dn:'Dinner option', it_title_ext:'Third-party service', it_title_faq:'“Service order” section',
+  it_photos:'Photos (several) — the first one is the cover', it_addph:'photo', it_cover:'cover', it_texts:'Name and description — in 9 languages', it_name:'Name', it_desc:'Description (with contents)', it_long:'Detailed description', it_texts_hint:'● = language filled. The main guest language goes into the main fields, the others are translations.', it_time:'Time (serving / ready)', it_price:'Price', it_price_ph:'empty = included / free', it_active:'Item active (turn off — “off”, the guest won’t see it)', it_provider:'Contractor phone', it_save:'Save', it_cancel:'Cancel', it_name_alert:'Enter the name (main language)', it_q:'Section title', it_a:'Section text',
+  usl_list_lbl:'Services (catalog)', ext_h2:'Third-party services', ext_sub:'Transfer, excursions, doctor, etc. — done by external contractors.', ext_lbl:'Third-party services catalog',
+  floor_lbl:'Floor', floor_del:'delete floor', floor_add:'+ Add floor', floor_prompt:'Floor name / number:', floor_del_confirm:'Delete the floor with its rooms?', room_add:'+ room', room_dup:'That room already exists',
+  cl_country_lbl:'Guest country (from)', cl_country_ph:'— select country —', cl_comment_lbl:'Comment for staff (the guest does not see it)', cl_comment_ph:'E.g.: VIP, nut allergy, late check-in', cl_qr_card:'▣ QR login', cl_copy:'Copy', cl_copied:'✓ Copied', qr_title:'Guest QR login',
+  rt_add:'+ Add rule', rt_edit_title:'Routing rule', rt_cat_lbl:'Request category', rt_chan_lbl:'Channel', rt_role_lbl:'Recipient (role)', ch_telegram:'✈ Telegram', ch_whatsapp:'✆ WhatsApp', ch_app:'▣ In the app', rt_role_pfx:'role: ', rt_del_confirm:'Delete this rule?', rt_cat_alert:'Enter the category'
+});
+Object.assign(AL.si, {
+  tab_ext:'තෙවන පාර්ශ්ව', cat_add:'+ එක් කරන්න', cat_off:'අත්හිටුවා ඇත', cat_on:'සක්‍රීය', cat_incl:'ඇතුළත්', cat_free:'නොමිලේ', cat_photos:'ඡායාරූප', cat_del_confirm:'මෙම අයිතමය මකන්නද?',
+  it_title_svc:'සේවාව', it_title_rest:'අවන්හල් ආහාරය', it_title_bf:'උදෑසන ආහාර විකල්පය', it_title_dn:'රාත්‍රී ආහාර විකල්පය', it_title_ext:'තෙවන පාර්ශ්ව සේවාව', it_title_faq:'«සේවා පිළිවෙළ» කොටස',
+  it_photos:'ඡායාරූප (කිහිපයක්) — පළමුවැන්න කවරයයි', it_addph:'ඡායාරූපය', it_cover:'කවරය', it_texts:'නම සහ විස්තරය — භාෂා 9කින්', it_name:'නම', it_desc:'විස්තරය (අඩංගු දේ සමඟ)', it_long:'විස්තරාත්මක විස්තරය', it_texts_hint:'● = භාෂාව පුරවා ඇත. ප්‍රධාන ආගන්තුක භාෂාව ප්‍රධාන ක්ෂේත්‍රවලට, අනෙක්වා පරිවර්තන ලෙස.', it_time:'වේලාව (පිළිගැන්වීම / සූදානම)', it_price:'මිල', it_price_ph:'හිස් = ඇතුළත් / නොමිලේ', it_active:'අයිතමය සක්‍රීයයි (අක්‍රීය කළ විට ආගන්තුකයාට නොපෙනේ)', it_provider:'සේවා සපයන්නාගේ දුරකථනය', it_save:'සුරකින්න', it_cancel:'අවලංගු', it_name_alert:'නම ඇතුළත් කරන්න (ප්‍රධාන භාෂාව)', it_q:'කොටසේ ශීර්ෂය', it_a:'කොටසේ පෙළ',
+  usl_list_lbl:'සේවා (නාමාවලිය)', ext_h2:'තෙවන පාර්ශ්ව සේවා', ext_sub:'ප්‍රවාහනය, චාරිකා, වෛද්‍ය ආදිය — බාහිර සේවා සපයන්නන් ඉටු කරයි.', ext_lbl:'තෙවන පාර්ශ්ව සේවා නාමාවලිය',
+  floor_lbl:'මහල', floor_del:'මහල මකන්න', floor_add:'+ මහලක් එක් කරන්න', floor_prompt:'මහලේ නම / අංකය:', floor_del_confirm:'කාමර සමඟ මහල මකන්නද?', room_add:'+ කාමරය', room_dup:'එම කාමරය දැනටමත් ඇත',
+  cl_country_lbl:'ආගන්තුකයාගේ රට', cl_country_ph:'— රට තෝරන්න —', cl_comment_lbl:'කාර්ය මණ්ඩලය සඳහා සටහන (ආගන්තුකයාට නොපෙනේ)', cl_comment_ph:'උදා.: VIP, රට කජු අසාත්මිකතාව, ප්‍රමාද පැමිණීම', cl_qr_card:'▣ QR පිවිසුම', cl_copy:'පිටපත් කරන්න', cl_copied:'✓ පිටපත් විය', qr_title:'ආගන්තුක QR පිවිසුම',
+  rt_add:'+ නීතියක් එක් කරන්න', rt_edit_title:'මාර්ගගත කිරීමේ නීතිය', rt_cat_lbl:'ඉල්ලීම් කාණ්ඩය', rt_chan_lbl:'නාලිකාව', rt_role_lbl:'ලබන්නා (භූමිකාව)', ch_telegram:'✈ Telegram', ch_whatsapp:'✆ WhatsApp', ch_app:'▣ යෙදුම තුළ', rt_role_pfx:'භූමිකාව: ', rt_del_confirm:'මෙම නීතිය මකන්නද?', rt_cat_alert:'කාණ්ඩය ඇතුළත් කරන්න'
+});
 function A(k){ const l=S.adminLang||'ru'; return (AL[l]&&AL[l][k]!=null)?AL[l][k]:(AL.ru[k]!=null?AL.ru[k]:k); }
 
 const TABS = [['hotel','Отель'],['uslugi','Услуги'],['rest','Ресторан'],['bf','Завтрак / ужин'],['faq','Порядок услуг'],['rooms','Номера (комнаты)'],['clients','Клиенты'],['staff','Персонал'],['access','Доступы'],['route','Маршрутизация'],['notif','Оповещения · FCM · API'],['lang','Языки'],['about','О приложении']];
@@ -367,8 +461,8 @@ function render(){
   renderNav(); renderMid(); renderPreview();
 }
 // Пункты нового меню (data-go) -> вкладки движка (tab). Логика вкладок не меняется.
-const GO2TAB = { hotel:'hotel', lang:'lang', about:'about', usl:'uslugi', rest:'rest', bf:'bf', order:'faq', rooms:'rooms', cli:'clients', staff:'staff', acc:'access', route:'route', notif:'notif' };
-const SEG = { hotel:'Отель', lang:'Отель', about:'Отель', uslugi:'Каталог', rest:'Каталог', bf:'Каталог', faq:'Каталог', rooms:'Размещение', clients:'Размещение', staff:'Размещение', access:'Система', route:'Система', notif:'Система' };
+const GO2TAB = { hotel:'hotel', lang:'lang', about:'about', usl:'uslugi', rest:'rest', bf:'bf', ext:'ext', order:'faq', rooms:'rooms', cli:'clients', staff:'staff', acc:'access', route:'route', notif:'notif' };
+const SEG = { hotel:'Отель', lang:'Отель', about:'Отель', uslugi:'Каталог', rest:'Каталог', bf:'Каталог', ext:'Каталог', faq:'Каталог', rooms:'Размещение', clients:'Размещение', staff:'Размещение', access:'Система', route:'Система', notif:'Система' };
 function renderNav(){
   // подсветка активного пункта + локализованные подписи (мультиязычность панели сохранена)
   document.querySelectorAll('.side .mi').forEach(mi => {
@@ -396,8 +490,137 @@ function renderMid(){
   else if (tab === 'rest') m.innerHTML = tabRest();
   else if (tab === 'bf') m.innerHTML = tabBf();
   else if (tab === 'faq') m.innerHTML = tabFaq();
+  else if (tab === 'ext') m.innerHTML = tabExt();
   wire();
 }
+
+// ===== КАТАЛОГ: общий элемент (услуги / ресторан / завтрак / ужин / сторонние / разделы faq) =====
+const CAT = {
+  svc:  { title:'it_title_svc',  list:()=> S.services||(S.services=[]) },
+  rest: { title:'it_title_rest', list:()=>{ S.rest=S.rest||{open:'',close:'',deliv:'',free:'',items:[]}; return S.rest.items||(S.rest.items=[]); } },
+  bf:   { title:'it_title_bf',   list:()=>{ S.breakfast=S.breakfast||{freeRooms:[],paid:'',time:'',variants:[]}; return S.breakfast.variants||(S.breakfast.variants=[]); } },
+  dn:   { title:'it_title_dn',   list:()=>{ S.dinner=S.dinner||{freeRooms:[],paid:'',time:'',variants:[]}; return S.dinner.variants||(S.dinner.variants=[]); } },
+  ext:  { title:'it_title_ext',  list:()=> S.external||(S.external=[]) },
+  faq:  { title:'it_title_faq',  list:()=> S.faq||(S.faq=[]) }
+};
+// поля текста: основной язык -> n/d(/l) в самом элементе, остальные языки -> tr[lang][n/d/l]
+function catF(kind){ return kind==='faq' ? {n:'q',d:'a'} : kind==='svc' ? {n:'name',d:'short',l:'long'} : {n:'name',d:'desc'}; }
+function baseLang(){ return (S.hotel&&S.hotel.lang)||'si'; }
+function trGet(it,l,f){ return l===baseLang() ? (it[f]||'') : ((it.tr&&it.tr[l]&&it.tr[l][f])||''); }
+function trSet(it,l,f,v){ if(l===baseLang()){ it[f]=v; return; } if(!it.tr||typeof it.tr!=='object') it.tr={}; if(!it.tr[l]) it.tr[l]={}; it.tr[l][f]=v; }
+function langFilled(it,kind,l){ return !!String(trGet(it,l,catF(kind).n)).trim(); }
+function langDots(it,kind){ return `<div class="langdots">${LANGS9.map(l=>`<i class="${langFilled(it,kind,l)?'on':''}" title="${esc(LANG_RU[l]||l)}">${l.toUpperCase()}</i>`).join('')}</div>`; }
+function itemName(it,kind){ const f=catF(kind).n; if(String(it[f]||'').trim()) return it[f]; const l=LANGS9.find(x=>it.tr&&it.tr[x]&&String(it.tr[x][f]||'').trim()); return l?it.tr[l][f]:''; }
+function itemPhoto(it){ return (it&&it.photos&&it.photos[0])||(it&&it.photo)||''; }
+function priceLabel(it,kind){ const p=String(it.price||'').trim(); if(kind==='svc'&&it.opts&&it.opts.free) return `<span class="free">${A('cat_free')}</span>`; if(!p||p==='0') return `<span class="free">${(kind==='bf'||kind==='dn')?A('cat_incl'):A('cat_free')}</span>`; return `<span class="price">${esc(p)}${/[^\d\s.,]/.test(p)?'':' LKR'}</span>`; }
+function catGrid(kind){
+  const L=CAT[kind].list();
+  const cards=L.map((x,i)=>{ const it=(L[i]=normItem(x)); const ph=itemPhoto(it); const n=it.photos.length;
+    return `<div class="item${it.off?' off':''}"><div class="iact"><span data-catedit="${kind}|${i}" title="${A('cl_edit')}">✎</span><span data-catdel="${kind}|${i}" title="${A('del')}">🗑</span></div>
+      <div class="iph cover" data-off="⏸ ${esc(A('cat_off'))}">${ph?`<img src="${esc(ph)}" alt="">`:svg(kind==='svc'?it.icon:(kind==='ext'?'car':'food'))}${n?`<span class="cnt">${n} ${A('cat_photos')}</span>`:''}</div>
+      <div class="ib"><h4>${esc(itemName(it,kind))||'—'}</h4>${langDots(it,kind)}<div class="ir">${priceLabel(it,kind)}<span class="toggle" data-catoff="${kind}|${i}"><span class="sw${it.off?'':' on'}"></span>${it.off?A('cat_off'):A('cat_on')}</span></div></div></div>`; }).join('');
+  return `<div class="items">${cards}<div class="additem" data-catadd="${kind}"><span class="p">+</span>${A('cat_add')}</div></div>`;
+}
+// --- модалки (общий оверлей) ---
+let MOD = null, RMOD = null;
+function ovEl(id){ let o=document.getElementById(id); if(!o){ o=document.createElement('div'); o.className='ov'; o.id=id; o.onclick=e=>{ if(e.target===o) closeOv(id); }; document.body.appendChild(o); } return o; }
+function closeOv(id){ const o=document.getElementById(id); if(o){ o.classList.remove('on'); o.innerHTML=''; } if(id==='ov-item') MOD=null; if(id==='ov-route') RMOD=null; }
+function wireClose(o){ o.querySelectorAll('[data-mclose]').forEach(x=>x.onclick=()=>closeOv(o.id)); }
+function openItem(kind, idx){
+  const L=CAT[kind].list(); const src=(idx>=0)?L[idx]:null; let d;
+  if(src) d=JSON.parse(JSON.stringify(src));
+  else if(kind==='faq') d={q:'',a:'',tr:{}};
+  else if(kind==='svc'){ d=JSON.parse(JSON.stringify(DEFAULT.draft)); d.tr={}; d.photos=[]; d.off=false; d.time=''; }
+  else { d={name:'',desc:'',price:'',time:'',photos:[],photo:'',off:false,tr:{}}; if(kind==='ext') d.provider=''; }
+  if(kind==='faq'){ if(!d.tr||typeof d.tr!=='object') d.tr={}; } else normItem(d);
+  if(kind==='svc' && !d.opts) d.opts={};
+  MOD={kind, idx, d, lang:baseLang()};
+  paintItem(); ovEl('ov-item').classList.add('on');
+}
+function paintItem(){
+  if(!MOD) return; const o=ovEl('ov-item'); const {kind,d,lang}=MOD; const F=catF(kind); const B=baseLang();
+  const langs=[B].concat(LANGS9.filter(l=>l!==B));
+  const v=f=>esc(trGet(d,lang,f)); const ln=esc(LANG_RU[lang]||lang);
+  const photos = kind==='faq' ? '' : `<label class="lbl">${A('it_photos')}</label><div class="photos">${d.photos.map((p,i)=>`<div class="iph"><img src="${esc(p)}" alt=""><span class="del" data-mphdel="${i}" title="${A('del')}">×</span>${i===0?`<span class="cov">${A('it_cover')}</span>`:''}</div>`).join('')}<label class="addph"><span class="p">+</span>${A('it_addph')}<input type="file" id="m_ph" accept="image/*" multiple style="display:none"></label></div>`;
+  const tabs = `<div class="langtabs">${langs.map(l=>`<b class="${l===lang?'on':''}${langFilled(d,kind,l)?' full':''}" data-mlang="${l}">${LANG_FLAG[l]||''} ${esc(LANG_RU[l]||l)}${l===B?esc(A('base_suffix')):''}</b>`).join('')}</div>`;
+  const texts = `<label class="lbl">${A('it_texts')}</label>${tabs}
+    <input class="in" id="m_n" value="${v(F.n)}" placeholder="${kind==='faq'?A('it_q'):A('it_name')} · ${ln}">
+    <textarea class="in" id="m_d" rows="3" style="margin-top:8px;resize:vertical" placeholder="${kind==='faq'?A('it_a'):A('it_desc')} · ${ln}">${v(F.d)}</textarea>
+    ${F.l?`<textarea class="in" id="m_l" rows="3" style="margin-top:8px;resize:vertical" placeholder="${A('it_long')} · ${ln}">${v(F.l)}</textarea>`:''}
+    <div class="hint">${A('it_texts_hint')}</div>`;
+  const tp = kind==='faq' ? '' : `<div class="grid2"><div><label class="lbl">${A('it_time')}</label><input class="in" id="m_time" value="${esc(d.time||'')}"></div><div><label class="lbl">${A('it_price')}</label><input class="in" id="m_price" value="${esc(d.price||'')}" placeholder="${A('it_price_ph')}"></div></div>`;
+  const prov = kind==='ext' ? `<label class="lbl">${A('it_provider')}</label><input class="in" id="m_prov" value="${esc(d.provider||'')}" placeholder="+94 7X XXX XXXX">` : '';
+  const svcx = kind!=='svc' ? '' : `<div class="grid2"><div><label class="lbl">${A('usl_sect_lbl')}</label><input class="in" id="m_sect" value="${esc(d.sect||'')}"></div><div><label class="lbl">${A('s2icons')}</label><select class="in" id="m_icon">${Object.keys(BASE).map(id=>`<option value="${id}"${d.icon===id?' selected':''}>${esc(A('base_'+id))}</option>`).join('')}</select></div></div>
+    ${['food','drink','brk'].includes(d.icon)?`<label class="lbl">${A('usl_diet_lbl')}</label><select class="in" id="m_diet"><option value="">—</option>${['veg','vegan','meat','fish'].map(k=>`<option value="${k}"${d.diet===k?' selected':''}>${A('diet_'+k)}</option>`).join('')}</select>`:''}
+    <label class="lbl">${A('usl_opts_lbl')}</label><div class="chips">${['date','appr','phone','free'].map(k=>`<button type="button" class="chip${d.opts&&d.opts[k]?' on':''}" data-mopt="${k}">${A('opt_'+k)}</button>`).join('')}</div>`;
+  const act = kind==='faq' ? '' : `<div style="margin-top:14px"><span class="toggle" id="m_off" style="font-size:13px"><span class="sw${d.off?'':' on'}"></span>${A('it_active')}</span></div>`;
+  o.innerHTML = `<div class="modal"><div class="mh"><b>${A(CAT[kind].title)}</b><span class="cl" data-mclose>×</span></div><div class="mb legacy">${photos}${texts}${tp}${prov}${svcx}${act}
+    <button class="add" id="m_save">${A('it_save')}</button><button class="chip" data-mclose style="margin-top:7px">${A('it_cancel')}</button></div></div>`;
+  wireClose(o);
+  const q=s=>o.querySelector(s);
+  const curTab=()=>o.querySelector('[data-mlang="'+lang+'"]');
+  const onTxt=(id,f)=>{ const el=q('#'+id); if(el) el.oninput=e=>{ trSet(d,lang,f,e.target.value); const t=curTab(); if(t) t.classList.toggle('full', langFilled(d,kind,lang)); }; };
+  onTxt('m_n',F.n); onTxt('m_d',F.d); if(F.l) onTxt('m_l',F.l);
+  o.querySelectorAll('[data-mlang]').forEach(b=>b.onclick=()=>{ MOD.lang=b.dataset.mlang; paintItem(); });
+  const ph=q('#m_ph'); if(ph) ph.onchange=e=>{ Array.from(e.target.files||[]).forEach(f=>loadPhoto(f,800,url=>{ if(!MOD||MOD.d!==d) return; d.photos.push(url); d.photo=d.photos[0]; paintItem(); })); };
+  o.querySelectorAll('[data-mphdel]').forEach(b=>b.onclick=()=>{ d.photos.splice(+b.dataset.mphdel,1); d.photo=d.photos[0]||''; paintItem(); });
+  const set=(id,f)=>{ const el=q('#'+id); if(el) el.oninput=e=>{ d[f]=e.target.value; }; };
+  set('m_time','time'); set('m_price','price'); set('m_prov','provider'); set('m_sect','sect');
+  const ic=q('#m_icon'); if(ic) ic.onchange=e=>{ d.icon=e.target.value; if(!['food','drink','brk'].includes(d.icon)) d.diet=''; paintItem(); };
+  const dt=q('#m_diet'); if(dt) dt.onchange=e=>{ d.diet=e.target.value; };
+  o.querySelectorAll('[data-mopt]').forEach(b=>b.onclick=()=>{ d.opts=d.opts||{}; d.opts[b.dataset.mopt]=!d.opts[b.dataset.mopt]; b.classList.toggle('on', !!d.opts[b.dataset.mopt]); });
+  const off=q('#m_off'); if(off) off.onclick=()=>{ d.off=!d.off; const s=off.querySelector('.sw'); if(s) s.classList.toggle('on', !d.off); };
+  q('#m_save').onclick=()=>{
+    if(!String(d[F.n]||'').trim()){ alert(A('it_name_alert')); MOD.lang=B; paintItem(); return; }
+    if(kind!=='faq'){ d.photos=(d.photos||[]).filter(Boolean); d.photo=d.photos[0]||''; }
+    if(kind==='svc' && !d.price) d.price='0';
+    delete d.trLang;
+    const L=CAT[kind].list(); if(MOD.idx>=0 && MOD.idx<L.length) L[MOD.idx]=d; else L.push(d);
+    save(); closeOv('ov-item'); renderMid(); renderPreview();
+  };
+}
+// --- маршрутизация: модалка правила ---
+function openRoute(idx){ const rules=S.routing.rules; const src=(idx>=0)?rules[idx]:null; RMOD={idx, d: src?Object.assign({},src):{type:'',role:(rolesList()[0]||''),channel:'app'}}; paintRoute(); ovEl('ov-route').classList.add('on'); }
+function paintRoute(){
+  if(!RMOD) return; const o=ovEl('ov-route'); const d=RMOD.d;
+  const roles=rolesList().concat([EXT_ROLE]); if(d.role && !roles.includes(d.role)) roles.push(d.role);
+  const types=[...new Set((S.routing.rules||[]).map(r=>r.type).filter(Boolean))];
+  o.innerHTML = `<div class="modal"><div class="mh"><b>${A('rt_edit_title')}</b><span class="cl" data-mclose>×</span></div><div class="mb legacy">
+    <label class="lbl">${A('rt_cat_lbl')}</label><input class="in" id="rm_type" list="rm_types" value="${esc(d.type||'')}"><datalist id="rm_types">${types.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+    <label class="lbl">${A('rt_chan_lbl')}</label><select class="in" id="rm_chan">${CHANNELS.map(c=>`<option value="${c}"${(d.channel||'app')===c?' selected':''}>${A('ch_'+c)}</option>`).join('')}</select>
+    <label class="lbl">${A('rt_role_lbl')}</label><select class="in" id="rm_role">${roles.map(r=>`<option value="${esc(r)}"${d.role===r?' selected':''}>${esc(r)}</option>`).join('')}</select>
+    <button class="add" id="rm_save">${A('it_save')}</button><button class="chip" data-mclose style="margin-top:7px">${A('it_cancel')}</button></div></div>`;
+  wireClose(o);
+  o.querySelector('#rm_save').onclick=()=>{
+    const type=(o.querySelector('#rm_type').value||'').trim(); if(!type){ alert(A('rt_cat_alert')); return; }
+    const rec=Object.assign({}, d, { type, channel:o.querySelector('#rm_chan').value, role:o.querySelector('#rm_role').value });
+    const rules=S.routing.rules; if(RMOD.idx>=0 && RMOD.idx<rules.length) rules[RMOD.idx]=rec; else rules.push(rec);
+    save(); closeOv('ov-route'); renderMid();
+  };
+}
+// --- QR гостя (тот же способ, что c_qr: client.NEW.html?hotel=slug&qr=btoa(login:pwd)) ---
+function guestQR(box, login, pwd, guest){
+  if(!box) return;
+  const hotel=esc(S.hotel.name||A('pv_hotel_fallback'));
+  const base=location.href.split('?')[0].replace(/[^/]*$/,'');
+  const hslug=(S._slug||(window.DB&&DB.slugFromUrl&&DB.slugFromUrl())||'');
+  if(!hslug){ box.innerHTML='<div class="hint">'+A('qr_noslug')+'</div>'; return; }
+  const url=base+'client.NEW.html?hotel='+encodeURIComponent(hslug)+'&qr='+encodeURIComponent(btoa(login+':'+pwd));
+  const who=esc(login)+(guest?(' · '+esc(guest)):'');
+  box.innerHTML='<div class="hint">'+A('qr_gen')+'</div>';
+  const draw=(dataUrl)=>{ box.innerHTML='<div style="margin-top:12px;border:1px solid #dce0bd;border-radius:14px;padding:16px;max-width:360px;background:#fff;display:flex;gap:14px;align-items:center"><img src="'+dataUrl+'" width="120" height="120" alt="QR" style="border-radius:8px"><div style="min-width:0"><div style="font-weight:800;font-size:15px">'+hotel+'</div><div style="font-size:13px;color:#55693F">'+who+'</div><div style="font-size:12px;color:#7E8E6B;margin-top:4px">'+A('qr_scan')+'</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip qr_save">'+A('qr_save')+'</button><button class="chip qr_print">'+A('qr_print')+'</button></div>';
+    const pr=box.querySelector('.qr_print'); if(pr) pr.onclick=()=>{ const w=window.open('','_blank'); if(!w){alert(A('qr_popup'));return;} w.document.write('<div style="font-family:sans-serif;text-align:center;padding:36px"><img src="'+dataUrl+'" width="240"><div style="font-weight:700;font-size:18px;margin-top:12px">'+hotel+'</div><div style="margin-top:2px">'+who+'</div><div style="color:#777;font-size:13px;margin-top:6px">'+A('qr_nopwd')+'</div></div>'); w.document.close(); w.focus(); setTimeout(()=>w.print(),250); };
+    const sv=box.querySelector('.qr_save'); if(sv) sv.onclick=async()=>{ try{ const blob=await (await fetch(dataUrl)).blob(); const dl=(window.claude&&claude.use)?await claude.use('downloads'):null; if(dl){ await dl.save({filename:'hotelserve-qr.png',data:blob}); } else { const a=document.createElement('a'); a.href=dataUrl; a.download='hotelserve-qr.png'; document.body.appendChild(a); a.click(); a.remove(); } }catch(e){ if(e&&e.code==='declined')return; try{ const a=document.createElement('a'); a.href=dataUrl; a.download='hotelserve-qr.png'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){} } };
+  };
+  if(window.QRCode&&QRCode.toDataURL){ QRCode.toDataURL(url,{width:240,margin:1},(e,d)=>{ if(e){box.innerHTML='<div class="hint">'+A('qr_err')+'</div>';return;} draw(d); }); }
+  else { box.innerHTML='<div class="hint">'+A('qr_lib')+'</div>'; }
+}
+function openGuestQR(i){ const c=(S.clients||[])[i]; if(!c) return; const o=ovEl('ov-qr'); o.innerHTML=`<div class="modal"><div class="mh"><b>${A('qr_title')}</b><span class="cl" data-mclose>×</span></div><div class="mb legacy"><div id="qrbox"></div></div></div>`; wireClose(o); o.classList.add('on'); guestQR(o.querySelector('#qrbox'), c.login||('room-'+(c.room||'')), c.pwd||'', c.name||''); }
+function copyText(t, ok){ const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }catch(e){} }; if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb(); }
+// --- страны (полный список, названия на языке панели) ---
+const COUNTRY_CC="AD AE AF AG AI AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(' ');
+function countryFlag(c){ return String(c||'').toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt())); }
+function countryOptions(sel){ const loc=S.adminLang||'ru'; let rn=null; try{ rn=new Intl.DisplayNames([loc],{type:'region'}); }catch(e){} return `<option value="">${A('cl_country_ph')}</option>`+COUNTRY_CC.map(c=>({c,n:(rn&&rn.of(c))||c})).sort((a,b)=>a.n.localeCompare(b.n,loc)).map(o=>`<option value="${o.c}"${o.c===sel?' selected':''}>${countryFlag(o.c)} ${esc(o.n)}</option>`).join(''); }
 
 function tabHotel(){
   const h = S.hotel;
@@ -424,7 +647,10 @@ function tabUslugi(){
   const otherLangs = S.langs.filter(l => l !== S.hotel.lang);
   const langchips = otherLangs.map((l,i) => `<button class="chip${i===0?' on':''}" data-trlang="${l}">${LANG_RU[l]}</button>`).join('');
   const stepH = (t)=>`<div class="lbl" style="color:#fff;background:#1E7A42;border-radius:8px;padding:6px 10px;margin:16px 0 7px;letter-spacing:0;font-size:12.5px">${t}</div>`;
-  return `<h2 class="h">${A('usl_h2')}</h2><p class="sub">${A('usl_sub')}</p>
+  return `<h2 class="h">${A('tab_uslugi')}</h2>
+    <label class="lbl">${A('usl_list_lbl')} (${(S.services||[]).length})</label>
+    ${catGrid('svc')}
+    <h2 class="h" style="margin-top:22px">${A('usl_h2')}</h2><p class="sub">${A('usl_sub')}</p>
     ${stepH(A('stp1'))}
     <label class="lbl" style="margin-top:0">${A('usl_name_lbl')}</label><input class="in" id="d_name" value="${esc(d.name)}" placeholder="${A('usl_name_ph')}">
     <div class="grid2"><div><label class="lbl">${A('usl_price_lbl')}</label><input class="in" id="d_price" value="${esc(d.price)}" placeholder="2 500"></div><div><label class="lbl">${A('usl_sect_lbl')}</label><input class="in" id="d_sect" value="${esc(d.sect)}"></div></div>
@@ -453,17 +679,18 @@ function tabUslugi(){
     <div class="chips" style="margin-top:7px">${[['otel',A('grp_otel')],['rest',A('grp_rest')],['bf',A('grp_bf')],['ext',A('grp_ext')]].map(g=>{ const ph=(S.groupPhotos||{})[g[0]]; return `<label class="chip${ph?' on':''}" style="cursor:pointer">${esc(g[1])} ${ph?'✓':'+'}<input type="file" class="gphoto" data-g="${g[0]}" accept="image/*" style="display:none"></label>${ph?`<button class="chip gphoto-del" data-g="${g[0]}" title="${A('del')}">×</button>`:''}`; }).join('')}</div>`;
 }
 function tabRooms(){
-  // GAP: группировка по ЭТАЖАМ. В бэкенде S.rooms — плоский массив строк, поля этажа нет.
-  // Рендерим одним блоком «Номера отеля». Добавление/удаление комнаты — рабочие (roomadd / data-roomdel).
+  // Этажи: S.floors=[{name,rooms[]}]; S.rooms — плоское объединение всех этажей (держится синхронным через syncRooms)
+  if(!Array.isArray(S.floors)){ S.floors=[{name:'1',rooms:(S.rooms||[]).slice()}]; syncRooms(S); }
   return `<h2 class="h">${A('rooms_h2')}</h2><p class="sub">${A('rooms_sub')}</p>
-    <div class="floor">
-      <div class="fh"><b>${A('rooms_lbl')}</b></div>
-      <div>${S.rooms.map(r=>`<span class="rm">${esc(r)}<span class="x" data-roomdel="${esc(r)}" title="${A('del')}">×</span></span>`).join('')}<button class="addrm" id="roomadd">${A('add_plus')}</button></div>
-    </div>
+    ${S.floors.map((f,fi)=>`<div class="floor">
+      <div class="fh"><b>${A('floor_lbl')} ${esc(f.name)}</b><span class="x" data-floordel="${fi}">${A('floor_del')}</span></div>
+      <div>${(f.rooms||[]).map(r=>`<span class="rm">${esc(r)}<span class="x" data-roomdel="${esc(r)}" title="${A('del')}">×</span></span>`).join('')}<button class="addrm" data-roomadd="${fi}">${A('room_add')}</button></div>
+    </div>`).join('')}
+    <button class="addfloor" id="flooradd">${A('floor_add')}</button>
     <div class="hint">${A('rooms_hint')}</div>`;
 }
 function tabClients(){
-  const d=S.clientDraft||(S.clientDraft={room:'',cin:'',cout:'',name:'',login:'',pwd:'',remind:true,editIdx:-1});
+  const d=S.clientDraft||(S.clientDraft={room:'',cin:'',cout:'',name:'',login:'',pwd:'',remind:true,country:'',comment:'',editIdx:-1});
   if(!d.room) d.room=(S.rooms&&S.rooms[0])||'';
   if(!d.login) d.login=d.room?('room-'+d.room):'';
   const editing = Number.isInteger(d.editIdx) && d.editIdx>=0;
@@ -471,12 +698,12 @@ function tabClients(){
   const list=(S.clients||[]).length?S.clients.map((c,i)=>{
     const hl=editing&&d.editIdx===i;
     const stay=(c.cin||c.cout)?`<div class="cdiv"></div><div class="stay"><div class="leg"><div class="lb">${A('cl_in_lbl')}</div><div class="vl">${fmtDT(c.cin)||'—'}</div></div><div class="arr">→</div><div class="leg out"><div class="lb">${A('cl_out_lbl')}</div><div class="vl">${fmtDT(c.cout)||'—'}</div></div></div>`:'';
-    const pw=c.pwd?`<div class="pwdbox"><div><div class="pl2">${A('pwd')}</div><div class="pv">${esc(c.pwd)}</div></div></div>`:'';
+    const pw=c.pwd?`<div class="pwdbox"><div><div class="pl2">${A('pwd')}</div><div class="pv">${esc(c.pwd)}</div></div><span class="cp" data-clcopy="${i}">${A('cl_copy')}</span></div>`:'';
     return `<div class="ccard"${hl?' style="outline:2px solid #1E7A42;outline-offset:1px"':''}>
       <div class="hdr">
         <div class="room"><span class="rn">${esc(c.room||'—')}</span><span class="rl">${esc(A('cl_room_lbl')).toUpperCase()}</span></div>
         <div class="who"><b>${esc(c.name||A('cl_noname'))}</b>${c.login?`<div class="subc">🔑 ${esc(c.login)}</div>`:''}</div>
-        <div class="acts"><span class="editbtn" data-cledit="${i}" title="${A('cl_edit')}">✎</span><span class="delbtn" data-cldel="${i}" title="${A('del')}">🗑</span></div>
+        <div class="acts"><span class="qrbtn" data-clqr="${i}">${A('cl_qr_card')}</span><span class="editbtn" data-cledit="${i}" title="${A('cl_edit')}">✎</span><span class="delbtn" data-cldel="${i}" title="${A('del')}">🗑</span></div>
       </div>${stay}${pw}
     </div>`;
   }).join(''):`<div class="hint">${A('cl_empty')}</div>`;
@@ -486,15 +713,13 @@ function tabClients(){
     <label class="lbl" style="margin-top:12px;color:#1E7A42">${editing?A('cl_edit_title'):A('cl_new_title')}</label>
     <label class="lbl">${A('cl_guest_lbl')}</label><input class="in" id="c_guest" value="${esc(d.name)}" placeholder="${A('cl_guest_ph')}">
     <label class="lbl">${A('cl_room_lbl')}</label><div class="chips">${(S.rooms||[]).map(r=>`<button class="chip${d.room===r?' on':''}" data-clroom="${esc(r)}">${esc(r)}</button>`).join('')}</div>
-    <!-- GAP: страна гостя (полный список стран, «для информации», CONTRACT п.7). В бэкенде нет S.clientDraft.country и его сохранения. Нужна функция сохранения страны гостя. Поле отключено, не имитируем работу. -->
-    <label class="lbl">Страна гостя</label><select class="in" disabled><option>— нужна функция сохранения (GAP) —</option></select>
+    <label class="lbl">${A('cl_country_lbl')}</label><select class="in" id="c_country">${countryOptions(d.country||'')}</select>
     <div class="grid2"><div><label class="lbl">${A('cl_in_lbl')}</label><input class="in" type="datetime-local" id="c_in" value="${esc(d.cin)}"></div><div><label class="lbl">${A('cl_out_lbl')}</label><input class="in" type="datetime-local" id="c_out" value="${esc(d.cout)}"></div></div>
     <div class="hint">${A('cl_hint')}</div>
     <label class="lbl">${A('login')}</label><input class="in" id="c_login" value="${esc(d.login)}" placeholder="room-101">
     <label class="lbl">${A('pwd')}</label>
     <div style="display:flex;gap:9px"><input class="in" id="c_pwd" value="${esc(d.pwd)}" style="flex:1" placeholder="${A('cl_pwd_ph')}"><button class="chip" id="c_gen">${A('gen_btn')}</button></div>
-    <!-- GAP: внутренний комментарий для персонала (гость не видит, CONTRACT п.7). В бэкенде нет S.clientDraft.comment и его сохранения. Нужна функция сохранения комментария. Поле отключено. -->
-    <label class="lbl">Комментарий для персонала (гость не видит)</label><textarea class="in" disabled rows="2" placeholder="нужна функция сохранения (GAP)"></textarea>
+    <label class="lbl">${A('cl_comment_lbl')}</label><textarea class="in" id="c_comment" rows="2" style="resize:vertical" placeholder="${A('cl_comment_ph')}">${esc(d.comment||'')}</textarea>
     <div class="hint">${A('cl_qr_hint')}</div>
     <button class="chip" id="c_qr" style="margin-top:4px">${A('cl_qr_btn')}</button>
     <div id="qrcard"></div>
@@ -532,12 +757,15 @@ function tabStaff(){
     <div class="hint">${A('st_hint')}</div>`;
 }
 function tabRoute(){
-  const roles=rolesList().concat(['Внешний исполнитель']);
   const r=S.routing;
-  const extBox = rule => rule.role==='Внешний исполнитель' ? `<div style="margin-top:4px;border-top:1px dashed #e5e7eb;padding-top:9px"><b style="font-size:13px">${A('nt_bot_h')}</b><div class="hint" style="margin:4px 0">${A('nt_bot_on')}</div><label class="lbl">${A('nt_extcode_lbl')}</label><input class="in" id="rt_extcode" value="${esc((S.ext&&S.ext.code)||'')}" placeholder="${A('nt_extcode_ph')}"><div class="hint">${A('nt_extcode_hint')}</div></div>` : '';
-  const rows=r.rules.map((rule,i)=>`<div class="card" style="flex-direction:column;align-items:stretch;gap:9px"><b class="nm">${esc(rule.type)}</b><div class="chips">${roles.map(role=>`<button class="chip${rule.role===role?' on':''}" data-routerole="${i}|${role}">${role}</button>`).join('')}</div>${extBox(rule)}</div>`).join('');
+  const chanCls={telegram:'tg',whatsapp:'wa',app:'app'};
+  const extBox = rule => rule.role===EXT_ROLE ? `<div class="rext" style="margin-top:4px;border-top:1px dashed #e5e7eb;padding-top:9px"><b style="font-size:13px">${A('nt_bot_h')}</b><div class="hint" style="margin:4px 0">${A('nt_bot_on')}</div><label class="lbl">${A('nt_extcode_lbl')}</label><input class="in" id="rt_extcode" value="${esc((S.ext&&S.ext.code)||'')}" placeholder="${A('nt_extcode_ph')}"><div class="hint">${A('nt_extcode_hint')}</div></div>` : '';
+  // extBox (код исполнителя) — только у первого правила с ролью «Внешний исполнитель», чтобы id rt_extcode был один
+  const firstExt=r.rules.findIndex(x=>x.role===EXT_ROLE);
+  const rows=r.rules.map((rule,i)=>{ const ch=CHANNELS.includes(rule.channel)?rule.channel:'app'; return `<div class="rrule"><div class="cat"><b>${esc(rule.type)}</b></div><div class="ra">→</div><div class="dest"><span class="chan ${chanCls[ch]}">${A('ch_'+ch)}</span><span class="rwho">${A('rt_role_pfx')}${esc(rule.role)}</span></div><span class="editbtn ed" data-rtedit="${i}" title="${A('cl_edit')}">✎</span><span class="delbtn" data-rtdel="${i}" title="${A('del')}">🗑</span>${i===firstExt?extBox(rule):''}</div>`; }).join('');
   return `<h2 class="h">${A('rt_h2')}</h2><p class="sub">${A('rt_sub')}</p>
     ${rows}
+    <button class="chip" id="rt_add" style="margin-top:2px">${A('rt_add')}</button>
     <label class="lbl" style="margin-top:14px">${A('rt_control_lbl')}</label>
     <div class="chips"><button class="chip${r.receptionAll?' on':''}" id="r_recall">${A('rt_recall')}</button></div>
     <div class="grid2" style="margin-top:10px"><div><label class="lbl">${A('rt_esc_lbl')}</label><input class="in" id="r_esc" value="${esc(r.escalateMin)}"></div><div></div></div>
@@ -627,35 +855,33 @@ function tabLang(){
 }
 function tabRest(){
   const r=S.rest||(S.rest={open:'',close:'',deliv:'',free:'',items:[]});
-  const items=(r.items||[]).length?r.items.map((it,i)=>`<div class="card"><div class="th">${svg('food')}</div><span class="nm" style="flex:1">${esc(it.name)}</span><span class="pr">${esc(it.price)}</span><button class="chip" data-rsdel="${i}" style="flex:none;margin-left:8px">${A('del')}</button></div>`).join(''):`<div class="hint">${A('rs_empty')}</div>`;
   return `<h2 class="h">${A('rs_h2')}</h2><p class="sub">${A('rs_sub')}</p>
     <div class="grid2"><div><label class="lbl">${A('rs_open_lbl')}</label><input class="in" id="rs_open" value="${esc(r.open)}"></div><div><label class="lbl">${A('rs_close_lbl')}</label><input class="in" id="rs_close" value="${esc(r.close)}"></div></div>
     <div class="grid2"><div><label class="lbl">${A('rs_deliv_lbl')}</label><input class="in" id="rs_deliv" value="${esc(r.deliv)}"></div><div><label class="lbl">${A('rs_free_lbl')}</label><input class="in" id="rs_free" value="${esc(r.free)}"></div></div>
-    <label class="lbl">${A('rs_items_lbl')}</label>${items}
-    <div class="grid2" style="margin-top:6px"><div><input class="in" id="rs_item_name" placeholder="${A('rs_item_name_ph')}"></div><div><input class="in" id="rs_item_price" placeholder="${A('rs_item_price_ph')}"></div></div>
-    <button class="chip" id="rs_add" style="margin-top:6px">${A('rs_add_btn')}</button>`;
+    <label class="lbl">${A('rs_items_lbl')} (${(r.items||[]).length})</label>${catGrid('rest')}`;
+}
+function tabExt(){
+  return `<h2 class="h">${A('ext_h2')}</h2><p class="sub">${A('ext_sub')}</p>
+    <label class="lbl">${A('ext_lbl')} (${(S.external||[]).length})</label>${catGrid('ext')}`;
 }
 function tabBf(){
   const b=S.breakfast||(S.breakfast={freeRooms:[],paid:'',time:'',variants:[]});
   const dn=S.dinner||(S.dinner={freeRooms:[],paid:'',time:'',variants:[]});
   const rc=(cfg,attr)=>(S.rooms||[]).length?(S.rooms).map(r=>`<button class="chip${(cfg.freeRooms||[]).includes(r)?' on':''}" ${attr}="${esc(r)}">${esc(r)}</button>`).join(''):`<span class="muted">${A('bf_norooms')}</span>`;
-  const vlist=(cfg,pfx)=>(cfg.variants||[]).map((v,i)=>{ const o=(typeof v==='string')?{name:v}:(v||{}); return `<div class="card" style="gap:10px;align-items:center;padding:10px"><label class="th" style="padding:0;overflow:hidden;cursor:pointer;flex:none">${o.photo?`<img src="${esc(o.photo)}" style="width:100%;height:100%;object-fit:cover" alt="">`:`<span style="font-size:22px">📷</span>`}<input type="file" accept="image/*" data-${pfx}vphoto="${i}" style="display:none"></label><div style="flex:1;min-width:0"><input class="in" data-${pfx}vname="${i}" value="${esc(o.name||'')}" placeholder="${A('bf_vname_ph')}" style="padding:7px 10px"><input class="in" data-${pfx}vdesc="${i}" value="${esc(o.desc||'')}" placeholder="${A('bf_vdesc_ph')}" style="padding:7px 10px;margin-top:6px;font-size:13px"></div><button class="chip" data-${pfx}vdel="${i}" title="${A('del')}" style="flex:none;padding:7px 11px;font-size:15px">🗑</button></div>`; }).join('');
   return `<h2 class="h">${A('bf_h2')}</h2><p class="sub">${A('bf_sub')}</p>
     <label class="lbl" style="color:#15592F;font-size:16px">🍳 ${A('bf_sec_bf')}</label>
     <label class="lbl">${A('bf_rooms_lbl')}</label><div class="chips">${rc(b,'data-bfroom')}</div>
     <div class="grid2"><div><label class="lbl">${A('bf_paid_lbl')}</label><input class="in" id="bf_paid" value="${esc(b.paid)}"></div><div><label class="lbl">${A('bf_time_lbl')}</label><input class="in" id="bf_time" value="${esc(b.time)}"></div></div>
-    <label class="lbl">${A('bf_var_lbl')}</label>${vlist(b,'bf')}
-    <button class="chip" data-bfvadd="1" style="margin-top:6px">${A('bf_var_add_btn')}</button>
+    <label class="lbl">${A('bf_var_lbl')}</label>${catGrid('bf')}
     <div style="border-top:2px solid #d7e0bf;margin-top:16px"></div>
     <label class="lbl" style="color:#15592F;font-size:16px;margin-top:12px">🍽️ ${A('bf_sec_dn')}</label>
     <label class="lbl">${A('dn_rooms_lbl')}</label><div class="chips">${rc(dn,'data-dnroom')}</div>
     <div class="grid2"><div><label class="lbl">${A('dn_paid_lbl')}</label><input class="in" id="dn_paid" value="${esc(dn.paid)}"></div><div><label class="lbl">${A('dn_time_lbl')}</label><input class="in" id="dn_time" value="${esc(dn.time)}"></div></div>
-    <label class="lbl">${A('dn_var_lbl')}</label>${vlist(dn,'dn')}
-    <button class="chip" data-dnvadd="1" style="margin-top:6px">${A('bf_var_add_btn')}</button>
+    <label class="lbl">${A('dn_var_lbl')}</label>${catGrid('dn')}
     <div class="hint" style="margin-top:8px">${A('bf_dn_hint')}</div>`;
 }
 function tabFaq(){
-  const items = S.faq.map((f,i)=>`<div class="card" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;align-items:center;gap:8px"><b class="nm" style="flex:1">${esc(f.q)}</b><button class="chip" data-faqdel="${i}" style="flex:none">${A('del')}</button></div><div class="hint" style="margin:0">${esc(f.a)}</div></div>`).join('');
+  const items = S.faq.map((f,i)=>`<div class="card" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;align-items:center;gap:8px"><b class="nm" style="flex:1">${esc(itemName(f,'faq'))}</b><span class="editbtn" data-catedit="faq|${i}" title="${A('cl_edit')}">✎</span><button class="chip" data-faqdel="${i}" style="flex:none">${A('del')}</button></div>${langDots(f,'faq')}<div class="hint" style="margin:0">${esc(f.a)}</div></div>`).join('');
   const d = S.faqDraft;
   return `<h2 class="h">${A('fq_h2')}</h2><p class="sub">${A('fq_sub')}</p>
     <label class="lbl">${A('fq_count_lbl')} (${S.faq.length})</label>
@@ -669,17 +895,27 @@ function tabFaq(){
 function renderPreview(){
   const rt = document.getElementById('rt');
   const pbar = (title)=>`<div class="pbar"><svg class="plm" viewBox="0 0 92 132" aria-hidden="true"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg><small>${esc(S.hotel.name)||A('pv_hotel_fallback')}</small><b>${title}</b></div>`;
+  // элементы каталога в предпросмотре: фото = photos[0], «снятые» (off) скрыты
+  const pth=(o,ic)=>{ const p=itemPhoto(o); return p?`<div class="th" style="padding:0;overflow:hidden"><img src="${esc(p)}" style="width:100%;height:100%;object-fit:cover" alt=""></div>`:`<div class="th">${svg(ic)}</div>`; };
+  const prow=(it,ic)=>`<div class="pc">${pth(it,ic)}<div style="min-width:0;flex:1"><div class="nm" style="font-size:13.5px">${esc(it.name||'')}</div>${it.desc?`<div class="mini" style="line-height:1.4">${esc(it.desc)}</div>`:''}</div><span class="pr">${esc(it.price||'')}</span></div>`;
   if(tab==='rest'){
-    const r=S.rest||{}; const items=(r.items||[]);
-    const rows=items.length?items.map(it=>`<div class="pc"><div class="th">${svg('food')}</div><span class="nm">${esc(it.name)}</span><span class="pr">${esc(it.price)}</span></div>`).join(''):`<div class="empty">${A('rs_empty')}</div>`;
+    const r=S.rest||{}; const items=(r.items||[]).filter(it=>it&&!it.off);
+    const rows=items.length?items.map(it=>prow(it,'food')).join(''):`<div class="empty">${A('rs_empty')}</div>`;
     rt.innerHTML=`<div class="mini">${A('pv_title')}</div><div class="ph">${pbar(A('rs_h2'))}<div class="pbd"><div class="mini">${esc(r.open||'')}–${esc(r.close||'')} · ${A('rs_deliv_lbl')}: ${esc(r.deliv||'')}</div>${rows}</div></div><div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
+    return;
+  }
+  if(tab==='ext'){
+    const items=(S.external||[]).filter(it=>it&&!it.off);
+    const rows=items.length?items.map(it=>prow(it,'car')).join(''):`<div class="empty">${A('rs_empty')}</div>`;
+    rt.innerHTML=`<div class="mini">${A('pv_title')}</div><div class="ph">${pbar(A('ext_h2'))}<div class="pbd">${rows}</div></div><div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
     return;
   }
   if(tab==='bf'){
     const b=S.breakfast||{}, dn=S.dinner||{};
-    const vrow=(v)=>{ const o=(typeof v==='string')?{name:v}:(v||{}); return `<div class="pc" style="gap:9px">${o.photo?`<div class="th" style="padding:0;overflow:hidden"><img src="${esc(o.photo)}" style="width:100%;height:100%;object-fit:cover" alt=""></div>`:`<div class="th">🍽️</div>`}<div style="min-width:0"><div class="nm" style="font-size:13.5px">${esc(o.name||'')}</div>${o.desc?`<div class="mini" style="line-height:1.4">${esc(o.desc)}</div>`:''}</div></div>`; };
+    const vrow=(v)=>{ const o=(typeof v==='string')?{name:v}:(v||{}); const p=itemPhoto(o); return `<div class="pc" style="gap:9px">${p?`<div class="th" style="padding:0;overflow:hidden"><img src="${esc(p)}" style="width:100%;height:100%;object-fit:cover" alt=""></div>`:`<div class="th">🍽️</div>`}<div style="min-width:0"><div class="nm" style="font-size:13.5px">${esc(o.name||'')}</div>${o.desc?`<div class="mini" style="line-height:1.4">${esc(o.desc)}</div>`:''}</div></div>`; };
+    const vis=(cfg)=>(cfg.variants||[]).filter(v=>!(v&&v.off));
     const rooms=(b.freeRooms||[]).map(x=>`<span class="bd1">${esc(x)}</span>`).join('');
-    rt.innerHTML=`<div class="mini">${A('pv_title')}</div><div class="ph">${pbar(A('bf_h2'))}<div class="pbd"><div class="mini" style="font-weight:800;color:#15592F">☕ ${A('bf_sec_bf')} · ${esc(b.time||'')} · ${A('bf_paid_lbl')}: ${esc(b.paid||'')}</div>${(b.variants||[]).map(vrow).join('')}<div class="mini">${A('bf_rooms_lbl')}:</div><div class="bdg">${rooms}</div><div class="mini" style="font-weight:800;color:#15592F;margin-top:9px">🍽️ ${A('bf_sec_dn')} · ${esc(dn.time||'')} · ${A('dn_paid_lbl')}: ${esc(dn.paid||'')}</div>${(dn.variants||[]).map(vrow).join('')}</div></div><div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
+    rt.innerHTML=`<div class="mini">${A('pv_title')}</div><div class="ph">${pbar(A('bf_h2'))}<div class="pbd"><div class="mini" style="font-weight:800;color:#15592F">☕ ${A('bf_sec_bf')} · ${esc(b.time||'')} · ${A('bf_paid_lbl')}: ${esc(b.paid||'')}</div>${vis(b).map(vrow).join('')}<div class="mini">${A('bf_rooms_lbl')}:</div><div class="bdg">${rooms}</div><div class="mini" style="font-weight:800;color:#15592F;margin-top:9px">🍽️ ${A('bf_sec_dn')} · ${esc(dn.time||'')} · ${A('dn_paid_lbl')}: ${esc(dn.paid||'')}</div>${vis(dn).map(vrow).join('')}</div></div><div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
     return;
   }
   if(tab==='about'){
@@ -689,15 +925,17 @@ function renderPreview(){
   }
   const d = S.draft;
   const badges = Object.keys(d.opts).filter(k=>d.opts[k]).map(k=>({date:A('opt_date'),appr:A('opt_appr'),phone:A('pv_phone'),free:A('opt_free')}[k])).filter(Boolean);
-  const th = (o)=> o.photo ? `<div class="th" style="padding:0;overflow:hidden"><img src="${o.photo}" style="width:100%;height:100%;object-fit:cover" alt=""></div>` : `<div class="th">${svg(o.icon)}</div>`;
+  const th = (o)=> itemPhoto(o) ? `<div class="th" style="padding:0;overflow:hidden"><img src="${esc(itemPhoto(o))}" style="width:100%;height:100%;object-fit:cover" alt=""></div>` : `<div class="th">${svg(o.icon)}</div>`;
   const draftCard = (d.name||d.price) ? `<div class="pc">${th(d)}<div style="min-width:0"><div class="nm">${esc(d.name)||A('pv_noname')}</div><div class="mini">${esc(d.price)||'—'} LKR</div><div class="bdg">${d.diet&&A('diet_'+d.diet)?`<span class="bd1">${A('diet_'+d.diet)}</span>`:''}${badges.map(b=>`<span class="bd1">${b}</span>`).join('')}</div></div><button class="pbtn">${A('pv_order')}</button></div>` : '';
-  const list = S.services.map(s=>`<div class="pc">${th(s)}<span class="nm">${esc(s.name)}</span><span class="pr">${esc(s.price)}</span></div>`).join('');
+  const list = S.services.filter(s=>s&&!s.off).map(s=>`<div class="pc">${th(s)}<span class="nm">${esc(s.name)}</span><span class="pr">${esc(s.price)}</span></div>`).join('');
   rt.innerHTML = `<div class="mini">${A('pv_title')}</div>
     <div class="ph"><div class="pbar"><svg class="plm" viewBox="0 0 92 132" aria-hidden="true"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg><small>${esc(S.hotel.name)||A('pv_hotel_fallback')}</small><b>${A('pv_section')}</b></div>
       <div class="pbd">${draftCard}${list}</div></div>
     <div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
 }
 
+// Загрузка фото с ужатием на canvas (большее фото уменьшается до maxW)
+function loadPhoto(file, maxW, done){ if(!file) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); const sc=Math.min(1, maxW/img.width); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); try{ done(cv.toDataURL('image/jpeg',0.82)); }catch(err){ alert(A('photo_fail')); } }; img.src=r.result; }; r.readAsDataURL(file); }
 function wire(){
   const bind = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
   // Отель
@@ -734,16 +972,22 @@ function wire(){
   (function(){ const tl = S.draft.trLang || S.langs.filter(l=>l!==S.hotel.lang)[0]; const setTr=(f,v)=>{ if(!S.draft.tr)S.draft.tr={}; if(!S.draft.tr[tl])S.draft.tr[tl]={}; S.draft.tr[tl][f]=v; save(); }; bind('tr_name',el=>el.oninput=e=>setTr('name',e.target.value)); bind('tr_short',el=>el.oninput=e=>setTr('short',e.target.value)); bind('tr_long',el=>el.oninput=e=>setTr('long',e.target.value)); })();
   bind('d_add', el => el.onclick = () => {
     if (!S.draft.name) { alert(A('usl_name_alert')); return; }
-    S.services.push({ icon:S.draft.icon, name:S.draft.name, price:S.draft.price||'0', sect:S.draft.sect, short:S.draft.short, long:S.draft.long, opts:Object.assign({},S.draft.opts), tr:Object.assign({},S.draft.tr||{}), diet:S.draft.diet||'', photo:S.draft.photo||'' });
+    S.services.push({ icon:S.draft.icon, name:S.draft.name, price:S.draft.price||'0', sect:S.draft.sect, short:S.draft.short, long:S.draft.long, opts:Object.assign({},S.draft.opts), tr:Object.assign({},S.draft.tr||{}), diet:S.draft.diet||'', photo:S.draft.photo||'', photos:S.draft.photo?[S.draft.photo]:[], off:false });
     S.draft = JSON.parse(JSON.stringify(DEFAULT.draft));
     save(); renderMid(); renderPreview();
   });
   // Загрузка фото услуги и фото групп (ужатие на canvas: большее фото уменьшается)
-  function loadPhoto(file, maxW, done){ if(!file) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); const sc=Math.min(1, maxW/img.width); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); try{ done(cv.toDataURL('image/jpeg',0.82)); }catch(err){ alert(A('photo_fail')); } }; img.src=r.result; }; r.readAsDataURL(file); }
+  // loadPhoto() вынесена на верхний уровень (используется и модалкой каталога)
   bind('d_photo', el => el.onchange = e => { loadPhoto(e.target.files&&e.target.files[0], 800, url=>{ S.draft.photo=url; save(); renderMid(); renderPreview(); }); });
   bind('d_photo_del', el => el.onclick = () => { S.draft.photo=''; save(); renderMid(); renderPreview(); });
   document.querySelectorAll('.gphoto').forEach(inp => inp.onchange = e => { const g=inp.dataset.g; loadPhoto(e.target.files&&e.target.files[0], 600, url=>{ if(!S.groupPhotos)S.groupPhotos={}; S.groupPhotos[g]=url; save(); renderMid(); renderPreview(); }); });
   document.querySelectorAll('.gphoto-del').forEach(btn => btn.onclick = () => { const g=btn.dataset.g; if(S.groupPhotos) delete S.groupPhotos[g]; save(); renderMid(); renderPreview(); });
+  // Каталог (услуги / ресторан / завтрак / ужин / сторонние / faq): ✎, 🗑, «снято», + добавить
+  const ck = v => { const p=String(v).split('|'); return [p[0], +p[1]]; };
+  document.querySelectorAll('[data-catedit]').forEach(b => b.onclick = () => { const [k,i]=ck(b.dataset.catedit); if(CAT[k]) openItem(k,i); });
+  document.querySelectorAll('[data-catadd]').forEach(b => b.onclick = () => { const k=b.dataset.catadd; if(CAT[k]) openItem(k,-1); });
+  document.querySelectorAll('[data-catdel]').forEach(b => b.onclick = () => { const [k,i]=ck(b.dataset.catdel); if(!CAT[k]||!confirm(A('cat_del_confirm'))) return; CAT[k].list().splice(i,1); save(); renderMid(); renderPreview(); });
+  document.querySelectorAll('[data-catoff]').forEach(b => b.onclick = () => { const [k,i]=ck(b.dataset.catoff); const it=CAT[k]&&CAT[k].list()[i]; if(!it) return; it.off=!it.off; save(); renderMid(); renderPreview(); });
   // Клиенты
   bind('c_gen', el => el.onclick = () => { const d=S.clientDraft; const room=d.room||(S.rooms&&S.rooms[0])||'201'; const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+room+'-'; for(let i=0;i<4;i++)p+=c[Math.floor(Math.random()*c.length)]; d.login='room-'+room; d.pwd=p; save(); renderMid(); });
   bind('c_remind', el => el.onclick = () => { S.clientDraft.remind=!S.clientDraft.remind; el.classList.toggle('on'); save(); });
@@ -752,29 +996,21 @@ function wire(){
   bind('c_pwd', el => el.oninput = e => { S.clientDraft.pwd=e.target.value; save(); });
   bind('c_in', el => el.oninput = e => { S.clientDraft.cin=e.target.value; save(); });
   bind('c_out', el => el.oninput = e => { S.clientDraft.cout=e.target.value; save(); });
+  bind('c_country', el => el.onchange = e => { S.clientDraft.country=e.target.value; save(); });
+  bind('c_comment', el => el.oninput = e => { S.clientDraft.comment=e.target.value; save(); });
   document.querySelectorAll('[data-clroom]').forEach(b => b.onclick = () => { const d=S.clientDraft; d.room=b.dataset.clroom; if(!d.login || /^room-/.test(d.login)) d.login='room-'+d.room; save(); renderMid(); });
-  bind('c_create', el => el.onclick = () => { const d=S.clientDraft; if(!d.room){ alert(A('cl_room_alert')); return; } if(!d.login) d.login='room-'+d.room; if(!d.pwd){ const cs='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+d.room+'-'; for(let i=0;i<4;i++)p+=cs[Math.floor(Math.random()*cs.length)]; d.pwd=p; } const rec={ room:d.room, cin:d.cin, cout:d.cout, name:d.name, login:d.login, pwd:d.pwd, remind:d.remind }; S.clients=S.clients||[]; if(Number.isInteger(d.editIdx) && d.editIdx>=0){ S.clients[d.editIdx]=rec; } else { S.clients.push(rec); } S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, editIdx:-1 }; save(); renderMid(); });
-  bind('c_cancel', el => el.onclick = () => { S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, editIdx:-1 }; save(); renderMid(); });
-  document.querySelectorAll('[data-cledit]').forEach(b => b.onclick = () => { const i=+b.dataset.cledit, c=S.clients[i]; if(!c) return; S.clientDraft={ room:c.room||'', cin:c.cin||'', cout:c.cout||'', name:c.name||'', login:c.login||'', pwd:c.pwd||'', remind:c.remind!==false, editIdx:i }; save(); renderMid(); });
+  bind('c_create', el => el.onclick = () => { const d=S.clientDraft; if(!d.room){ alert(A('cl_room_alert')); return; } if(!d.login) d.login='room-'+d.room; if(!d.pwd){ const cs='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let p='rm'+d.room+'-'; for(let i=0;i<4;i++)p+=cs[Math.floor(Math.random()*cs.length)]; d.pwd=p; } const rec={ room:d.room, cin:d.cin, cout:d.cout, name:d.name, login:d.login, pwd:d.pwd, remind:d.remind, country:d.country||'', comment:d.comment||'' }; S.clients=S.clients||[]; if(Number.isInteger(d.editIdx) && d.editIdx>=0){ S.clients[d.editIdx]=rec; } else { S.clients.push(rec); } S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'', editIdx:-1 }; save(); renderMid(); });
+  bind('c_cancel', el => el.onclick = () => { S.clientDraft={ room:(S.rooms&&S.rooms[0])||'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'', editIdx:-1 }; save(); renderMid(); });
+  document.querySelectorAll('[data-cledit]').forEach(b => b.onclick = () => { const i=+b.dataset.cledit, c=S.clients[i]; if(!c) return; S.clientDraft={ room:c.room||'', cin:c.cin||'', cout:c.cout||'', name:c.name||'', login:c.login||'', pwd:c.pwd||'', remind:c.remind!==false, country:c.country||'', comment:c.comment||'', editIdx:i }; save(); renderMid(); });
   document.querySelectorAll('[data-cldel]').forEach(b => b.onclick = () => { const i=+b.dataset.cldel; S.clients.splice(i,1); if(S.clientDraft && S.clientDraft.editIdx===i){ S.clientDraft.editIdx=-1; } save(); renderMid(); });
   bind('c_qr', el => el.onclick = () => {
     let login=(document.getElementById('c_login')||{}).value||''; if(!login) login='room-'+((S.clientDraft&&S.clientDraft.room)||(S.rooms&&S.rooms[0])||'');
     const pwd=(document.getElementById('c_pwd')||{}).value||'';
     const guest=(document.getElementById('c_guest')||{}).value||'';
-    const hotel=S.hotel.name||A('pv_hotel_fallback');
-    const base=location.href.split('?')[0].replace(/[^/]*$/,'');
-    const hslug=(S._slug||(window.DB&&DB.slugFromUrl&&DB.slugFromUrl())||'');
-    if(!hslug){ const box0=document.getElementById('qrcard'); if(box0) box0.innerHTML='<div class="hint">'+A('qr_noslug')+'</div>'; return; }
-    const url=base+'client.html?hotel='+encodeURIComponent(hslug)+'&qr='+encodeURIComponent(btoa(login+':'+pwd));
-    const box=document.getElementById('qrcard'); if(!box) return;
-    box.innerHTML='<div class="hint">'+A('qr_gen')+'</div>';
-    const draw=(dataUrl)=>{ box.innerHTML='<div style="margin-top:12px;border:1px solid #dce0bd;border-radius:14px;padding:16px;max-width:360px;background:#fff;display:flex;gap:14px;align-items:center"><img src="'+dataUrl+'" width="120" height="120" alt="QR" style="border-radius:8px"><div style="min-width:0"><div style="font-weight:800;font-size:15px">'+hotel+'</div><div style="font-size:13px;color:#55693F">'+login+(guest?(' · '+guest):'')+'</div><div style="font-size:12px;color:#7E8E6B;margin-top:4px">'+A('qr_scan')+'</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="chip" id="qr_save">'+A('qr_save')+'</button><button class="chip" id="qr_print">'+A('qr_print')+'</button></div>';
-      const pr=document.getElementById('qr_print'); if(pr) pr.onclick=()=>{ const w=window.open('','_blank'); if(!w){alert(A('qr_popup'));return;} w.document.write('<div style="font-family:sans-serif;text-align:center;padding:36px"><img src="'+dataUrl+'" width="240"><div style="font-weight:700;font-size:18px;margin-top:12px">'+hotel+'</div><div style="margin-top:2px">'+login+(guest?(' · '+guest):'')+'</div><div style="color:#777;font-size:13px;margin-top:6px">'+A('qr_nopwd')+'</div></div>'); w.document.close(); w.focus(); setTimeout(()=>w.print(),250); };
-      const sv=document.getElementById('qr_save'); if(sv) sv.onclick=async()=>{ try{ const blob=await (await fetch(dataUrl)).blob(); const dl=(window.claude&&claude.use)?await claude.use('downloads'):null; if(dl){ await dl.save({filename:'hotelserve-qr.png',data:blob}); } else { const a=document.createElement('a'); a.href=dataUrl; a.download='hotelserve-qr.png'; document.body.appendChild(a); a.click(); a.remove(); } }catch(e){ if(e&&e.code==='declined')return; try{ const a=document.createElement('a'); a.href=dataUrl; a.download='hotelserve-qr.png'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){} } };
-    };
-    if(window.QRCode&&QRCode.toDataURL){ QRCode.toDataURL(url,{width:240,margin:1},(e,d)=>{ if(e){box.innerHTML='<div class="hint">'+A('qr_err')+'</div>';return;} draw(d); }); }
-    else { box.innerHTML='<div class="hint">'+A('qr_lib')+'</div>'; }
+    guestQR(document.getElementById('qrcard'), login, pwd, guest);
   });
+  document.querySelectorAll('[data-clqr]').forEach(b => b.onclick = () => openGuestQR(+b.dataset.clqr));
+  document.querySelectorAll('[data-clcopy]').forEach(b => b.onclick = () => { const c=(S.clients||[])[+b.dataset.clcopy]; if(!c) return; copyText(c.pwd||'', ()=>{ b.textContent=A('cl_copied'); setTimeout(()=>{ b.textContent=A('cl_copy'); },1400); }); });
   // Завтрак/ужин
   document.querySelectorAll('[data-bfroom]').forEach(b => b.onclick = () => { S.breakfast=S.breakfast||{freeRooms:[]}; const f=S.breakfast.freeRooms||(S.breakfast.freeRooms=[]); const r=b.dataset.bfroom; const i=f.indexOf(r); if(i<0)f.push(r);else f.splice(i,1); save(); renderMid(); });
   bind('bf_paid', el => el.oninput = e => { S.breakfast=S.breakfast||{}; S.breakfast.paid=e.target.value; save(); });
@@ -796,11 +1032,14 @@ function wire(){
   bind('rs_free', el => el.oninput = e => { S.rest=S.rest||{}; S.rest.free=e.target.value; save(); });
   bind('rs_add', el => el.onclick = () => { const n=document.getElementById('rs_item_name'), p=document.getElementById('rs_item_price'); const nm=(n&&n.value||'').trim(); if(!nm){alert(A('rs_item_alert'));return;} S.rest=S.rest||{items:[]}; const its=S.rest.items||(S.rest.items=[]); its.push({name:nm, price:(p&&p.value||'').trim()}); save(); renderMid(); });
   document.querySelectorAll('[data-rsdel]').forEach(b => b.onclick = () => { S.rest.items.splice(+b.dataset.rsdel,1); save(); renderMid(); });
-  document.querySelectorAll('[data-roomdel]').forEach(b => b.onclick = () => { const r=b.dataset.roomdel; S.rooms=(S.rooms||[]).filter(x=>x!==r); save(); renderMid(); });
-  bind('roomadd', el => el.onclick = () => { const r = prompt(A('room_prompt')); if (r){ S.rooms.push(r); save(); renderMid(); } });
+  // Номера по этажам (S.floors) — S.rooms всегда = объединение этажей
+  document.querySelectorAll('[data-roomdel]').forEach(b => b.onclick = () => { const r=b.dataset.roomdel; (S.floors||[]).forEach(f=>{ f.rooms=(f.rooms||[]).filter(x=>x!==r); }); syncRooms(S); save(); renderMid(); });
+  document.querySelectorAll('[data-roomadd]').forEach(b => b.onclick = () => { const f=(S.floors||[])[+b.dataset.roomadd]; if(!f) return; const r=(prompt(A('room_prompt'))||'').trim(); if(!r) return; if((S.rooms||[]).includes(r)){ alert(A('room_dup')); return; } f.rooms=(f.rooms||[]).concat(r); syncRooms(S); save(); renderMid(); });
+  bind('flooradd', el => el.onclick = () => { S.floors=S.floors||[]; const def=String(S.floors.length+1); const n=prompt(A('floor_prompt'), def); if(n==null) return; S.floors.push({ name:(n.trim()||def), rooms:[] }); syncRooms(S); save(); renderMid(); });
+  document.querySelectorAll('[data-floordel]').forEach(b => b.onclick = () => { const i=+b.dataset.floordel; const f=(S.floors||[])[i]; if(!f) return; if((f.rooms||[]).length && !confirm(A('floor_del_confirm'))) return; S.floors.splice(i,1); syncRooms(S); save(); renderMid(); });
   bind('f_q', el => el.oninput = e => { S.faqDraft.q = e.target.value; save(); });
   bind('f_a', el => el.oninput = e => { S.faqDraft.a = e.target.value; save(); });
-  bind('f_add', el => el.onclick = () => { if(!S.faqDraft.q){ alert(A('fq_q_alert')); return; } S.faq.push({ q:S.faqDraft.q, a:S.faqDraft.a }); S.faqDraft={q:'',a:''}; save(); renderMid(); });
+  bind('f_add', el => el.onclick = () => { if(!S.faqDraft.q){ alert(A('fq_q_alert')); return; } S.faq.push({ q:S.faqDraft.q, a:S.faqDraft.a, tr:{} }); S.faqDraft={q:'',a:''}; save(); renderMid(); });
   document.querySelectorAll('[data-faqdel]').forEach(b => b.onclick = () => { S.faq.splice(+b.dataset.faqdel,1); save(); renderMid(); });
   // Вход администратора
   bind('nt_tgchat', el => el.oninput = e => { S.telegram = S.telegram || {}; S.telegram.chatId = e.target.value.trim(); save(); });
@@ -823,7 +1062,9 @@ function wire(){
   bind('role_add', el => el.onclick = () => { const inp=document.getElementById('role_new'); const v=(inp&&inp.value||'').trim(); if(!v)return; if(!S.roles)S.roles=rolesList().slice(); if(S.roles.includes(v)){alert(A('role_dup'));return;} S.roles.push(v); save(); renderMid(); });
   document.querySelectorAll('[data-roledel]').forEach(b => b.onclick = () => { const i=+b.dataset.roledel; const L=rolesList(); const rn=L[i]; const used=(S.staff||[]).some(s=>s.role===rn)||((S.routing&&S.routing.rules)||[]).some(x=>x.role===rn); if(used && !confirm(A('role_used_confirm')))return; if(!S.roles)S.roles=L.slice(); S.roles.splice(i,1); save(); renderMid(); });
   // Маршрутизация
-  document.querySelectorAll('[data-routerole]').forEach(b => b.onclick = () => { const p=b.dataset.routerole.split('|'); S.routing.rules[+p[0]].role=p[1]; save(); renderMid(); });
+  document.querySelectorAll('[data-rtedit]').forEach(b => b.onclick = () => openRoute(+b.dataset.rtedit));
+  bind('rt_add', el => el.onclick = () => openRoute(-1));
+  document.querySelectorAll('[data-rtdel]').forEach(b => b.onclick = () => { if(!confirm(A('rt_del_confirm'))) return; S.routing.rules.splice(+b.dataset.rtdel,1); save(); renderMid(); });
   bind('r_recall', el => el.onclick = () => { S.routing.receptionAll = !S.routing.receptionAll; save(); renderMid(); });
   bind('r_esc', el => el.oninput = e => { S.routing.escalateMin = e.target.value; save(); });
   bind('rt_extcode', el => el.oninput = e => { S.ext = S.ext || {}; S.ext.code = e.target.value.trim().toUpperCase(); save(); });
@@ -849,7 +1090,7 @@ async function afterOwner(owner){
   S._owner=owner.id;
   try{
     const h=await DB.myHotel();
-    if(h){ S=Object.assign(load(), h.config||{}); S._owner=owner.id; S._hotelId=h.id; S._slug=h.slug; }
+    if(h){ S=Object.assign(load(), h.config||{}); if((h.config||{}).schemaVer!==4) migrate4(S); S._owner=owner.id; S._hotelId=h.id; S._slug=h.slug; }
     else {
       const want=(localStorage.getItem('hs_want_slug')||'').trim();
       let r=null, last=null;

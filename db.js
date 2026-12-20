@@ -111,6 +111,11 @@
       if (error) throw error;
       return data || [];
     },
+    async staffClients(token) {
+      const { data, error } = await sb.rpc('staff_clients', { p_token: token });
+      if (error) throw error;
+      return data || [];
+    },
     async staffSetStatus(token, orderId, status, offer) {
       const { error } = await sb.rpc('staff_set_status', { p_token: token, p_order: orderId, p_status: status, p_offer: offer == null ? null : offer });
       if (error) throw error;
