@@ -572,7 +572,13 @@ async function afterOwner(owner){
   try{
     const h=await DB.myHotel();
     if(h){ S=Object.assign(load(), h.config||{}); S._owner=owner.id; S._hotelId=h.id; S._slug=h.slug; }
-    else { let base=mkSlug(S.hotel&&S.hotel.name), r=null, last=null; for(let i=0;i<4&&!r;i++){ const slug=i?base+'-'+Math.random().toString(36).slice(2,6):base; try{ r=await DB.saveHotel({slug,name:(S.hotel&&S.hotel.name)||'',config:cloudConfig()}); }catch(e){ last=e; } } if(!r) throw last; S._hotelId=r.id; S._slug=r.slug; }
+    else {
+      const want=(localStorage.getItem('hs_want_slug')||'').trim();
+      let r=null, last=null;
+      if(want){ try{ r=await DB.saveHotel({slug:want,name:(S.hotel&&S.hotel.name)||'',config:cloudConfig()}); }catch(e){ last=e; } if(!r) throw (last||new Error('slug')); }
+      else { let base=mkSlug(S.hotel&&S.hotel.name); for(let i=0;i<4&&!r;i++){ const slug=i?base+'-'+Math.random().toString(36).slice(2,6):base; try{ r=await DB.saveHotel({slug,name:(S.hotel&&S.hotel.name)||'',config:cloudConfig()}); }catch(e){ last=e; } } if(!r) throw last; }
+      S._hotelId=r.id; S._slug=r.slug; localStorage.removeItem('hs_want_slug');
+    }
     localStorage.setItem(KEY,JSON.stringify(S));
     try{ if(S._slug) DB.initPush(S._slug,'owner'); }catch(e){}
   }catch(e){ console.error('[cloud] load',e); alert('Бэкенд недоступен: '+((e&&e.message)||e)); }
@@ -582,9 +588,9 @@ function showGate(){
   const g=document.createElement('div'); g.id='admgate';
   g.style.cssText='position:fixed;inset:0;z-index:1000;background:linear-gradient(180deg,#0F8F5A,#0A5E3C);display:flex;align-items:center;justify-content:center;padding:20px';
   const LB={ru:'РУ',en:'EN',si:'සිං'};
-  const TX={ru:{title:'Вход для владельца',sub_l:'Войдите в свой аккаунт',sub_r:'Создайте аккаунт владельца',email:'Почта',pwd:'Пароль',login:'Войти',reg:'Зарегистрироваться',toreg:'Нет аккаунта? Создать',tologin:'Уже есть аккаунт? Войти',empty:'Введите почту и пароль',mail:'Проверьте почту — подтвердите адрес, затем войдите'},
-    en:{title:'Owner sign in',sub_l:'Sign in to your account',sub_r:'Create an owner account',email:'Email',pwd:'Password',login:'Sign in',reg:'Register',toreg:'No account? Create one',tologin:'Have an account? Sign in',empty:'Enter email and password',mail:'Check your email to confirm, then sign in'},
-    si:{title:'හිමිකරු පිවිසුම',sub_l:'ඔබගේ ගිණුමට පිවිසෙන්න',sub_r:'හිමිකරු ගිණුමක් සාදන්න',email:'විද්‍යුත් තැපෑල',pwd:'මුරපදය',login:'පිවිසෙන්න',reg:'ලියාපදිංචි වන්න',toreg:'ගිණුමක් නැද්ද? සාදන්න',tologin:'ගිණුමක් තිබේද? පිවිසෙන්න',empty:'තැපෑල සහ මුරපදය ඇතුළු කරන්න',mail:'තහවුරු කර පිවිසෙන්න — තැපෑල බලන්න'}};
+  const TX={ru:{title:'Вход для владельца',sub_l:'Войдите в свой аккаунт',sub_r:'Создайте аккаунт владельца',email:'Почта',pwd:'Пароль',login:'Войти',reg:'Зарегистрироваться',toreg:'Нет аккаунта? Создать',tologin:'Уже есть аккаунт? Войти',empty:'Введите почту и пароль',mail:'Проверьте почту — подтвердите адрес, затем войдите',slug:'Адрес отеля в ссылке',slugPh:'например, ocean-breeze',slugHint:'Это постоянный адрес вашего отеля (в ссылке и QR-кодах). Потом изменить его будет нельзя — выбирайте внимательно.',slugReq:'Укажите адрес отеля',slugTaken:'Этот адрес уже занят — выберите другой'},
+    en:{title:'Owner sign in',sub_l:'Sign in to your account',sub_r:'Create an owner account',email:'Email',pwd:'Password',login:'Sign in',reg:'Register',toreg:'No account? Create one',tologin:'Have an account? Sign in',empty:'Enter email and password',mail:'Check your email to confirm, then sign in',slug:'Hotel address in the link',slugPh:'e.g. ocean-breeze',slugHint:'This is your hotel’s permanent address (in links and QR codes). It can’t be changed later — choose carefully.',slugReq:'Enter the hotel address',slugTaken:'This address is already taken — pick another'},
+    si:{title:'හිමිකරු පිවිසුම',sub_l:'ඔබගේ ගිණුමට පිවිසෙන්න',sub_r:'හිමිකරු ගිණුමක් සාදන්න',email:'විද්‍යුත් තැපෑල',pwd:'මුරපදය',login:'පිවිසෙන්න',reg:'ලියාපදිංචි වන්න',toreg:'ගිණුමක් නැද්ද? සාදන්න',tologin:'ගිණුමක් තිබේද? පිවිසෙන්න',empty:'තැපෑල සහ මුරපදය ඇතුළු කරන්න',mail:'තහවුරු කර පිවිසෙන්න — තැපෑල බලන්න',slug:'සබැඳියේ හෝටල් ලිපිනය',slugPh:'උදා. ocean-breeze',slugHint:'මෙය ඔබේ හෝටලයේ ස්ථිර ලිපිනයයි (සබැඳි සහ QR වල). පසුව එය වෙනස් කළ නොහැක — පරෙස්සමින් තෝරන්න.',slugReq:'හෝටල් ලිපිනය ඇතුළත් කරන්න',slugTaken:'මෙම ලිපිනය දැනටමත් ගෙන ඇත — වෙනත් එකක් තෝරන්න'}};
   let mode='login';
   const paint=()=>{
     const cur=S.adminLang||'ru'; const T=TX[cur]||TX.ru;
@@ -596,6 +602,7 @@ function showGate(){
       +'<div style="text-align:center;font-size:12px;color:#7a9;margin-bottom:14px">'+(mode==='login'?T.sub_l:T.sub_r)+'</div>'
       +'<input id="g_email" class="in" type="email" placeholder="'+T.email+'" autocomplete="username" style="margin-bottom:9px">'
       +'<input id="g_pwd" type="password" class="in" placeholder="'+T.pwd+'" autocomplete="current-password">'
+      +(mode==='reg'?'<input id="g_slug" class="in" placeholder="'+T.slugPh+'" autocapitalize="off" autocorrect="off" style="margin-top:9px"><div style="font-size:11.5px;color:#C46A00;background:#FFF6E6;border-radius:9px;padding:8px 10px;margin:7px 0 0;line-height:1.45">⚠️ '+T.slugHint+'</div>':'')
       +'<div id="g_err" style="color:#C62828;font-size:13px;min-height:17px;margin:7px 2px 0"></div>'
       +'<button id="g_btn" class="add" style="width:100%;margin-top:4px">'+(mode==='login'?T.login:T.reg)+'</button>'
       +'<div style="text-align:center;margin-top:12px;font-size:13px"><a href="#" id="g_sw" style="color:#0A5E3C;font-weight:700;text-decoration:none">'+(mode==='login'?T.toreg:T.tologin)+'</a></div></div>';
@@ -607,7 +614,13 @@ function showGate(){
       if(!email||!pw){ seterr(T.empty); return; }
       const btn=g.querySelector('#g_btn'); btn.disabled=true; seterr('');
       try{
-        if(mode==='reg'){ const d=await DB.registerOwner(email,pw); if(!d.session){ seterr(T.mail); btn.disabled=false; return; } }
+        if(mode==='reg'){
+          const rawSlug=((g.querySelector('#g_slug')||{}).value||'').trim(); const slug=mkSlug(rawSlug);
+          if(!rawSlug){ seterr(T.slugReq); btn.disabled=false; return; }
+          try{ const exists=await DB.getHotelPublic(slug); if(exists){ seterr(T.slugTaken); btn.disabled=false; return; } }catch(ignore){}
+          localStorage.setItem('hs_want_slug',slug);
+          const d=await DB.registerOwner(email,pw); if(!d.session){ seterr(T.mail); btn.disabled=false; return; }
+        }
         else { await DB.loginOwner(email,pw); }
         const owner=await DB.currentOwner(); g.remove(); await afterOwner(owner);
       }catch(ex){ seterr((ex&&ex.message)||String(ex)); btn.disabled=false; }
