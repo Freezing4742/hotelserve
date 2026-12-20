@@ -3,7 +3,7 @@
 
 Работает на нашем хостинге за Apache (ProxyPass /api/ -> 127.0.0.1:8787).
   POST /api/geo-signup-hook  — Supabase Auth hook «Before User Created» (HTTPS).
-                               LK -> 200 {} ; иначе -> 400 {"error":{...}}.
+                               LK -> 200 {} ; иначе -> 200 {"error":{"http_code":403,...}}.
   GET  /api/geo              — {"country":"LK"|"XX","allowed":bool} для экрана регистрации.
 Вход уже зарегистрированных этим не ограничивается (хук срабатывает только на создание пользователя).
 
@@ -102,7 +102,9 @@ class H(BaseHTTPRequestHandler):
             ip = ""
         if allowed_ip(ip):
             return self.send(200, {})
-        self.send(400, {"error": {"http_code": 403, "message": MSG}})
+        # GoTrue: на HTTP 400 отвечает 500 «Invalid payload sent to hook» (supabase/auth#2235);
+        # отказ отдаём HTTP 200 с телом error — тогда клиент получает 403 с нашим текстом.
+        self.send(200, {"error": {"http_code": 403, "message": MSG}})
 
     def log_message(self, fmt, *a):
         pass  # IP посетителей в лог не пишем
