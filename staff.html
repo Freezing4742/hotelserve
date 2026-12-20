@@ -220,7 +220,7 @@ function cardFor(o){
 function notifyNew(list){
   const s=sstate(); const seen=s.seenNew||[];
   const fresh=list.filter(o=>o.status==='new'&&seen.indexOf(o.id)<0);
-  if(fresh.length){ toast('🔔 Новая заявка: '+fresh[0].name+' · комн. '+fresh[0].room); s.seenNew=seen.concat(fresh.map(o=>o.id)); ssave(s); }
+  if(fresh.length){ toast('🔔 Новая заявка: '+(fresh[0].name||fresh[0].title||'услуга')+' · комн. '+(fresh[0].room||'?')); s.seenNew=seen.concat(fresh.map(o=>o.id)); ssave(s); }
 }
 function setStatus(id,patch){ if(_srv){ DB.staffSetStatus(_srv.token,id,patch.status,(patch.offer!==undefined?patch.offer:null)).then(refresh).catch(e=>{ console.error('[staff]',e); toast('Ошибка сети'); }); return; } const a=orders().map(o=>o.id==id?Object.assign(o,patch):o); osave(a); render(); }
 function wire(){
