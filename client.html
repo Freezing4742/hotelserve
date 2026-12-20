@@ -307,7 +307,8 @@ const DEMO={
 };
 function getOtel(){
  const c=(cfg().services)||[];
- const list = c.length ? c.map(x=>({e:x.e||EMO[x.icon]||'🛎️',name:x.name,price:x.price,short:x.short||'',long:x.long||'',tint:'',photo:x.photo||'',diet:x.diet||''})) : DEMO.otel.slice();
+ const cl=curLang();
+ const list = c.length ? c.map(x=>{ const t=(x.tr&&x.tr[cl])||{}; return {e:x.e||EMO[x.icon]||'🛎️',name:t.name||x.name,price:x.price,short:t.short||x.short||'',long:t.long||x.long||'',tint:'',photo:x.photo||'',diet:x.diet||''}; }) : DEMO.otel.slice();
  list.forEach((it,i)=>{ it._i=i; if(!it.tint) it.tint=TINTS[i%TINTS.length]; });
  return list;
 }
