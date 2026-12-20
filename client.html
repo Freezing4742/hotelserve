@@ -253,7 +253,7 @@ function setLang(l){ const c=cstate(); c.lang=l; csave(c); }
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=p=>parseInt(String(p==null?'':p).replace(/\D/g,''))||0;
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const LANG={si:'සිංහල',fr:'Français',ru:'Русский',en:'English',de:'Deutsch',ar:'العربية',zh:'中文',ja:'日本語'};
+const LANG={si:'සිංහල',es:'Español',fr:'Français',ru:'Русский',en:'English',de:'Deutsch',ar:'العربية',zh:'中文',ja:'日本語'};
 const EMO={food:'🍽️',drink:'🍹',brk:'🥐',laundry:'🧺',clean:'🧹',linen:'🛏️',car:'🚗',spa:'💆'};
 const ICONS={
  bell:'<path d="M12 6.4a6 6 0 0 1 6 6V17l1.5 1.6a.55.55 0 0 1-.4.95H4.9a.55.55 0 0 1-.4-.95L6 17v-4.6a6 6 0 0 1 6-6Z"/><path d="M9.9 20.4a2.1 2.1 0 0 0 4.2 0"/><path d="M12 3.4v3"/>',
@@ -347,7 +347,7 @@ function bar(title,sub,back,showLang){
   return `<div class="ab">${leaf}${back?`<button class="bk" id="back">←</button>`:''}<div style="flex:1"><small>${esc(sub)}</small><b>${esc(title)}</b></div>${showLang?`<button class="lng" id="lng">🌐 ${curLang().toUpperCase()}</button>`:''}</div>`;
 }
 function vInstall(){
-  const langs=(cfg().langs&&cfg().langs.length)?cfg().langs:['si','fr','ru','en','de','ar','zh','ja'];
+  const langs=(cfg().langs&&cfg().langs.length)?cfg().langs:['si','es','fr','ru','en','de','ar','zh','ja'];
   return bar(L('installTitle'),'HotelServe · 1')+`<div class="bd">
     <div class="lbl">${L('step0')}</div>
     <div class="chips">${langs.map(l=>`<button class="chip${curLang()===l?' on':''}" data-lang="${l}">${LANG[l]}</button>`).join('')}</div>
