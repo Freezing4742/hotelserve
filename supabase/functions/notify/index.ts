@@ -1,7 +1,10 @@
 // HotelServe — Edge Function `notify`: на НОВЫЙ заказ шлёт (а) FCM-пуш персоналу/владельцу,
-// (б) сообщение в Telegram-группу отеля. Запускается вебхуком Supabase (INSERT в public.orders).
+// (б) сообщение в Telegram-группу отеля, (в) ВНЕШНЕМУ исполнителю — на его мессенджер:
+//     WhatsApp (главный путь, на номер) + Telegram (запасной, по коду через общий бот).
+// Запускается вебхуком Supabase (INSERT в public.orders).
 // Секреты — ТОЛЬКО из переменных окружения функции, НИКОГДА в коде/репозитории:
-//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, FIREBASE_SERVICE_ACCOUNT (весь JSON строкой), TELEGRAM_BOT_TOKEN
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, FIREBASE_SERVICE_ACCOUNT (весь JSON строкой),
+//   TELEGRAM_BOT_TOKEN, WHATSAPP_TOKEN, WHATSAPP_PHONE_ID (WhatsApp Business API, Meta Cloud API)
 // Деплой и настройка вебхука — см. PUSH_BOT.md. Ошибка одного канала не роняет другой.
 
 interface OrderRec { id: string; hotel_id: string; payload?: Record<string, unknown>; status?: string }
@@ -40,6 +43,18 @@ async function googleAccessToken(sa: { client_email: string; private_key: string
   const j = await r.json();
   if (!j.access_token) throw new Error("google token: " + JSON.stringify(j));
   return j.access_token as string;
+}
+
+// Куда маршрутизируется заказ (зеркало staff.html routedRole): по категории через routing.rules.
+function routedRole(p: Record<string, unknown>, routing: { rules?: { role?: string }[] } | undefined): string {
+  if (p.role) return String(p.role);
+  const r = (routing && routing.rules) || [];
+  const byIdx = (i: number) => (r[i] && r[i].role) || "Ресепшн";
+  const cat = (p.cat as string) || "отель";
+  if (cat === "ресторан") return byIdx(2);
+  if (cat === "завтрак") return byIdx(1);
+  if (cat === "сторонние") return byIdx(4);
+  return byIdx(0);
 }
 
 Deno.serve(async (req) => {
@@ -99,6 +114,56 @@ Deno.serve(async (req) => {
         results.telegram = tr.ok ? "ok" : "http " + tr.status;
       } else results.telegram = "skip";
     } catch (e) { results.telegram = "error: " + String(e); }
+
+    // (в) ВНЕШНИЙ исполнитель — заказ на его мессенджер: WhatsApp (главный) + Telegram (запасной).
+    // Исполнитель никуда не вступает: WhatsApp — на его номер; Telegram — по коду (нажал «Старт» у бота).
+    try {
+      const role = routedRole(p, hotel.config?.routing);
+      if (role === "Внешний исполнитель") {
+        const ext = (hotel.config?.ext || {}) as { phone?: string; code?: string };
+        const phone = (p.contractorPhone as string) || ext.phone;
+        const code = (p.contractorCode as string) || ext.code;
+        const detail = `🔔 Новый заказ (внешний) · ${hotel.name || "HotelServe"}\n${text}` +
+          (p.room ? `\nКомната ${p.room}` : "") + (p.phone ? `\nКонтакт гостя: ${p.phone}` : "");
+        const ext_res: Record<string, unknown> = {};
+
+        // WhatsApp — главный канал (Meta Cloud API). Вне 24-ч окна нужен одобренный шаблон (см. CONTRACTORS.md).
+        try {
+          const WT = Deno.env.get("WHATSAPP_TOKEN");
+          const WP = Deno.env.get("WHATSAPP_PHONE_ID");
+          if (WT && WP && phone) {
+            const to = String(phone).replace(/[^\d]/g, "");
+            const wr = await fetch(`https://graph.facebook.com/v21.0/${WP}/messages`, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${WT}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: detail } }),
+            });
+            ext_res.whatsapp = wr.ok ? "ok" : "http " + wr.status;
+          } else ext_res.whatsapp = phone ? "skip (нет креды платформы WHATSAPP_*)" : "skip (нет номера)";
+        } catch (e) { ext_res.whatsapp = "error: " + String(e); }
+
+        // Telegram — запасной канал: по коду исполнителя через общий бот.
+        try {
+          const bot = Deno.env.get("TELEGRAM_BOT_TOKEN");
+          if (bot && code) {
+            const c = (await (await fetch(
+              `${SB}/rest/v1/contractors?code=eq.${encodeURIComponent(String(code).toUpperCase())}&select=tg_chat_id`,
+              { headers: h },
+            )).json())[0];
+            if (c?.tg_chat_id) {
+              const tr = await fetch(`https://api.telegram.org/bot${bot}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: c.tg_chat_id, text: detail }),
+              });
+              ext_res.telegram = tr.ok ? "ok" : "http " + tr.status;
+            } else ext_res.telegram = "no_chat (исполнитель не нажал «Старт»)";
+          } else ext_res.telegram = code ? "skip (нет токена бота)" : "skip (нет кода)";
+        } catch (e) { ext_res.telegram = "error: " + String(e); }
+
+        results.contractor = ext_res;
+      } else results.contractor = "skip (внутренний заказ)";
+    } catch (e) { results.contractor = "error: " + String(e); }
 
     return new Response(JSON.stringify(results), { headers: { "Content-Type": "application/json" } });
   } catch (e) {
