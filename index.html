@@ -225,7 +225,7 @@ const T={
   foot:'HotelService · благотворительный проект · Digital Decision JSC'
  },
  en:{
-  gNav:"Guide", gTag:"Guide with screenshots", gH:"See how it works — step by step", gP:"What the guest sees, how the cabinet works, and how to launch your own hotel in 12 steps.", gC1:"Introduction", gC2:"Demo hotel", gC3:"Your hotel · 12 steps", gBtn:"Open the guide (in Sinhala) →",
+  gNav:"Guide", gTag:"Guide with screenshots", gH:"See how it works — step by step", gP:"What the guest sees, how the cabinet works, and how to launch your own hotel in 12 steps.", gC1:"Introduction", gC2:"Demo hotel", gC3:"Your hotel · 12 steps", gBtn:"Open the guide →",
   navReg:'Open cabinet', badge:'A charity project · free for hotels',
   h1:'A digital service for your hotel',
   lead:'Guests order services straight from their room, staff receive each request instantly, external partners get it in Telegram. No costly systems, no app installs.',
@@ -279,7 +279,7 @@ function apply(l){
   document.documentElement.lang=l;
   document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.getAttribute('data-t'); if(T[l][k]!==undefined) el.textContent=T[l][k]; });
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
-  document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='ru'?'?lang=ru':''));
+  document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='si'?'':'?lang='+l));
 }
 document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>apply(b.dataset.l));
 (function(){ const p=new URLSearchParams(location.search).get('lang'); const n=(navigator.language||'en').slice(0,2).toLowerCase(); apply(p&&T[p]?p:(n==='ru'?'ru':'si')); })();
