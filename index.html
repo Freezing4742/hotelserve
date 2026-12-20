@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="si">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -282,7 +282,7 @@ function apply(l){
   document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='ru'?'?lang=ru':''));
 }
 document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>apply(b.dataset.l));
-(function(){ const p=new URLSearchParams(location.search).get('lang'); const n=(navigator.language||'en').slice(0,2).toLowerCase(); apply(p&&T[p]?p:(n==='ru'?'ru':n==='si'?'si':'en')); })();
+(function(){ const p=new URLSearchParams(location.search).get('lang'); const n=(navigator.language||'en').slice(0,2).toLowerCase(); apply(p&&T[p]?p:(n==='ru'?'ru':'si')); })();
 </script>
 </body>
 </html>
