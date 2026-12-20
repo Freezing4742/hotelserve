@@ -1124,7 +1124,7 @@ function wire(){
 
 // Владелец открывает приложения уже вошедшим: гость — по QR-ссылке комнаты, персонал — как Админ (логин/пароль из «Доступов»)
 function appBase(){ return location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,''); }
-function clientAppUrl(){ const slug=S._slug; if(!slug) return appBase()+'client.html'; const c=(S.clients||[]).find(x=>x&&x.login)||null; const login=c?c.login:('room-'+((S.rooms&&S.rooms[0])||'101')); const pwd=c?(c.pwd||''):'';
+function clientAppUrl(){ const slug=S._slug; if(!slug) return appBase()+'client.html'; const c=(S.clients||[]).find(x=>x&&x.login&&x.pwd)||null; if(!c) return appBase()+'client.html?hotel='+encodeURIComponent(slug); const login=c.login, pwd=c.pwd;
   try{ const k='hotelclient-v1'; const cs=JSON.parse(localStorage.getItem(k)||'{}'); if(!cs.lang){ cs.lang=(S.hotel&&S.hotel.lang)||S.adminLang||'en'; localStorage.setItem(k,JSON.stringify(cs)); } }catch(e){}
   return appBase()+'client.html?hotel='+encodeURIComponent(slug)+'&qr='+encodeURIComponent(btoa(unescape(encodeURIComponent(login+':'+pwd)))); }
 async function staffAppUrl(){ const slug=S._slug; const url=appBase()+'staff.html'+(slug?('?hotel='+encodeURIComponent(slug)):''); const a=S.admin||{};

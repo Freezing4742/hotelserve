@@ -89,6 +89,18 @@
       if (error) throw error;
       return data; // JSON без паролей, или null если нет такого отеля
     },
+    // Вход гостя: логин+пароль (или из QR) проверяет сервер → {token, room, name}
+    async guestLogin(slug, login, pwd) {
+      const { data, error } = await sb.rpc('guest_login', { p_slug: slug, p_login: login, p_pwd: pwd });
+      if (error) throw error;
+      return data;
+    },
+    // Заказ гостя — только по токену его сессии; номер комнаты сервер берёт из сессии
+    async placeOrderGuest(token, payload) {
+      const { data, error } = await sb.rpc('place_order_guest', { p_token: token, p_payload: payload });
+      if (error) throw error;
+      return data;
+    },
     async placeOrder(slug, payload) {
       const { data, error } = await sb.rpc('place_order', { p_slug: slug, p_payload: payload });
       if (error) throw error;
