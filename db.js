@@ -94,6 +94,11 @@
       if (error) throw error;
       return data;
     },
+    // Гость отменяет свой заказ (пока он «новый») — настоящая отмена на сервере, админ видит «отменён»
+    async cancelOrder(orderId) {
+      const { error } = await sb.rpc('cancel_order', { p_order: orderId });
+      if (error) throw error;
+    },
 
     // ——— Персонал (вход логин+PIN, увеличение 2) и статус заказа для гостя ———
     async staffLogin(slug, login, pwd) {

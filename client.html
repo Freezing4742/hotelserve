@@ -530,7 +530,7 @@ function wire(){
   const sc=document.getElementById('c_scan'); if(sc) sc.onclick=openScanner;
   document.querySelectorAll('[data-msg]').forEach(x=>x.onclick=()=>{ document.querySelectorAll('[data-msg]').forEach(y=>y.classList.remove('on')); x.classList.add('on'); });
   const xs=document.getElementById('x_send'); if(xs) xs.onclick=()=>{ const nm=(document.getElementById('x_name')||{}).value||L('extHead'); const phone=(document.getElementById('x_phone')||{}).value||''; if(!phone){ toast(L('tExtPhone')); return; } addOrder({name:nm+' ('+L('secExt')+')',price:'0',emoji:'🚕',cat:'сторонние',phone:phone}); go('home'); toast(L('tExtSent')); };
-  document.querySelectorAll('[data-cancel]').forEach(x=>x.onclick=()=>{ const id=+x.dataset.cancel; osave(orders().filter(o=>!(o.room===ROOM&&o.id===id))); toast(L('tCancel')); render(); });
+  document.querySelectorAll('[data-cancel]').forEach(x=>x.onclick=()=>{ const id=+x.dataset.cancel; const it=orders().find(o=>o.room===ROOM&&o.id===id); if(it&&it.srvId&&window.DB&&DB.cancelOrder){ DB.cancelOrder(it.srvId).catch(e=>console.error('[cancel]',e)); } osave(orders().filter(o=>!(o.room===ROOM&&o.id===id))); toast(L('tCancel')); render(); });
   const ftog=document.getElementById('faqtoggle'); if(ftog) ftog.onclick=()=>{ faqShow=!faqShow; if(!faqShow) openFaq=-1; render(); };
   document.querySelectorAll('[data-faq]').forEach(x=>x.onclick=()=>{ const i=+x.dataset.faq; openFaq = openFaq===i?-1:i; render(); });
 }

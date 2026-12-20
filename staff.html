@@ -37,6 +37,17 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:
 .chip{border:1.5px solid #cfe0b8;background:#fff;color:#2F4A33;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
 .tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;align-self:flex-start}
 .t-acc{background:#E3EFFB;color:#1B5FA8}.t-done{background:#E3F5EC;color:#11663F}
+.t-canc{background:#FBE4E4;color:#B23A3A}.t-new{background:#FFF4E0;color:#9A6B00}
+.jsum{margin:8px 16px;padding:10px 13px;background:#F3F7F3;border-radius:12px;font-size:13px;color:#33503A}
+.jsum b{color:#15592F}.jext{background:#FFF6EA}.jhint{opacity:.7;font-size:11.5px}
+.jlist{padding:2px 12px 18px}
+.jrow{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid #ECEFEC;font-size:13px}
+.jrow .jt{width:82px;flex:none;color:#7A8C7D;font-size:11.5px;font-weight:700;line-height:1.3}
+.jrow .jmain{flex:1;min-width:0;line-height:1.35}
+.jcat{font-size:11px;color:#6E8A72;font-weight:700}
+.jprov{color:#B26A00;font-weight:700}
+.jright{flex:none;text-align:right}.jright .pr{font-weight:800;color:#15592F;font-size:13px}
+.jrow.jcanc{opacity:.6}.jrow.jcanc .jmain b{text-decoration:line-through}
 .cat{font-size:11px;font-weight:800;color:#8a6d2b;background:#F6ECCF;border-radius:999px;padding:2px 9px}
 .empty{text-align:center;color:#8a9778;font-weight:600;padding:30px 0}
 .err{color:#C0392B;font-weight:700;font-size:13px;display:none}
@@ -150,16 +161,18 @@ function render(){
   let body;
   if(tab==='долги' && isRec){
     body=debtsView(visible);
+  } else if(tab==='журнал' && role==='Админ'){
+    body=journalView();
   } else {
-    let list=visible;
-    if(isRec && tab!=='all') list=visible.filter(o=>(o.cat||'отель')===tab);
+    let list=visible.filter(o=>o.status!=='cancelled');
+    if(isRec && tab!=='all') list=list.filter(o=>(o.cat||'отель')===tab);
     body=list.length ? list.map(cardFor).join('') : '<div class="empty">Заявок для вас пока нет.<br>Как гость закажет — появится здесь.</div>';
   }
 
   let tabsHtml='';
   if(isRec){
     const t=(k,l)=>`<button class="tb${tab===k?' on':''}" data-tab="${k}">${l}</button>`;
-    tabsHtml=`<div class="tabs">${t('all','Все')}${t('отель','Отель')}${t('ресторан','Ресторан')}${t('сторонние','Сторонние')}${t('долги','Долги')}</div>`;
+    tabsHtml=`<div class="tabs">${t('all','Все')}${t('отель','Отель')}${t('ресторан','Ресторан')}${t('сторонние','Сторонние')}${t('долги','Долги')}${role==='Админ'?t('журнал','Журнал'):''}</div>`;
   }
   ph.innerHTML=`<div class="ab">${leaf}<div style="flex:1;min-width:0"><small>Персонал · ${esc(hotelName())}</small><b>${esc(auth.name||role)}</b></div><button class="logout" id="logout">Выход</button></div>
     <div class="rolebar">Роль: <b>${esc(role)}</b>${isRec?' · видит все заявки':' · только свои заявки'}</div>
@@ -174,6 +187,23 @@ function debtsView(visible){
   if(!rooms.length) return '<div class="empty">Долгов нет.</div>';
   return rooms.map(r=>`<div class="card"><div class="row"><span class="rm">комната ${esc(r)}</span><div class="pr">${byRoom[r].toLocaleString('ru')} LKR</div></div><button class="btn ba" data-pay="${esc(r)}">Погасить (наличными)</button></div>`).join('');
 }
+function statusLabel(s){ return s==='new'?'новый':s==='accepted'?'принят':s==='done'?'оказан':s==='cancelled'?'отменён':s; }
+function statusCls(s){ return s==='done'?'t-done':s==='accepted'?'t-acc':s==='cancelled'?'t-canc':'t-new'; }
+function jnum(p){ return parseInt(String(p).replace(/\D/g,''))||0; }
+/* Журнал (только админ): настоящая история всех заказов с сервера — комната, услуга, категория, сумма, статус, время */
+function journalView(){
+  const all=orders().slice().sort((a,b)=>b.ts-a.ts);
+  if(!all.length) return '<div class="empty">История пуста — заказов ещё не было.</div>';
+  const fmt=ts=>{ try{ return new Date(ts).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
+  const prov=(cfg().ext&&(cfg().ext.name||cfg().ext.code))||'не указан';
+  const ext=all.filter(o=>(o.cat||'отель')==='сторонние' && o.status!=='cancelled');
+  const extSum=ext.reduce((n,o)=>n+jnum(o.price),0);
+  const canc=all.filter(o=>o.status==='cancelled').length;
+  let summary=`<div class="jsum">Всего заказов: <b>${all.length}</b> · отменено: <b>${canc}</b></div>`;
+  if(ext.length) summary+=`<div class="jsum jext">Сторонние (исполнитель «${esc(prov)}»): <b>${ext.length}</b> шт · на сумму <b>${extSum.toLocaleString('ru')} LKR</b> <span class="jhint">— для сверки откатов</span></div>`;
+  const rows=all.map(o=>`<div class="jrow${o.status==='cancelled'?' jcanc':''}"><div class="jt">${fmt(o.ts)}</div><div class="jmain"><b>${esc(o.name)}</b> <span class="jcat">${esc(CATLABEL[o.cat||'отель']||'Услуга')}</span><br><span class="rm">комната ${esc(o.room)}</span>${(o.cat||'отель')==='сторонние'?` · <span class="jprov">→ ${esc(prov)}</span>`:''}</div><div class="jright"><div class="pr">${esc(o.price)} LKR</div><span class="tag ${statusCls(o.status)}">${statusLabel(o.status)}</span></div></div>`).join('');
+  return summary+'<div class="jlist">'+rows+'</div>';
+}
 function cardFor(o){
   const head=`<div class="row"><div class="th">${svg(o.icon||'food')}</div><div style="min-width:0;flex:1"><div class="nm">${esc(o.name)}</div><span class="rm">комната ${esc(o.room)}</span></div><div class="pr">${esc(o.price)} LKR</div></div><div><span class="cat">${esc(CATLABEL[o.cat||'отель']||'Услуга')} → ${esc(routedRole(o))}</span></div>`;
   if(o.status==='new'){
@@ -181,6 +211,9 @@ function cardFor(o){
   }
   if(o.status==='accepted'){
     return `<div class="card">${head}<span class="tag t-acc">принято · ${esc(o.offer||'')}</span><button class="btn bp" data-done="${o.id}">✓ Услуга оказана</button></div>`;
+  }
+  if(o.status==='cancelled'){
+    return `<div class="card" style="opacity:.6">${head}<span class="tag t-canc">отменён гостем</span></div>`;
   }
   return `<div class="card" style="opacity:.75">${head}<span class="tag t-done">оказано ✓</span></div>`;
 }
