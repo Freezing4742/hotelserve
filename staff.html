@@ -57,8 +57,6 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:
 .toast{position:absolute;left:16px;right:16px;bottom:16px;background:#15351D;color:#fff;padding:13px 16px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center}
 .toast.show{opacity:1}
 </style>
-<script type="module">import { polyfillCountryFlagEmojis } from "https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/index.min.js"; polyfillCountryFlagEmojis();</script>
-<style>body,select,option,input,button{font-family:'Twemoji Country Flags',Manrope,system-ui,sans-serif}</style>
 </head>
 <body>
 <div class="ph" id="ph"></div>
@@ -224,9 +222,9 @@ function regionName(cc){ try{ return new Intl.DisplayNames(['ru'],{type:'region'
 // Страна хранится кодом ISO (RU) или строкой/объектом {code,name} — показываем флаг + название
 function countryLabel(v){
   if(!v) return '';
-  if(typeof v==='object'){ const code=String(v.code||v.iso||''); const name=String(v.name||''); if(/^[A-Za-z]{2}$/.test(code)) return flagOf(code)+' '+(name||regionName(code)); return name; }
+  if(typeof v==='object'){ const code=String(v.code||v.iso||''); const name=String(v.name||''); if(/^[A-Za-z]{2}$/.test(code)) return (name||regionName(code)); return name; }
   const t=String(v).trim();
-  if(/^[A-Za-z]{2}$/.test(t)) return flagOf(t)+' '+regionName(t);
+  if(/^[A-Za-z]{2}$/.test(t)) return regionName(t);
   return t;
 }
 function guestNote(room){

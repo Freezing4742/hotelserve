@@ -163,8 +163,6 @@
   .addph{width:80px;height:80px;border-radius:11px;border:2px dashed #c3b48f;background:#fff7e9;color:#b07e2d;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:800;gap:1px;cursor:pointer}.addph .p{font-size:24px}
   .langtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.langtabs b{font:inherit;font-weight:800;font-size:12px;padding:6px 10px;border-radius:9px;background:#eef1e4;color:#55663f;position:relative;cursor:pointer}.langtabs b.on{background:var(--forest);color:#fff}.langtabs b.full::after{content:'';position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--forest2);border:2px solid #fff}
 </style>
-<script type="module">import { polyfillCountryFlagEmojis } from "https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/index.min.js"; polyfillCountryFlagEmojis();</script>
-<style>body,select,option,input,button{font-family:'Twemoji Country Flags',var(--body,Manrope),system-ui,sans-serif}</style>
 </head>
 <body>
 <!-- ЛЕВОЕ СЕГМЕНТИРОВАННОЕ МЕНЮ (новый дизайн). Пункты -> вкладки движка через GO2TAB -->
@@ -630,7 +628,7 @@ function copyText(t, ok){ const fb=()=>{ try{ const ta=document.createElement('t
 // --- страны (полный список, названия на языке панели) ---
 const COUNTRY_CC="AD AE AF AG AI AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(' ');
 function countryFlag(c){ return String(c||'').toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt())); }
-function countryOptions(sel){ const loc=S.adminLang||'ru'; let rn=null; try{ rn=new Intl.DisplayNames([loc],{type:'region'}); }catch(e){} return `<option value="">${A('cl_country_ph')}</option>`+COUNTRY_CC.map(c=>({c,n:(rn&&rn.of(c))||c})).sort((a,b)=>a.n.localeCompare(b.n,loc)).map(o=>`<option value="${o.c}"${o.c===sel?' selected':''}>${countryFlag(o.c)} ${esc(o.n)}</option>`).join(''); }
+function countryOptions(sel){ const loc=S.adminLang||'ru'; let rn=null; try{ rn=new Intl.DisplayNames([loc],{type:'region'}); }catch(e){} return `<option value="">${A('cl_country_ph')}</option>`+COUNTRY_CC.map(c=>({c,n:(rn&&rn.of(c))||c})).sort((a,b)=>a.n.localeCompare(b.n,loc)).map(o=>`<option value="${o.c}"${o.c===sel?' selected':''}>${esc(o.n)}</option>`).join(''); }
 
 function tabHotel(){
   const h = S.hotel;
