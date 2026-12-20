@@ -93,11 +93,11 @@ const DEFAULT = {
     terms:'Приложение предоставляется бесплатно, на условиях «как есть». Индивидуальная техническая поддержка в рамках бесплатной версии не предоставляется. Для доработки под ваши задачи, интеграции с внешними системами или подключения эквайринга обращайтесь к сторонним специалистам либо направьте запрос на коммерческую версию по адресу info@digital-decision.eu.'
   }
 };
+let _pushT=null;
 let S = load();
 save();
 function load(){ try { const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(localStorage.getItem(KEY)||'{}')); if(o.aboutVer!==2){ o.about=JSON.parse(JSON.stringify(DEFAULT.about)); o.aboutVer=2; } if(o.staffVer!==3){ o.staff=JSON.parse(JSON.stringify(DEFAULT.staff)); o.admin=JSON.parse(JSON.stringify(DEFAULT.admin)); o.staffVer=3; } return o; } catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); } }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); pushCloud(); }
-let _pushT=null;
 function cloudConfig(){ const c=JSON.parse(JSON.stringify(S)); delete c._owner; delete c._hotelId; delete c._slug; return c; }
 function pushCloud(){ if(!window.DB||!S._owner) return; clearTimeout(_pushT); _pushT=setTimeout(async()=>{ try{ const r=await DB.saveHotel({id:S._hotelId,slug:S._slug,name:(S.hotel&&S.hotel.name)||"",config:cloudConfig()}); S._hotelId=r.id; S._slug=r.slug; localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.error("[cloud] save",e); } },800); }
 
