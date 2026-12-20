@@ -45,6 +45,27 @@ async function googleAccessToken(sa: { client_email: string; private_key: string
   return j.access_token as string;
 }
 
+// Правило маршрутизации по категории (зеркало staff.html): индекс правила по категории заказа.
+type Rule = { role?: string; roles?: string[]; channel?: string; channels?: string[] };
+function routedRule(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): Rule | null {
+  const r = (routing && routing.rules) || [];
+  const cat = (p.cat as string) || "отель";
+  const i = cat === "ресторан" ? 2 : cat === "завтрак" ? 1 : cat === "сторонние" ? 4 : 0;
+  return r[i] || null;
+}
+// Несколько ролей и несколько каналов на правило (старые правила: role/channel).
+function routedRoles(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): string[] {
+  if (p.role) return [String(p.role)];
+  const x = routedRule(p, routing);
+  const a = x ? ((x.roles && x.roles.length) ? x.roles : (x.role ? [x.role] : [])) : [];
+  return a.length ? a : ["Ресепшн"];
+}
+function routedChannels(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): string[] | null {
+  const x = routedRule(p, routing);
+  if (!x) return null;
+  if (x.channels && x.channels.length) return x.channels;
+  return null; // старое правило — прежнее поведение (все каналы)
+}
 // Куда маршрутизируется заказ (зеркало staff.html routedRole): по категории через routing.rules.
 function routedRole(p: Record<string, unknown>, routing: { rules?: { role?: string }[] } | undefined): string {
   if (p.role) return String(p.role);
@@ -118,8 +139,9 @@ Deno.serve(async (req) => {
     // (в) ВНЕШНИЙ исполнитель — заказ на его мессенджер: WhatsApp (главный) + Telegram (запасной).
     // Исполнитель никуда не вступает: WhatsApp — на его номер; Telegram — по коду (нажал «Старт» у бота).
     try {
-      const role = routedRole(p, hotel.config?.routing);
-      if (role === "Внешний исполнитель") {
+      const roles = routedRoles(p, hotel.config?.routing);
+      const chs = routedChannels(p, hotel.config?.routing);
+      if (roles.includes("Внешний исполнитель")) {
         const ext = (hotel.config?.ext || {}) as { phone?: string; code?: string };
         const phone = (p.contractorPhone as string) || ext.phone;
         const code = (p.contractorCode as string) || ext.code;
@@ -131,7 +153,8 @@ Deno.serve(async (req) => {
         try {
           const WT = Deno.env.get("WHATSAPP_TOKEN");
           const WP = Deno.env.get("WHATSAPP_PHONE_ID");
-          if (WT && WP && phone) {
+          if (chs && !chs.includes("whatsapp")) ext_res.whatsapp = "skip (канал выключен в маршрутизации)";
+          else if (WT && WP && phone) {
             const to = String(phone).replace(/[^\d]/g, "");
             const wr = await fetch(`https://graph.facebook.com/v21.0/${WP}/messages`, {
               method: "POST",
@@ -145,7 +168,8 @@ Deno.serve(async (req) => {
         // Telegram — запасной канал: по коду исполнителя через общий бот.
         try {
           const bot = Deno.env.get("TELEGRAM_BOT_TOKEN");
-          if (bot && code) {
+          if (chs && !chs.includes("telegram")) ext_res.telegram = "skip (канал выключен в маршрутизации)";
+          else if (bot && code) {
             const c = (await (await fetch(
               `${SB}/rest/v1/contractors?code=eq.${encodeURIComponent(String(code).toUpperCase())}&select=tg_chat_id`,
               { headers: h },
@@ -168,9 +192,10 @@ Deno.serve(async (req) => {
     // (г) ПЕРСОНАЛЬНЫЙ Telegram штатного сотрудника — только ЕГО заказы (по его роли), индивидуально по галочке.
     try {
       const bot = Deno.env.get("TELEGRAM_BOT_TOKEN");
-      const role = routedRole(p, hotel.config?.routing);
+      const roles = routedRoles(p, hotel.config?.routing);
+      const chs = routedChannels(p, hotel.config?.routing);
       const staffCfg = (hotel.config?.staff || []) as { role?: string; name?: string; tg?: string; tgOn?: boolean }[];
-      const targets = staffCfg.filter((s) => s.tg && s.tgOn && s.role === role);
+      const targets = (chs && !chs.includes("telegram")) ? [] : staffCfg.filter((s) => s.tg && s.tgOn && roles.includes(String(s.role)));
       if (bot && targets.length) {
         const detail = `🔔 Новый заказ · ${hotel.name || "HotelServe"}\n${text}` + (p.room ? `\nКомната ${p.room}` : "");
         const sres: Record<string, unknown> = {};

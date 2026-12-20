@@ -69,7 +69,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:
 <script src="firebase-config.js"></script>
 <script src="db.js"></script>
 <script>
-const CFG='hotelcfg-v1', ORD='hotelorders-v1', STF='hotelstaff-v1';
+const CFG='hotelpub-v1', /* отдельно от кабинета (hotelcfg-v1) */ ORD='hotelorders-v1', STF='hotelstaff-v1';
 function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
 let _srv=null, _orders=null, _pollT=null;
 function orders(){ if(_orders) return _orders; try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
@@ -97,6 +97,16 @@ function accounts(){
   (c.staff||[]).forEach(s=>{ if(s.login) out.push({login:s.login, pwd:s.pwd, role:s.role, name:s.name}); });
   return out;
 }
+function routedRoles(o){
+  if(o.role) return [o.role];
+  const r=(cfg().routing && cfg().routing.rules) || [];
+  const byIdx=i=>{ const x=r[i]; if(!x) return ['Ресепшн']; const a=(Array.isArray(x.roles)&&x.roles.length)?x.roles:(x.role?[x.role]:[]); return a.length?a:['Ресепшн']; };
+  const cat=o.cat||'отель';
+  if(cat==='ресторан') return byIdx(2);
+  if(cat==='завтрак')  return byIdx(1);
+  if(cat==='сторонние')return byIdx(4);
+  return byIdx(0);
+}
 function routedRole(o){
   if(o.role) return o.role;
   const r=(cfg().routing && cfg().routing.rules) || [];
@@ -111,7 +121,7 @@ function canSee(role,o){
   if(role==='Админ') return true;
   const recAll = !cfg().routing || cfg().routing.receptionAll!==false;
   if(role==='Ресепшн' && recAll) return true;
-  return routedRole(o)===role;
+  return routedRoles(o).includes(role);
 }
 
 /* ---- вход ---- */

@@ -134,7 +134,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#1b1d29;background:
 <script src="db.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
-const CFG='hotelcfg-v1', CLI='hotelclient-v1', ORD='hotelorders-v1';
+const CFG='hotelpub-v1', /* отдельно от кабинета (hotelcfg-v1), чтобы публичный конфиг не перетирал конфиг владельца */ CLI='hotelclient-v1', ORD='hotelorders-v1';
 let ROOM=(function(){ try{ return (JSON.parse(localStorage.getItem(CLI)||'{}').room)||'201'; }catch(e){ return '201'; } })();
 let _pubcfg=null;
 function cfg(){ if(_pubcfg) return _pubcfg; try{ return JSON.parse(localStorage.getItem(CFG)||'{}'); }catch(e){ return {}; } }
