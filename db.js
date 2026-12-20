@@ -1,0 +1,111 @@
+// db.js — слой данных HotelServe поверх Supabase.
+// Один общий бэкенд на все отели; тенанты различаются по slug. Изоляция — RLS на сервере.
+// Ключи здесь ПУБЛИЧНЫЕ (anon/publishable) — безопасны в браузере. Секреты (service_role, пароль БД) тут НЕ используются никогда.
+//
+// Подключение в HTML (перед этим файлом):
+//   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+//   <script src="supabase-config.js"></script>   // задаёт SUPABASE_URL, SUPABASE_KEY
+//   <script src="db.js"></script>
+//
+// Схема: см. supabase/migrations/0001_init.sql
+//   hotels(id, owner, slug, name, config jsonb)  — RLS: владелец видит/правит только свой
+//   orders(id, hotel_id, payload, status)        — RLS: владелец; гость — только через RPC
+//   RPC get_hotel_public(p_slug) — публичный конфиг БЕЗ паролей (config минус admin/staff)
+//   RPC place_order(p_slug, p_payload) — гость кладёт заказ без входа
+//   realtime: публикация supabase_realtime на orders
+
+/* global supabase, SUPABASE_URL, SUPABASE_KEY */
+(function (global) {
+  'use strict';
+
+  if (!global.supabase || !global.supabase.createClient) {
+    console.error('[db] supabase-js не загружен — подключите CDN до db.js');
+    return;
+  }
+  if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') {
+    console.error('[db] нет supabase-config.js (SUPABASE_URL / SUPABASE_KEY)');
+    return;
+  }
+
+  const sb = global.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true }
+  });
+
+  // slug из адреса: ?hotel=sunrise  (позже добавим поддомены)
+  function slugFromUrl() {
+    const m = location.search.match(/[?&]hotel=([a-z0-9-]+)/i);
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  const DB = {
+    sb,
+    slugFromUrl,
+
+    // ——— Владелец отеля (аккаунт в Supabase Auth, email+пароль) ———
+    // Регистрация открыта (гео-IP LK ограничивает её на уровне Netlify Edge — отдельно).
+    // Подтверждение почты включено: после signUp придёт письмо, вход — после подтверждения.
+    async registerOwner(email, password) {
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      return data; // data.user создан; если нужна верификация — data.session == null
+    },
+    async loginOwner(email, password) {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return data;
+    },
+    async logoutOwner() {
+      const { error } = await sb.auth.signOut();
+      if (error) throw error;
+    },
+    async currentOwner() {
+      const { data } = await sb.auth.getUser();
+      return data ? data.user : null;
+    },
+    onAuth(cb) {
+      return sb.auth.onAuthStateChange((_e, session) => cb(session ? session.user : null));
+    },
+
+    // ——— Отель-тенант владельца (RLS пускает только к своему) ———
+    async myHotel() {
+      const { data, error } = await sb.from('hotels').select('*').limit(1).maybeSingle();
+      if (error) throw error;
+      return data; // null, если у владельца ещё нет отеля
+    },
+    // Создать/обновить свой отель. slug уникален; config — весь объект конструктора (вкл. admin/staff).
+    async saveHotel({ id, slug, name, config }) {
+      const owner = await this.currentOwner();
+      if (!owner) throw new Error('нужен вход владельца');
+      const row = { owner: owner.id, slug, name, config };
+      if (id) row.id = id;
+      const { data, error } = await sb.from('hotels').upsert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+
+    // ——— Гость (публично, без входа) ———
+    async getHotelPublic(slug) {
+      const { data, error } = await sb.rpc('get_hotel_public', { p_slug: slug });
+      if (error) throw error;
+      return data; // JSON без паролей, или null если нет такого отеля
+    },
+    async placeOrder(slug, payload) {
+      const { data, error } = await sb.rpc('place_order', { p_slug: slug, p_payload: payload });
+      if (error) throw error;
+      return data;
+    },
+
+    // ——— Realtime заказов (для персонала/админа своего отеля) ———
+    subscribeOrders(hotelId, onChange) {
+      const ch = sb
+        .channel('orders-' + hotelId)
+        .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'orders', filter: 'hotel_id=eq.' + hotelId },
+          (payload) => onChange(payload))
+        .subscribe();
+      return () => sb.removeChannel(ch); // функция отписки
+    }
+  };
+
+  global.DB = DB;
+})(window);
