@@ -281,7 +281,7 @@ const T={
 function apply(l){
   document.documentElement.lang=l;
   if(T[l].docTitle) document.title=T[l].docTitle;
-  document.querySelectorAll('.gph img').forEach(i=>{ i.src=i.getAttribute('src').replace(/\/img\/(en\/)?/, l==='en'?'/img/en/':'/img/'); });
+  document.querySelectorAll('.gph img').forEach(i=>{ i.src=i.getAttribute('src').replace(/\/img\/((en|ru)\/)?/, (l==='en'||l==='ru')?'/img/'+l+'/':'/img/'); });
   document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.getAttribute('data-t'); if(T[l][k]!==undefined) el.textContent=T[l][k]; });
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
   document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='si'?'':'?lang='+l));
