@@ -55,7 +55,7 @@
   .about{max-width:640px;margin:0 auto;background:#fff;border:1px solid #e3e8cd;border-radius:14px;padding:2px 18px}
   .about summary{cursor:pointer;font-weight:800;color:#15592F;font-size:14.5px;padding:13px 0;list-style:none}
   .about summary::-webkit-details-marker{display:none}
-  .about summary:before{content:'\2139  '}
+  .about summary:before{content:'\2139\FE0F  '}
   .aboutbody{padding:2px 0 14px}
   .aboutbody p{margin:0 0 8px;font-size:14px;color:#55693F;line-height:1.5}
   .amut{color:#7E8068;font-weight:600}
@@ -220,6 +220,7 @@ const T={
   chP:"HotelService не задуман как бизнес. Это открытый проект: его код свободно доступен по лицензии Apache 2.0. Наша цель — чтобы небольшой гестхаус, вилла или семейный отель в Шри-Ланке обслуживали гостей на уровне больших сетей.",
   ctaH:'Готовы попробовать?', btnReg2:'Зарегистрировать отель →',
   aboutSum:'О проекте · кто за ним стоит',
+  docTitle:'HotelService — цифровой сервис для частных отелей',
   aboutWho:"Digital Decision JSC — компания по разработке ПО для компьютерной безопасности. HotelService — открытый проект для туристического сектора Шри-Ланки, распространяется по лицензии Apache 2.0.",
   aboutContact:'Сайт digital-decision.eu · info@digital-decision.eu',
   foot:"HotelService · открытый проект для туристического сектора Шри-Ланки · Digital Decision JSC"
@@ -245,6 +246,7 @@ const T={
   chP:"HotelService is not meant to be a business. It is an open project: its code is freely available under the Apache 2.0 licence. Our goal is for a small guesthouse, villa or family hotel in Sri Lanka to serve guests at the level of the big chains.",
   ctaH:'Ready to try?', btnReg2:'Register your hotel →',
   aboutSum:'About the project · who is behind it',
+  docTitle:'HotelService — a digital service for private hotels',
   aboutWho:"Digital Decision JSC — a software company specialising in computer security. HotelService is an open project for Sri Lanka’s tourism sector, distributed under the Apache 2.0 licence.",
   aboutContact:'Website digital-decision.eu · info@digital-decision.eu',
   foot:"HotelService · an open project for Sri Lanka’s tourism sector · Digital Decision JSC"
@@ -269,7 +271,8 @@ const T={
   chH:"විවෘත ව්‍යාපෘතියක්",
   chP:"HotelService ව්‍යාපාරයක් ලෙස සැලසුම් කර නැත. මෙය විවෘත ව්‍යාපෘතියකි: එහි කේතය Apache 2.0 බලපත්‍රය යටතේ නිදහසේ ලබා ගත හැක. ශ්‍රී ලංකාවේ කුඩා ආගන්තුක නිවාසයක්, විලාවක් හෝ පවුල් හෝටලයක් විශාල ජාලවල මට්ටමින් අමුත්තන්ට සේවය කිරීම අපගේ ඉලක්කයයි.",
   ctaH:'උත්සාහ කිරීමට සූදානම්ද?', btnReg2:'ඔබේ හෝටලය ලියාපදිංචි කරන්න →',
-  aboutSum:'ව්‍යාපෘතිය ග෠ · පිටුපස සිටින්නේ කවුද',
+  docTitle:'HotelService — පෞද්ගලික හෝටල් සඳහා ඩිජිටල් සේවාව',
+  aboutSum:'ව්‍යාපෘතිය ගැන · පිටුපස සිටින්නේ කවුද',
   aboutWho:"Digital Decision JSC — පරිගණක ආරක්ෂණ මෘදුකාංග සංවර්ධන සමාගමකි. HotelService යනු ශ්‍රී ලංකාවේ සංචාරක අංශය සඳහා වූ විවෘත ව්‍යාපෘතියකි, Apache 2.0 බලපත්‍රය යටතේ බෙදා හරිනු ලැබේ.",
   aboutContact:'වෙබ් අඩවිය digital-decision.eu · info@digital-decision.eu',
   foot:"HotelService · ශ්‍රී ලංකාවේ සංචාරක අංශය සඳහා විවෘත ව්‍යාපෘතියක් · Digital Decision JSC"
@@ -277,6 +280,8 @@ const T={
 };
 function apply(l){
   document.documentElement.lang=l;
+  if(T[l].docTitle) document.title=T[l].docTitle;
+  document.querySelectorAll('.gph img').forEach(i=>{ i.src=i.getAttribute('src').replace(/\/img\/(en\/)?/, l==='en'?'/img/en/':'/img/'); });
   document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.getAttribute('data-t'); if(T[l][k]!==undefined) el.textContent=T[l][k]; });
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
   document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='si'?'':'?lang='+l));
