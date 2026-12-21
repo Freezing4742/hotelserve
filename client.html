@@ -419,7 +419,21 @@ function guestName(){ return String(cstate().gname||'').trim(); }
 function guestSub(){ const n=guestName(); return (n?n:hotelName())+' · '+L('roomN')+' '+ROOM; }
 function hotelName(){ return (cfg().hotel && cfg().hotel.name) || 'Отель'; }
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }
-function go(v){ view=v; render(); }
+// Системная кнопка/жест «назад» телефона работает как «←» внутри приложения (раньше уводила со страницы — чёрный экран)
+const DEEP={cat:1,orders:1,detail:2};
+let _ovPushed=false, _skipPop=false;
+function go(v){ const from=view; view=v; if((DEEP[v]||0)>(DEEP[from]||0)){ try{ history.pushState({hs:v},''); }catch(e){} } render(); }
+function backTarget(v){ return v==='detail'?'cat':v==='cat'?'home':v==='login'?'howto':v==='howto'?'intro':'home'; }
+function backStep(){ view=backTarget(view); render(); }
+function overlayOpen(){ return !!(debtOpen||aboutOpen||langOpen); }
+function closeOverlays(){ debtOpen=false; aboutOpen=false; langOpen=false; langMore=false; }
+window.addEventListener('popstate',()=>{
+  if(_skipPop){ _skipPop=false; return; }
+  if(overlayOpen()){ _ovPushed=false; closeOverlays(); render(); return; }
+  _ovPushed=false;
+  if(view==='home'||view==='intro'||view==='login'){ render(); return; }
+  backStep();
+});
 function greeting(){ const h=new Date().getHours(); if(h<12)return L('gm'); if(h<18)return L('gd'); return L('ge'); }
 
 function render(){
@@ -439,6 +453,9 @@ function render(){
   if(home) notifyDone();
   wire();
   setManifest();
+  // открытое окно (счёт, «о приложении», язык) — отдельный шаг истории, чтобы «назад» его закрывал
+  if(overlayOpen()&&!_ovPushed){ try{ history.pushState({hs:'ov'},''); _ovPushed=true; }catch(e){} }
+  else if(!overlayOpen()&&_ovPushed){ _ovPushed=false; _skipPop=true; try{ history.back(); }catch(e){ _skipPop=false; } }
 }
 // Три крупных языка: выбранный/предложенный, English, සිංහල (затем по порядку), остальные — в «Ещё N языков»
 function langSplit(first){
@@ -722,7 +739,7 @@ function notifyDone(){
 }
 function addOrder(o){ const rec=Object.assign({id:Date.now()+Math.floor(Math.random()*1000),room:ROOM,cat:'отель',status:'new',offer:'',ts:Date.now()},o); const a=orders(); a.push(rec); osave(a); try{ const slug=window.DB&&DB.slugFromUrl(); const tk=cstate().gtoken; if(slug&&tk) DB.placeOrderGuest(tk, rec).then(id=>{ setTimeout(loadMyOrders,300); const arr=orders(); const it=arr.find(x=>x.id===rec.id); if(it){ it.srvId=id; osave(arr); } }).catch(e=>console.error('[order]',e)); }catch(e){} }
 function wire(){
-  const b=document.getElementById('back'); if(b) b.onclick=()=>{ if(view==='detail') go('cat'); else if(view==='cat') go('home'); else if(view==='login') go('howto'); else if(view==='howto') go('intro'); else go('home'); };
+  const b=document.getElementById('back'); if(b) b.onclick=()=>{ const st=history.state; if(st&&st.hs&&st.hs===view&&DEEP[view]) history.back(); else backStep(); };
   const lng=document.getElementById('lng'); if(lng) lng.onclick=()=>{ langOpen=true; render(); };
   document.querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>{ setLang(x.dataset.pl); langOpen=false; langMore=false; render(); });
   // Стартовый экран: выбор запоминается; пришли по QR — сразу вход по QR, иначе обычный поток (установка → вход)
@@ -732,7 +749,7 @@ function wire(){
   if(gal&&gd){ const dots=gd.querySelectorAll('i'); gal.addEventListener('scroll',()=>{ const w=gal.clientWidth||1; const k=Math.min(dots.length-1,Math.round(Math.abs(gal.scrollLeft)/w)); dots.forEach((d,j)=>d.classList.toggle('on',j===k)); },{passive:true}); }
   const wal=document.getElementById('wallet'); if(wal) wal.onclick=()=>{ debtOpen=true; render(); };
   const abo=document.getElementById('aboutopen'); if(abo) abo.onclick=()=>{ aboutOpen=true; render(); };
-  document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>{ debtOpen=false; aboutOpen=false; langOpen=false; langMore=false; render(); });
+  document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>{ if(_ovPushed){ history.back(); } else { closeOverlays(); render(); } });
   const sh=document.getElementById('sheet'); if(sh) sh.onclick=e=>e.stopPropagation();
   document.querySelectorAll('[data-sec]').forEach(x=>x.onclick=()=>{ sec=x.dataset.sec; go('cat'); });
   document.querySelectorAll('[data-detail]').forEach(x=>x.onclick=()=>{ sel=+x.dataset.detail; detSec=sec; go('detail'); });
