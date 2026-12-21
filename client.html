@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>HotelService — гость</title>
+<title>HotelService</title>
+<script>/* язык документа — сразу, до отрисовки: иначе Chrome видит lang=ru и предлагает «перевести с русского» */
+(function(){ try{ var A=['si','es','fr','ru','en','de','ar','zh','ja'], c=JSON.parse(localStorage.getItem('hotelclient-v1')||'{}'), l=c.lang||(navigator.language||'en').slice(0,2).toLowerCase(); document.documentElement.lang=A.indexOf(l)>=0?l:'en'; }catch(e){ document.documentElement.lang='en'; } })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#16A05C">
