@@ -1,0 +1,218 @@
+{
+ "services.0.name": {
+  "en": "Room cleaning",
+  "ta": "அறையைச் சுத்தம் செய்தல்"
+ },
+ "services.0.short": {
+  "en": "Extra cleaning at a time that suits you",
+  "ta": "உங்களுக்கு வசதியான நேரத்தில் கூடுதல் சுத்தம்"
+ },
+ "services.0.long": {
+  "en": "Daily housekeeping is included. Need an extra clean, fresh towels or a tidy-up after the beach? Choose a time and our housekeeper will come by.",
+  "ta": "தினசரி அறைப் பராமரிப்பு உள்ளடங்கும். கூடுதல் சுத்தம், புதிய துவாய்கள், அல்லது கடற்கரையிலிருந்து திரும்பிய பின் அறையை ஒழுங்குபடுத்த வேண்டுமா? நேரத்தைத் தேர்ந்தெடுக்கவும் — எங்கள் அறைப் பராமரிப்பு ஊழியர் வருவார்."
+ },
+ "services.1.name": {
+  "en": "Airport transfer",
+  "ta": "விமான நிலையப் போக்குவரத்து"
+ },
+ "services.1.short": {
+  "en": "Private car to Bandaranaike Airport (CMB)",
+  "ta": "பண்டாரநாயக்க விமான நிலையத்துக்கு (CMB) தனிக் கார்"
+ },
+ "services.1.long": {
+  "en": "Air-conditioned car with an English-speaking driver, door to door via the Southern Expressway, about 2.5 hours. Up to 3 passengers with luggage; child seat on request.",
+  "ta": "ஆங்கிலம் பேசும் சாரதியுடன் குளிரூட்டப்பட்ட கார், தெற்கு அதிவேக நெடுஞ்சாலை வழியாக வாசலிலிருந்து வாசல் வரை, சுமார் 2.5 மணி நேரம். பயணப் பொதிகளுடன் 3 பயணிகள் வரை; கோரிக்கையின் பேரில் குழந்தை இருக்கை."
+ },
+ "services.2.name": {
+  "en": "Laundry",
+  "ta": "சலவை"
+ },
+ "services.2.short": {
+  "en": "Washed, ironed and back the same day",
+  "ta": "துவைத்து, இஸ்திரி செய்து அதே நாளில் திருப்பித் தருவோம்"
+ },
+ "services.2.long": {
+  "en": "Leave your clothes in the laundry bag in the wardrobe before 10:00 and get them back washed and ironed by 18:00. Price per bag (up to 5 kg); delicates and express service on request.",
+  "ta": "உங்கள் ஆடைகளை அலுமாரியில் உள்ள சலவைப் பையில் 10:00 மணிக்கு முன் வைக்கவும் — 18:00 மணிக்குள் துவைத்து, இஸ்திரி செய்து திருப்பித் தருவோம். விலை ஒரு பைக்கு (5 கிலோ வரை); மென்மையான ஆடைகளும் அவசர சேவையும் கோரிக்கையின் பேரில்."
+ },
+ "services.3.name": {
+  "en": "Spa massage",
+  "ta": "ஸ்பா மசாஜ்"
+ },
+ "services.3.short": {
+  "en": "60-minute full-body massage with warm herbal oils",
+  "ta": "சூடான மூலிகை எண்ணெய்களுடன் 60 நிமிட முழு உடல் மசாஜ்"
+ },
+ "services.3.long": {
+  "en": "A traditional Sri Lankan Ayurvedic massage by our certified therapist in the garden spa pavilion. Choose a time; please avoid heavy meals one hour before.",
+  "ta": "தோட்டத்திலுள்ள ஸ்பா மண்டபத்தில், சான்றளிக்கப்பட்ட எங்கள் சிகிச்சையாளர் வழங்கும் பாரம்பரிய இலங்கை ஆயுர்வேத மசாஜ். நேரத்தைத் தேர்ந்தெடுக்கவும்; மசாஜுக்கு ஒரு மணி நேரம் முன் கனமான உணவைத் தவிர்க்கவும்."
+ },
+ "services.4.name": {
+  "en": "Late check-out",
+  "ta": "தாமதமான புறப்பாடு"
+ },
+ "services.4.short": {
+  "en": "Keep your room until 18:00",
+  "ta": "18:00 வரை அறை உங்களுக்கே"
+ },
+ "services.4.long": {
+  "en": "Standard check-out is at 12:00. Stay in your room until 18:00 — perfect for an evening flight. Subject to availability; reception will confirm.",
+  "ta": "வழக்கமான புறப்பாடு 12:00 மணிக்கு. 18:00 வரை உங்கள் அறையில் தங்கலாம் — மாலை நேர விமானத்துக்கு மிகப் பொருத்தம். அறை கிடைப்பதைப் பொறுத்து; வரவேற்பில் உறுதிப்படுத்துவார்கள்."
+ },
+ "services.5.name": {
+  "en": "Day excursion",
+  "ta": "முழு நாள் சுற்றுலா"
+ },
+ "services.5.short": {
+  "en": "Sigiriya Rock or Ella & Nine Arch Bridge",
+  "ta": "சீகிரியா பாறை அல்லது எல்ல, ஒன்பது வளைவுப் பாலம்"
+ },
+ "services.5.long": {
+  "en": "Full-day private tour with an English-speaking driver-guide. Choose Sigiriya Rock Fortress or the hill country around Ella with the Nine Arch Bridge. Early pickup, packed breakfast and water included; entrance tickets are paid on site.",
+  "ta": "ஆங்கிலம் பேசும் சாரதி-வழிகாட்டியுடன் முழு நாள் தனிப்பட்ட சுற்றுலா. சீகிரியா பாறைக் கோட்டை, அல்லது ஒன்பது வளைவுப் பாலத்துடன் எல்லவைச் சுற்றியுள்ள மலைநாடு — விரும்பியதைத் தேர்ந்தெடுக்கவும். அதிகாலையில் ஹோட்டலிலிருந்து அழைத்துச் செல்லுதல், பொதி செய்த காலை உணவு, குடிநீர் உள்ளடங்கும்; நுழைவுச் சீட்டுகளுக்கு அங்கேயே பணம் செலுத்த வேண்டும்."
+ },
+ "rest.0.name": {
+  "en": "Rice & curry",
+  "ta": "சோறும் கறியும்"
+ },
+ "rest.0.desc": {
+  "en": "Red rice with chicken curry, dhal and four vegetable curries, papadam and pol sambol",
+  "ta": "கோழிக் கறி, பருப்பு, நான்கு வகை மரக்கறிக் கறிகள், அப்பளம், தேங்காய்ச் சம்பலுடன் சிவப்பு அரிசிச் சோறு"
+ },
+ "rest.1.name": {
+  "en": "Chicken kottu",
+  "ta": "கோழிக் கொத்து ரொட்டி"
+ },
+ "rest.1.desc": {
+  "en": "Chopped godamba roti stir-fried on the griddle with chicken, egg, vegetables and spices, served with curry gravy",
+  "ta": "நறுக்கிய கோதம்ப ரொட்டியை கோழி இறைச்சி, முட்டை, மரக்கறிகள், மசாலாக்களுடன் சூடான இரும்புத் தட்டில் வதக்கித் தயாரித்தது; கறிக் குழம்புடன் பரிமாறப்படும்"
+ },
+ "rest.2.name": {
+  "en": "Egg hoppers (3 pcs)",
+  "ta": "முட்டை அப்பம் (3)"
+ },
+ "rest.2.desc": {
+  "en": "Crispy bowl-shaped rice and coconut pancakes with a soft egg, served with lunu miris and seeni sambol",
+  "ta": "அரிசி மாவும் தேங்காய்ப் பாலும் சேர்த்துச் செய்த, நடுவில் மென்மையான முட்டையுடன் கூடிய மொறுமொறுப்பான கிண்ண வடிவ அப்பம்; லுனுமிரிஸ், சீனிச் சம்பலுடன் பரிமாறப்படும்"
+ },
+ "rest.3.name": {
+  "en": "Catch of the day",
+  "ta": "இன்றைய புதிய மீன்"
+ },
+ "rest.3.desc": {
+  "en": "Fresh fish from the morning market, grilled on banana leaf and served with sour fish curry, vegetable curries and rice",
+  "ta": "காலைச் சந்தையிலிருந்து வந்த புதிய மீன், வாழை இலையில் வைத்துக் கிரில் செய்யப்பட்டு, புளி மீன் கறி, மரக்கறிக் கறிகள், சோற்றுடன் பரிமாறப்படும்"
+ },
+ "rest.4.name": {
+  "en": "Kithul treacle sundae",
+  "ta": "கித்துள் பாணி ஐஸ்கிரீம்"
+ },
+ "rest.4.desc": {
+  "en": "Vanilla ice cream with Sri Lankan kithul palm treacle and a crisp wafer; coconut panna cotta on request",
+  "ta": "இலங்கையின் கித்துள் பாணி ஊற்றிய வெனிலா ஐஸ்கிரீம், மொறுமொறுப்பான வெஃபர் பிஸ்கட்டுடன்; கோரிக்கையின் பேரில் தேங்காய் பன்னா கொட்டா"
+ },
+ "breakfast.0.name": {
+  "en": "Continental",
+  "ta": "கொண்டினென்டல்"
+ },
+ "breakfast.0.desc": {
+  "en": "Fresh pastries, toast, butter and jam, eggs any style, yoghurt, juice, coffee or tea",
+  "ta": "புதிதாகச் சுட்ட பேஸ்ட்ரிகள், டோஸ்ட், வெண்ணெய், ஜாம், விரும்பிய முறையில் முட்டை, யோகட், பழச்சாறு, கோப்பி அல்லது தேநீர்"
+ },
+ "breakfast.1.name": {
+  "en": "Sri Lankan",
+  "ta": "இலங்கைப் பாணி"
+ },
+ "breakfast.1.desc": {
+  "en": "Hoppers and string hoppers with dhal curry, coconut sambol and seeni sambol, fresh tropical fruit, Ceylon tea",
+  "ta": "பருப்புக் கறி, தேங்காய்ச் சம்பல், சீனிச் சம்பலுடன் அப்பம், இடியப்பம்; புதிய வெப்பமண்டலப் பழங்கள், சிலோன் தேநீர்"
+ },
+ "breakfast.2.name": {
+  "en": "Tropical & healthy",
+  "ta": "வெப்பமண்டல ஆரோக்கிய உணவு"
+ },
+ "breakfast.2.desc": {
+  "en": "Fresh fruit platter, granola with yoghurt and honey, avocado salad bowl, king coconut water, fresh juice",
+  "ta": "புதிய பழத் தட்டு, யோகட்டும் தேனும் சேர்த்த கிரனோலா, அவகாடோ சாலட் கிண்ணம், தம்பிலி இளநீர், புதிய பழச்சாறு"
+ },
+ "dinner.0.name": {
+  "en": "Sri Lankan curry night",
+  "ta": "இலங்கைக் கறி விருந்து"
+ },
+ "dinner.0.desc": {
+  "en": "Chicken or vegetable curry, red rice, dhal, three seasonal vegetable curries, papadam, pol sambol",
+  "ta": "கோழி அல்லது மரக்கறிக் கறி, சிவப்பு அரிசிச் சோறு, பருப்பு, பருவகால மரக்கறிகளில் மூன்று கறிகள், அப்பளம், தேங்காய்ச் சம்பல்"
+ },
+ "dinner.1.name": {
+  "en": "Seafood grill",
+  "ta": "கிரில் செய்த கடலுணவு"
+ },
+ "dinner.1.desc": {
+  "en": "Grilled tiger prawns and catch of the day with garlic butter, lime, garden salad and herb rice",
+  "ta": "கிரில் செய்த புலி இறால்களும் இன்றைய மீனும் — உள்ளி வெண்ணெய், தேசிக்காய், பச்சைச் சாலட், மூலிகைச் சோற்றுடன்"
+ },
+ "dinner.2.name": {
+  "en": "International menu",
+  "ta": "சர்வதேச உணவுப் பட்டியல்"
+ },
+ "dinner.2.desc": {
+  "en": "Pan-seared salmon or BBQ pork ribs, seasonal vegetables, potatoes, dessert of the day",
+  "ta": "தாச்சியில் வாட்டிய சால்மன் மீன் அல்லது பார்பிக்யூ பன்றி விலா இறைச்சி, பருவகால மரக்கறிகள், உருளைக்கிழங்கு, இன்றைய இனிப்பு"
+ },
+ "external.0.name": {
+  "en": "Galle Fort walking tour",
+  "ta": "காலி கோட்டை நடைச் சுற்றுலா"
+ },
+ "external.0.desc": {
+  "en": "Two-hour guided walk through the UNESCO-listed Dutch fort: ramparts, lighthouse, old churches and boutique streets. Licensed local guide; hotel pickup by tuk-tuk.",
+  "ta": "யுனெஸ்கோ பாரம்பரியப் பட்டியலில் உள்ள ஒல்லாந்தர் கோட்டையில் வழிகாட்டியுடன் இரண்டு மணி நேர நடை: கோட்டை மதில்கள், கலங்கரை விளக்கம், பழைய தேவாலயங்கள், சிறு கடைகள் நிறைந்த தெருக்கள். அனுமதிப்பத்திரம் பெற்ற உள்ளூர் வழிகாட்டி; ஹோட்டலிலிருந்து முச்சக்கர வண்டிப் போக்குவரத்து."
+ },
+ "external.1.name": {
+  "en": "Yala National Park safari",
+  "ta": "யால தேசியப் பூங்கா சஃபாரி"
+ },
+ "external.1.desc": {
+  "en": "Half-day jeep safari in Yala, home to the world’s highest density of leopards, plus elephants, crocodiles and peacocks. 04:00 pickup, park tickets included.",
+  "ta": "உலகிலேயே சிறுத்தைகள் மிக அடர்த்தியாக வாழும் யாலவில் அரை நாள் ஜீப் சஃபாரி; யானைகள், முதலைகள், மயில்களையும் காணலாம். அதிகாலை 04:00 மணிக்கு அழைத்துச் செல்லுதல், பூங்கா நுழைவுச் சீட்டுகள் உள்ளடங்கும்."
+ },
+ "external.2.name": {
+  "en": "Coastal taxi",
+  "ta": "கரையோர டாக்சி"
+ },
+ "external.2.desc": {
+  "en": "Tuk-tuk or car with a local driver along the south coast: Unawatuna, Galle, Mirissa, Hikkaduwa. Fixed fare for trips up to 10 km; book by phone or WhatsApp.",
+  "ta": "தென் கரையோரம் வழியாக உள்ளூர் சாரதியுடன் முச்சக்கர வண்டி அல்லது கார்: உனவட்டுன, காலி, மிரிஸ்ஸ, ஹிக்கடுவ. 10 கி.மீ வரையான பயணங்களுக்கு நிலையான கட்டணம்; தொலைபேசி அல்லது WhatsApp மூலம் முன்பதிவு செய்யுங்கள்."
+ },
+ "faq.0.q": {
+  "en": "Linen change",
+  "ta": "படுக்கை விரிப்பு மாற்றம்"
+ },
+ "faq.0.a": {
+  "en": "Bed linen is changed every 3 days and towels daily, or any time on request.",
+  "ta": "படுக்கை விரிப்புகள் 3 நாட்களுக்கு ஒருமுறையும், துவாய்கள் தினமும் மாற்றப்படும்; கோரிக்கையின் பேரில் எந்நேரத்திலும் மாற்றுவோம்."
+ },
+ "faq.1.q": {
+  "en": "Room cleaning",
+  "ta": "அறையைச் சுத்தம் செய்தல்"
+ },
+ "faq.1.a": {
+  "en": "Daily from 10:00 to 14:00. If the “Do not disturb” sign is on the door, we skip your room.",
+  "ta": "தினமும் 10:00 முதல் 14:00 வரை. கதவில் ‘தொந்தரவு செய்ய வேண்டாம்’ அட்டை இருந்தால், உங்கள் அறைக்குள் வரமாட்டோம்."
+ },
+ "faq.2.q": {
+  "en": "Check-in and check-out",
+  "ta": "வருகையும் புறப்பாடும்"
+ },
+ "faq.2.a": {
+  "en": "Check-in from 14:00, check-out until 12:00. Early check-in or late check-out — subject to availability.",
+  "ta": "வருகை 14:00 முதல், புறப்பாடு 12:00 வரை. முன்கூட்டிய வருகை அல்லது தாமதமான புறப்பாடு — அறை கிடைப்பதைப் பொறுத்து."
+ },
+ "faq.3.q": {
+  "en": "Pool and beach",
+  "ta": "நீச்சல் தடாகமும் கடற்கரையும்"
+ },
+ "faq.3.a": {
+  "en": "The pool is open 07:00–20:00; beach towels are at the pool bar. Swim only between the red-and-yellow flags — currents can be strong.",
+  "ta": "நீச்சல் தடாகம் 07:00–20:00 திறந்திருக்கும்; கடற்கரைத் துவாய்கள் தடாகப் பாரில் உள்ளன. சிவப்பு-மஞ்சள் கொடிகளுக்கு இடையில் மட்டும் நீந்தவும் — நீரோட்டங்கள் வலுவாக இருக்கலாம்."
+ }
+}

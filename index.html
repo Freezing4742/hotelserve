@@ -16,7 +16,8 @@
   .hdin{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px;max-width:1040px;margin:0 auto}
   .lg{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
   .leaf{width:24px;height:31px;color:#CDEBAE;flex:none}
-  .hdr{display:flex;align-items:center;gap:8px}
+  .hdr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  @media(max-width:400px){.lb{padding:7px 9px}}
   .lang{display:flex;gap:4px}
   .lb{border:0;border-radius:9px;padding:7px 11px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
   .lb.on{background:#F3C34B;color:#5a4410}
@@ -92,6 +93,7 @@
       <div class="lang">
         <button class="lb" data-l="en">EN</button>
         <button class="lb" data-l="si">සිං</button>
+        <button class="lb" data-l="ta">தமிழ்</button>
         <button class="lb" data-l="ru">РУ</button>
       </div>
       <a class="hlink" data-guide href="./intro-c930a2e6cc2b528a95975795d2d4c0a9/">📖 <span data-t="gNav">Инструкция</span></a>
@@ -276,18 +278,19 @@ const T={
   aboutWho:"Digital Decision JSC — පරිගණක ආරක්ෂණ මෘදුකාංග සංවර්ධන සමාගමකි. HotelService යනු ශ්‍රී ලංකාවේ සංචාරක අංශය සඳහා වූ විවෘත ව්‍යාපෘතියකි, Apache 2.0 බලපත්‍රය යටතේ බෙදා හරිනු ලැබේ.",
   aboutContact:'වෙබ් අඩවිය digital-decision.eu · info@digital-decision.eu',
   foot:"HotelService · ශ්‍රී ලංකාවේ සංචාරක අංශය සඳහා විවෘත ව්‍යාපෘතියක් · Digital Decision JSC"
- }
+ },
+ ta:{gNav:"கையேடு",gTag:"திரைக்காட்சிகளுடன் கையேடு",gH:"இது எப்படி இயங்குகிறது — படிப்படியாகப் பாருங்கள்",gP:"விருந்தினர் என்ன பார்க்கிறார், நிர்வாகப் பலகம் எப்படி இயங்குகிறது, உங்கள் ஹோட்டலை 12 படிகளில் எப்படித் தொடங்குவது.",gC1:"அறிமுகம்",gC2:"டெமோ ஹோட்டல்",gC3:"உங்கள் ஹோட்டல் · 12 படிகள்",gBtn:"கையேட்டைத் திற →",navReg:"நிர்வாகப் பலகம்",badge:"இலங்கைக்கான திறந்த திட்டம் · ஹோட்டல்கள், விருந்தினர் இல்லங்கள், வில்லாக்கள்",h1:"உங்கள் ஹோட்டலுக்கு ஒரு டிஜிட்டல் சேவை",lead:"விருந்தினர்கள் அறையிலிருந்தே சேவைகளை ஆர்டர் செய்கிறார்கள், ஒவ்வொரு கோரிக்கையும் ஊழியர்களுக்கு உடனே சென்றடைகிறது, வெளிச் சேவை வழங்குநர்களுக்கு Telegram-இல் கிடைக்கிறது. விலையுயர்ந்த அமைப்புகளும் வேண்டாம், செயலி நிறுவலும் வேண்டாம்.",btnReg:"ஹோட்டலைப் பதிவு செய் →",btnDemo:"விருந்தினர் பார்வையில் பாருங்கள்",btnDemoAdmin:"நிர்வாகப் பலகத்தைப் பாருங்கள் (டெமோ)",whatH:"இது என்ன",whatP:"HotelService என்பது இலங்கையில் ஹோட்டல்கள், விருந்தினர் இல்லங்கள், வில்லாக்களை நடத்தும் தனியார் உரிமையாளர்களுக்கான சேவை. பொதுவாகப் பெரிய ஹோட்டல் சங்கிலிகளுக்கு மட்டுமே கிடைக்கும் நவீன டிஜிட்டல் வசதிகளைச் சிறிய ஹோட்டல்களுக்கும் நாங்கள் வழங்குகிறோம்.",howH:"இது எப்படி இயங்குகிறது",howP:"மூன்று பங்குகள், ஒரே பொதுச் சேவை — எதையும் நிறுவத் தேவையில்லை.",c1h:"விருந்தினர்",c1p:"அறையில் உள்ள QR குறியீட்டை ஸ்கேன் செய்து சேவைகள், உணவு, போக்குவரத்தை ஆர்டர் செய்கிறார். உள்நுழைவு தேவையில்லை, தனது சொந்த மொழியிலேயே.",c2h:"ஊழியர்கள்",c2p:"கோரிக்கைகளை உடனுக்குடன் பார்த்து, பதிலளித்து, முடிந்ததாகக் குறிக்கிறார்கள். ஒவ்வொரு பிரிவுக்கும் தனிப் பங்கு.",c3h:"வெளிச் சேவை வழங்குநர்கள்",c3p:"போக்குவரத்து, வழிகாட்டி, வைத்தியர் — ஒரு குறியீட்டின் மூலம் Telegram-இல் ஆர்டர்களைப் பெறுகிறார்கள். செயலிகளோ குழுக்களோ தேவையில்லை.",setH:"உங்கள் ஹோட்டலை எப்படி இணைப்பது",setP:"சில நிமிடங்களே ஆகும் — எல்லாவற்றையும் நிர்வாகப் பலகத்தில் நீங்களே செய்யலாம்.",s1h:"கணக்கை உருவாக்குங்கள்",s1p:"நிர்வாகப் பலகத்தைத் திறந்து, மின்னஞ்சலும் கடவுச்சொல்லும் கொண்டு உரிமையாளர் கணக்கை உருவாக்குங்கள்.",s2h:"உங்கள் ஹோட்டலை அமையுங்கள்",s2p:"சேவைகள், அறைகள், ஊழியர்கள், உணவுப் பட்டியல் — எளிய கருவியில், நிரலாளர் இல்லாமலேயே.",s3h:"QR குறியீடுகளையும் இணைப்புகளையும் பெறுங்கள்",s3p:"‘அணுகல்’ தாவலில் — அறைகளுக்கான தயார் QR அட்டைகளும் ஊழியர்களுக்கான இணைப்புகளும்.",s4h:"அறைகளில் வையுங்கள்",s4p:"விருந்தினர்கள் அட்டையை ஸ்கேன் செய்து ஆர்டர் செய்யத் தொடங்குவார்கள். அவ்வளவுதான்.",chH:"ஒரு திறந்த திட்டம்",chP:"HotelService ஒரு வணிகமாக உருவாக்கப்படவில்லை. இது ஒரு திறந்த திட்டம்: இதன் மூலக் குறியீடு Apache 2.0 உரிமத்தின் கீழ் அனைவருக்கும் திறந்திருக்கிறது. இலங்கையின் ஒரு சிறிய விருந்தினர் இல்லமும், வில்லாவும், குடும்ப ஹோட்டலும் பெரிய ஹோட்டல் சங்கிலிகளின் தரத்தில் விருந்தினர்களைக் கவனிக்க வேண்டும் என்பதே எங்கள் நோக்கம்.",ctaH:"முயன்று பார்க்கத் தயாரா?",btnReg2:"ஹோட்டலைப் பதிவு செய் →",aboutSum:"திட்டம் பற்றி · இதன் பின்னால் இருப்பவர்கள்",docTitle:"HotelService — தனியார் ஹோட்டல்களுக்கான டிஜிட்டல் சேவை",aboutWho:"Digital Decision JSC — கணினிப் பாதுகாப்புத் துறையில் நிபுணத்துவம் பெற்ற மென்பொருள் நிறுவனம். HotelService என்பது இலங்கையின் சுற்றுலாத் துறைக்கான ஒரு திறந்த திட்டம்; Apache 2.0 உரிமத்தின் கீழ் விநியோகிக்கப்படுகிறது.",aboutContact:"இணையதளம் digital-decision.eu · info@digital-decision.eu",foot:"HotelService · இலங்கையின் சுற்றுலாத் துறைக்கான திறந்த திட்டம் · Digital Decision JSC"}
 };
 function apply(l){
   document.documentElement.lang=l;
   if(T[l].docTitle) document.title=T[l].docTitle;
-  document.querySelectorAll('.gph img').forEach(i=>{ i.src=i.getAttribute('src').replace(/\/img\/((en|ru)\/)?/, (l==='en'||l==='ru')?'/img/'+l+'/':'/img/'); });
+  document.querySelectorAll('.gph img').forEach(i=>{ i.src=i.getAttribute('src').replace(/\/img\/((en|ru)\/)?/, (l==='en'||l==='ru'||l==='ta')?'/img/'+(l==='ta'?'en':l)+'/':'/img/'); });
   document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.getAttribute('data-t'); if(T[l][k]!==undefined) el.textContent=T[l][k]; });
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
   document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='si'?'':'?lang='+l));
 }
 document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>apply(b.dataset.l));
-(function(){ const p=new URLSearchParams(location.search).get('lang'); const n=(navigator.language||'en').slice(0,2).toLowerCase(); apply(p&&T[p]?p:(n==='ru'?'ru':'si')); })();
+(function(){ const p=new URLSearchParams(location.search).get('lang'); const n=(navigator.language||'en').slice(0,2).toLowerCase(); apply(p&&T[p]?p:((n==='ru'||n==='ta')?n:'si')); })();
 </script>
 </body>
 </html>
