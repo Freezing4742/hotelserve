@@ -78,6 +78,15 @@ function routedRole(p: Record<string, unknown>, routing: { rules?: { role?: stri
   return byIdx(0);
 }
 
+// Тексты оповещений на языке панели отеля (config.adminLang: ru/en/si/ta). Нет языка или он другой — русский, как было.
+const NT: Record<string, { title: string; newOrder: string; room: string; extTitle: string; guestContact: string }> = {
+  ru: { title: "Новый заказ · {hotel}", newOrder: "Новый заказ", room: "Комната {room}", extTitle: "🔔 Новый заказ (внешний) · {hotel}", guestContact: "Контакт гостя: {phone}" },
+  en: { title: "New order · {hotel}", newOrder: "New order", room: "Room {room}", extTitle: "🔔 New order (external) · {hotel}", guestContact: "Guest contact: {phone}" },
+  si: { title: "නව ඇණවුම · {hotel}", newOrder: "නව ඇණවුම", room: "කාමරය {room}", extTitle: "🔔 නව ඇණවුම (බාහිර) · {hotel}", guestContact: "ආගන්තුක සම්බන්ධතාව: {phone}" },
+  ta: { title: "புதிய ஆர்டர் · {hotel}", newOrder: "புதிய ஆர்டர்", room: "அறை {room}", extTitle: "🔔 புதிய ஆர்டர் (வெளிச் சேவை) · {hotel}", guestContact: "விருந்தினர் தொடர்பு: {phone}" },
+};
+const fill = (t: string, v: Record<string, unknown>) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+
 Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
@@ -95,10 +104,12 @@ Deno.serve(async (req) => {
       `${SB}/rest/v1/push_tokens?hotel_id=eq.${rec.hotel_id}&select=token,role`, { headers: h },
     )).json();
 
-    const title = `Новый заказ · ${hotel.name || "HotelService"}`;
+    const tl = NT[String(hotel.config?.adminLang || "ru")] || NT.ru;
+    const hn = hotel.name || "HotelService";
+    const title = fill(tl.title, { hotel: hn });
     const p = rec.payload || {} as Record<string, unknown>;
-    const text = [p.room ? `Комната ${p.room}` : "", p.title || p.name || p.cat || "", p.qty ? `× ${p.qty}` : ""]
-      .filter(Boolean).join(" · ") || "Новый заказ";
+    const text = [p.room ? fill(tl.room, { room: p.room }) : "", p.title || p.name || p.cat || "", p.qty ? `× ${p.qty}` : ""]
+      .filter(Boolean).join(" · ") || tl.newOrder;
 
     const results: Record<string, unknown> = {};
 
@@ -145,8 +156,8 @@ Deno.serve(async (req) => {
         const ext = (hotel.config?.ext || {}) as { phone?: string; code?: string };
         const phone = (p.contractorPhone as string) || ext.phone;
         const code = (p.contractorCode as string) || ext.code;
-        const detail = `🔔 Новый заказ (внешний) · ${hotel.name || "HotelService"}\n${text}` +
-          (p.room ? `\nКомната ${p.room}` : "") + (p.phone ? `\nКонтакт гостя: ${p.phone}` : "");
+        const detail = `${fill(tl.extTitle, { hotel: hn })}\n${text}` +
+          (p.room ? `\n${fill(tl.room, { room: p.room })}` : "") + (p.phone ? `\n${fill(tl.guestContact, { phone: p.phone })}` : "");
         const ext_res: Record<string, unknown> = {};
 
         // WhatsApp — главный канал (Meta Cloud API). Вне 24-ч окна нужен одобренный шаблон (см. CONTRACTORS.md).
@@ -197,7 +208,7 @@ Deno.serve(async (req) => {
       const staffCfg = (hotel.config?.staff || []) as { role?: string; name?: string; tg?: string; tgOn?: boolean }[];
       const targets = (chs && !chs.includes("telegram")) ? [] : staffCfg.filter((s) => s.tg && s.tgOn && roles.includes(String(s.role)));
       if (bot && targets.length) {
-        const detail = `🔔 Новый заказ · ${hotel.name || "HotelService"}\n${text}` + (p.room ? `\nКомната ${p.room}` : "");
+        const detail = `🔔 ${title}\n${text}` + (p.room ? `\n${fill(tl.room, { room: p.room })}` : "");
         const sres: Record<string, unknown> = {};
         for (const st of targets) {
           try {

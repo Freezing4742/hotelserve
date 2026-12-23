@@ -10,6 +10,26 @@
 //   3) установить вебхук Telegram:
 //      https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://grqzrzhqhddcspkrsivt.supabase.co/functions/v1/tg-webhook
 
+// Ответы бота исполнителю (Markdown: *код*)
+const TG_TEXT: Record<string, { start: string; code: string }> = {
+  ru: {
+    start: "Здравствуйте! Вы подключены к HotelServe как внешний исполнитель.\n\nВаш код: *{code}*\n\nПередайте этот код отелю (или нескольким) — и заказы, назначенные вам, будут приходить сюда. Приложения и группы не нужны.",
+    code: "Ваш код исполнителя: *{code}*\nПередайте его отелю, чтобы получать заказы.",
+  },
+  en: {
+    start: "Hello! You are connected to HotelService as an external contractor.\n\nYour code: *{code}*\n\nGive this code to the hotel (or to several hotels) — orders assigned to you will arrive here. No apps or groups needed.",
+    code: "Your contractor code: *{code}*\nGive it to the hotel to receive orders.",
+  },
+  si: {
+    start: "ආයුබෝවන්! ඔබ HotelService වෙත බාහිර සේවා සපයන්නෙකු ලෙස සම්බන්ධ විය.\n\nඔබේ කේතය: *{code}*\n\nමෙම කේතය හෝටලයට (හෝ හෝටල් කිහිපයකට) දෙන්න — ඔබට පවරන ඇණවුම් මෙහි ලැබෙනු ඇත. යෙදුම් හෝ කණ්ඩායම් අවශ්‍ය නැත.",
+    code: "ඔබේ සේවා සපයන්නා කේතය: *{code}*\nඇණවුම් ලබා ගැනීමට එය හෝටලයට දෙන්න.",
+  },
+  ta: {
+    start: "வணக்கம்! நீங்கள் HotelService-இல் வெளிச் சேவை வழங்குநராக இணைக்கப்பட்டுள்ளீர்கள்.\n\nஉங்கள் குறியீடு: *{code}*\n\nஇந்தக் குறியீட்டை ஹோட்டலுக்கு (அல்லது பல ஹோட்டல்களுக்கு) வழங்குங்கள் — உங்களுக்கு ஒதுக்கப்படும் ஆர்டர்கள் இங்கே வந்து சேரும். செயலிகளோ குழுக்களோ தேவையில்லை.",
+    code: "உங்கள் வழங்குநர் குறியீடு: *{code}*\nஆர்டர்களைப் பெற, இதை ஹோட்டலுக்கு வழங்குங்கள்.",
+  },
+};
+
 Deno.serve(async (req) => {
   try {
     const u = await req.json().catch(() => ({}));
@@ -32,12 +52,10 @@ Deno.serve(async (req) => {
     });
     const code = await rr.json(); // scalar text — код исполнителя
 
-    const reply = text.startsWith("/start")
-      ? `Здравствуйте! Вы подключены к HotelServe как внешний исполнитель.\n\n` +
-        `Ваш код: *${code}*\n\n` +
-        `Передайте этот код отелю (или нескольким) — и заказы, назначенные вам, будут приходить сюда. ` +
-        `Приложения и группы не нужны.`
-      : `Ваш код исполнителя: *${code}*\nПередайте его отелю, чтобы получать заказы.`;
+    // язык ответа — язык Telegram исполнителя (ru/en/si/ta); иначе русский, как было
+    const lc = String(msg.from?.language_code || "").toLowerCase().split("-")[0];
+    const R = TG_TEXT[lc] || TG_TEXT.ru;
+    const reply = (text.startsWith("/start") ? R.start : R.code).replace("{code}", String(code));
 
     if (bot) {
       await fetch(`https://api.telegram.org/bot${bot}/sendMessage`, {
