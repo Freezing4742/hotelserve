@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HotelService — පෞද්ගලික හෝටල් සඳහා ඩිජිටල් සේවාව</title>
+<script>/* язык и заголовок — сразу, до отрисовки (тот же выбор, что apply() ниже: ?lang= → выбранный ранее → язык браузера → English) */
+(function(){ try{ var D={ru:'HotelService — цифровой сервис для частных отелей',en:'HotelService — a digital service for private hotels',si:'HotelService — පෞද්ගලික හෝටල් සඳහා ඩිජිටල් සේවාව',ta:'HotelService — தனியார் ஹோட்டல்களுக்கான டிஜிட்டல் சேவை'};
+  var l=new URLSearchParams(location.search).get('lang'); if(!D[l]){ try{ l=localStorage.getItem('hotelindex-lang'); }catch(e){} }
+  if(!D[l]){ l=''; var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'']; for(var i=0;i<ls.length&&!l;i++){ var c=String(ls[i]||'').toLowerCase().split(/[-_]/)[0]; if(D[c]) l=c; } }
+  if(!D[l]) l='en'; document.documentElement.lang=l; document.title=D[l]; }catch(e){} })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap">
 <style>
   *{box-sizing:border-box}
@@ -258,7 +263,7 @@ const T={
   navReg:'කැබිනට් එකට පිවිසෙන්න', badge:"ශ්‍රී ලංකාව සඳහා විවෘත ව්‍යාපෘතියක් · හෝටල්, ආගන්තුක නිවාස, විලා",
   h1:'ඔබේ හෝටලය සඳහා ඩිජිටල් සේවාව',
   lead:'ආගන්තුකයා කාමරයේ සිටම සේවා ඇණවුම් කරයි, කාර්ය මණ්ඩලය ක්ෂණිකව ඉල්ලීම ලබා ගනී, බාහිර හවුල්කරුවන්ට Telegram හරහා. මිල අධික පද්ධති හෝ යෙදුම් ස්ථාපනය නැතිව.',
-  btnReg:'ඔබේ හෝටලය ලියාපදිංචි කරන්න →', btnDemo:'ආගන්තුක දැක්ම බලන්න', btnDemoAdmin:'පරිපාලක පැනලය බලන්න (demo)',
+  btnReg:'ඔබේ හෝටලය ලියාපදිංචි කරන්න →', btnDemo:'ආගන්තුක දැක්ම බලන්න', btnDemoAdmin:'පරිපාලක පැනලය බලන්න (ඩෙමෝ)',
   whatH:'මෙය කුමක්ද',
   whatP:"HotelService යනු ශ්‍රී ලංකාවේ හෝටල්, ආගන්තුක නිවාස සහ විලා වල පෞද්ගලික හිමිකරුවන් සඳහා වූ සේවාවකි. සාමාන්‍යයෙන් විශාල ජාල සඳහා පමණක් ලැබෙන නවීන ඩිජිටල් යටිතල පහසුකම් අපි කුඩා හෝටල්වලට ලබා දෙමු.",
   howH:'එය ක්‍රියා කරන ආකාරය', howP:'භූමිකා තුනක්, එක් පොදු සේවාවක් — ස්ථාපනය කිරීමට කිසිවක් නැත.',
@@ -287,7 +292,9 @@ function apply(l){
   document.querySelectorAll('.gph img').forEach(i=>{ i.src=i.getAttribute('src').replace(/\/img\/((en|ru)\/)?/, (l==='en'||l==='ru'||l==='ta')?'/img/'+(l==='ta'?'en':l)+'/':'/img/'); });
   document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.getAttribute('data-t'); if(T[l][k]!==undefined) el.textContent=T[l][k]; });
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
-  document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='si'?'':'?lang='+l));
+  document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/?lang='+l);
+  /* кабинет и гостевое демо открываются на языке главной: к ссылке добавляется lang= */
+  document.querySelectorAll('a[href^="./cabinet.html"],a[href^="./client.html"],a[data-base]').forEach(a=>{ const b=a.dataset.base||(a.dataset.base=a.getAttribute('href')); a.setAttribute('href', b+(b.indexOf('?')>=0?'&':'?')+'lang='+l); });
 }
 const LKEY='hotelindex-lang'; /* выбранный язык главной — запоминается */
 document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{ apply(b.dataset.l); try{ localStorage.setItem(LKEY,b.dataset.l); }catch(e){} });
