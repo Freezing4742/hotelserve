@@ -352,7 +352,7 @@ function migrate4(o){
 }
 let _pushT=null;
 let S = load();
-save();
+localStorage.setItem(KEY, JSON.stringify(S)); /* при загрузке в облако не пишем: локальная копия может быть старее облака */
 function load(){ try { const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(localStorage.getItem(KEY)||'{}')); if(o.aboutVer!==3){ o.about=JSON.parse(JSON.stringify(DEFAULT.about)); o.aboutVer=3; } if(o.staffVer!==3){ o.staff=JSON.parse(JSON.stringify(DEFAULT.staff)); o.admin=JSON.parse(JSON.stringify(DEFAULT.admin)); o.staffVer=3; } if(o.schemaVer!==4) migrate4(o); return o; } catch(e){ return migrate4(JSON.parse(JSON.stringify(DEFAULT))); } }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); pushCloud(); }
 function cloudConfig(){ const c=JSON.parse(JSON.stringify(S)); delete c._owner; delete c._hotelId; delete c._slug; delete c._cloudLang;
@@ -361,7 +361,8 @@ function cloudConfig(){ const c=JSON.parse(JSON.stringify(S)); delete c._owner; 
 const DEMO_EMAIL='demo-owner@hotelserve.test', LANG_PICK='hs-admin-lang'; let IS_DEMO=false;
 function pickedLang(){ try{ const v=localStorage.getItem(LANG_PICK); return ['ru','en','si','ta'].includes(v)?v:''; }catch(e){ return ''; } }
 function setAdminLang(code){ S.adminLang=code; try{ localStorage.setItem(LANG_PICK,code); }catch(e){} if(IS_DEMO){ localStorage.setItem(KEY,JSON.stringify(S)); } else save(); }
-function pushCloud(){ if(!window.DB||!S._owner) return; clearTimeout(_pushT); _pushT=setTimeout(async()=>{ try{ const r=await DB.saveHotel({id:S._hotelId,slug:S._slug,name:(S.hotel&&S.hotel.name)||"",config:cloudConfig()}); S._hotelId=r.id; S._slug=r.slug; localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.error("[cloud] save",e); } },800); }
+function isDemoCab(){ return IS_DEMO || /[?&]demo=1(&|$)/.test(location.search) || S._slug==='demo'; }
+function pushCloud(){ if(!window.DB||!S._owner) return; if(isDemoCab()) return; /* демо-отель общий для всех посетителей: правки посетителя остаются только у него */ clearTimeout(_pushT); _pushT=setTimeout(async()=>{ try{ const r=await DB.saveHotel({id:S._hotelId,slug:S._slug,name:(S.hotel&&S.hotel.name)||"",config:cloudConfig()}); S._hotelId=r.id; S._slug=r.slug; localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.error("[cloud] save",e); } },800); }
 
 const BASE = {
   food:'<path d="M13 11v9a4 4 0 0 0 8 0v-9M17 11v26"/><path d="M34 11c-3 0-5 5-5 11h5zM34 22v15"/>',
