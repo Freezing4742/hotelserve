@@ -86,12 +86,12 @@ function routedRole(p: Record<string, unknown>, routing: { rules?: Rule[] } | un
 
 // Тексты оповещений на языке панели отеля (config.adminLang: ru/en/si/ta). Нет языка или он другой — English.
 // cat — подписи категорий (в заказе хранится русский ключ), bf/dn — «Завтрак/Ужин» из названия заказа.
-type NTx = { title: string; newOrder: string; room: string; extTitle: string; guestContact: string; bf: string; dn: string; cat: Record<string, string> };
+type NTx = { title: string; newOrder: string; room: string; extTitle: string; guestContact: string; note: string; bf: string; dn: string; cat: Record<string, string> };
 const NT: Record<string, NTx> = {
-  ru: { title: "Новый заказ · {hotel}", newOrder: "Новый заказ", room: "Комната {room}", extTitle: "🔔 Новый заказ (внешний) · {hotel}", guestContact: "Контакт гостя: {phone}", bf: "Завтрак", dn: "Ужин", cat: { "отель": "Услуги отеля", "ресторан": "Ресторан", "завтрак": "Завтрак/ужин", "сторонние": "Сторонние" } },
-  en: { title: "New order · {hotel}", newOrder: "New order", room: "Room {room}", extTitle: "🔔 New order (external) · {hotel}", guestContact: "Guest contact: {phone}", bf: "Breakfast", dn: "Dinner", cat: { "отель": "Hotel services", "ресторан": "Restaurant", "завтрак": "Breakfast & dinner", "сторонние": "External services" } },
-  si: { title: "නව ඇණවුම · {hotel}", newOrder: "නව ඇණවුම", room: "කාමරය {room}", extTitle: "🔔 නව ඇණවුම (බාහිර) · {hotel}", guestContact: "ආගන්තුක සම්බන්ධතාව: {phone}", bf: "උදෑසන ආහාරය", dn: "රාත්‍රී ආහාරය", cat: { "отель": "හෝටල් සේවා", "ресторан": "අවන්හල", "завтрак": "උදේ ආහාරය සහ රාත්‍රී ආහාරය", "сторонние": "බාහිර සේවා" } },
-  ta: { title: "புதிய ஆர்டர் · {hotel}", newOrder: "புதிய ஆர்டர்", room: "அறை {room}", extTitle: "🔔 புதிய ஆர்டர் (வெளிச் சேவை) · {hotel}", guestContact: "விருந்தினர் தொடர்பு: {phone}", bf: "காலை உணவு", dn: "இரவு உணவு", cat: { "отель": "ஹோட்டல் சேவைகள்", "ресторан": "உணவகம்", "завтрак": "காலை & இரவு உணவு", "сторонние": "வெளிச் சேவைகள்" } },
+  ru: { title: "Новый заказ · {hotel}", newOrder: "Новый заказ", room: "Комната {room}", extTitle: "🔔 Новый заказ (внешний) · {hotel}", note: "Комментарий гостя: {note}", guestContact: "Контакт гостя: {phone}", bf: "Завтрак", dn: "Ужин", cat: { "отель": "Услуги отеля", "ресторан": "Ресторан", "завтрак": "Завтрак/ужин", "сторонние": "Сторонние" } },
+  en: { title: "New order · {hotel}", newOrder: "New order", room: "Room {room}", extTitle: "🔔 New order (external) · {hotel}", note: "Guest comment: {note}", guestContact: "Guest contact: {phone}", bf: "Breakfast", dn: "Dinner", cat: { "отель": "Hotel services", "ресторан": "Restaurant", "завтрак": "Breakfast & dinner", "сторонние": "External services" } },
+  si: { title: "නව ඇණවුම · {hotel}", newOrder: "නව ඇණවුම", room: "කාමරය {room}", extTitle: "🔔 නව ඇණවුම (බාහිර) · {hotel}", note: "ආගන්තුකයාගේ සටහන: {note}", guestContact: "ආගන්තුක සම්බන්ධතාව: {phone}", bf: "උදෑසන ආහාරය", dn: "රාත්‍රී ආහාරය", cat: { "отель": "හෝටල් සේවා", "ресторан": "අවන්හල", "завтрак": "උදේ ආහාරය සහ රාත්‍රී ආහාරය", "сторонние": "බාහිර සේවා" } },
+  ta: { title: "புதிய ஆர்டர் · {hotel}", newOrder: "புதிய ஆர்டர்", room: "அறை {room}", extTitle: "🔔 புதிய ஆர்டர் (வெளிச் சேவை) · {hotel}", note: "விருந்தினர் குறிப்பு: {note}", guestContact: "விருந்தினர் தொடர்பு: {phone}", bf: "காலை உணவு", dn: "இரவு உணவு", cat: { "отель": "ஹோட்டல் சேவைகள்", "ресторан": "உணவகம்", "завтрак": "காலை & இரவு உணவு", "сторонние": "வெளிச் சேவைகள்" } },
 };
 // Стартовые позиции и демо-набор гостя (заведены/хранятся по-русски или на языке гостя) — названия на 10 языках
 // для поиска по любому языку; копия названий из HS_SEED в db.js — держать в согласии
@@ -121,6 +121,13 @@ const SEED_N: Record<string, Record<string, string>> = {
   "Тук-тук по городу": { ru: "Тук-тук по городу", en: "City tuk-tuk", si: "නගරයේ ත්‍රීරෝද රථය", ta: "நகரில் முச்சக்கர வண்டி", es: "Tuk-tuk por la ciudad", fr: "Tuk-tuk en ville", de: "Tuk-Tuk in der Stadt", ar: "توك توك في المدينة", zh: "市区嘟嘟车", ja: "市内トゥクトゥク" },
   "Частный гид": { ru: "Частный гид", en: "Private guide", si: "පුද්ගලික මඟපෙන්වන්නා", ta: "தனிப்பட்ட வழிகாட்டி", es: "Guía privado", fr: "Guide privé", de: "Privater Guide", ar: "مرشد خاص", zh: "私人导游", ja: "プライベートガイド" },
   "Вызов врача": { ru: "Вызов врача", en: "Doctor on call", si: "වෛද්‍යවරයෙකු කැඳවීම", ta: "வைத்தியரை அழைத்தல்", es: "Médico a domicilio", fr: "Médecin à domicile", de: "Arztbesuch", ar: "استدعاء طبيب", zh: "叫医生", ja: "医師の呼び出し" },
+  "Не работает кондиционер": { ru: "Не работает кондиционер", en: "Air conditioning not working", si: "වායුසමීකරණය ක්‍රියා නොකරයි", ta: "குளிரூட்டி வேலை செய்யவில்லை", es: "El aire acondicionado no funciona", fr: "La climatisation ne fonctionne pas", de: "Klimaanlage funktioniert nicht", ar: "المكيّف لا يعمل", zh: "空调不工作", ja: "エアコンが動かない" },
+  "Сантехника: протечка, засор, унитаз": { ru: "Сантехника: протечка, засор, унитаз", en: "Plumbing: leak, blockage, toilet", si: "ජලනල: කාන්දුව, අවහිරය, වැසිකිළිය", ta: "குழாய் வேலை: கசிவு, அடைப்பு, கழிப்பறை", es: "Fontanería: fuga, atasco, inodoro", fr: "Plomberie : fuite, bouchon, WC", de: "Sanitär: Leck, Verstopfung, WC", ar: "السباكة: تسرّب، انسداد، المرحاض", zh: "水管：漏水、堵塞、马桶", ja: "水回り：水漏れ・詰まり・トイレ" },
+  "Нет горячей воды / нет воды": { ru: "Нет горячей воды / нет воды", en: "No hot water / no water", si: "උණු වතුර නැත / වතුර නැත", ta: "சுடுநீர் இல்லை / தண்ணீர் இல்லை", es: "No hay agua caliente / no hay agua", fr: "Pas d’eau chaude / pas d’eau", de: "Kein Warmwasser / kein Wasser", ar: "لا يوجد ماء ساخن / لا يوجد ماء", zh: "没有热水 / 停水", ja: "お湯が出ない / 水が出ない" },
+  "Электричество: свет, розетки": { ru: "Электричество: свет, розетки", en: "Electricity: lights, sockets", si: "විදුලිය: ආලෝකය, සොකට්", ta: "மின்சாரம்: விளக்குகள், மின் செருகிகள்", es: "Electricidad: luces, enchufes", fr: "Électricité : éclairage, prises", de: "Strom: Licht, Steckdosen", ar: "الكهرباء: الإضاءة، المقابس", zh: "电力：灯、插座", ja: "電気：照明・コンセント" },
+  "Не работает телевизор / Wi-Fi": { ru: "Не работает телевизор / Wi-Fi", en: "TV / Wi-Fi not working", si: "රූපවාහිනිය / Wi-Fi ක්‍රියා නොකරයි", ta: "தொலைக்காட்சி / Wi-Fi வேலை செய்யவில்லை", es: "No funciona la TV / el wifi", fr: "La télé / le Wi-Fi ne fonctionne pas", de: "Fernseher / WLAN funktioniert nicht", ar: "التلفاز / الواي فاي لا يعمل", zh: "电视 / Wi-Fi 无法使用", ja: "テレビ / Wi-Fiが使えない" },
+  "Дверь, замок или сейф": { ru: "Дверь, замок или сейф", en: "Door, lock or safe", si: "දොර, අගුල හෝ සේප්පුව", ta: "கதவு, பூட்டு அல்லது பாதுகாப்புப் பெட்டகம்", es: "Puerta, cerradura o caja fuerte", fr: "Porte, serrure ou coffre-fort", de: "Tür, Schloss oder Safe", ar: "الباب أو القفل أو الخزنة", zh: "门、门锁或保险箱", ja: "ドア・鍵・金庫" },
+  "Другая неисправность": { ru: "Другая неисправность", en: "Other problem", si: "වෙනත් දෝෂයක්", ta: "வேறு பழுது", es: "Otra avería", fr: "Autre panne", de: "Andere Störung", ar: "عطل آخر", zh: "其他故障", ja: "その他の故障" },
 };
 const SEED_IDX: Record<string, string> = {};
 for (const k of Object.keys(SEED_N)) for (const v of Object.values(SEED_N[k])) { const q = v.trim().toLowerCase(); if (q && !SEED_IDX[q]) SEED_IDX[q] = k; }
@@ -168,8 +175,9 @@ Deno.serve(async (req) => {
     const title = fill(tl.title, { hotel: hn });
     const p = rec.payload || {} as Record<string, unknown>;
     const nm = (p.title || p.name) ? orderName(String(p.title || p.name), lang, tl, hotel.config || {}) : (p.cat ? (tl.cat[String(p.cat)] || String(p.cat)) : "");
-    const text = [p.room ? fill(tl.room, { room: p.room }) : "", nm, p.qty ? `× ${p.qty}` : ""]
-      .filter(Boolean).join(" · ") || tl.newOrder;
+    const text = ([p.room ? fill(tl.room, { room: p.room }) : "", nm, p.qty ? `× ${p.qty}` : ""]
+      .filter(Boolean).join(" · ") || tl.newOrder) +
+      (String(p.note || "").trim() ? "\n" + fill(tl.note, { note: String(p.note).trim().slice(0, 500) }) : ""); // комментарий гостя (позиции с opts.note)
 
     const results: Record<string, unknown> = {};
 
