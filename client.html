@@ -559,7 +559,11 @@ function locOf(){ const l=curLang(); return l==='si'?'si-LK':l==='ta'?'ta-LK':l;
 function hhmm(ts){ try{ return new Date(ts).toLocaleTimeString(locOf(),{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
 function dayLabel(ts){ const d=new Date(ts), t=new Date(); const k=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate(); const y=new Date(t.getTime()-864e5);
   if(k(d)===k(t)) return L('dToday'); if(k(d)===k(y)) return L('dYest'); try{ return d.toLocaleDateString(locOf(),{day:'numeric',month:'long'}); }catch(e){ return ''; } }
-function etaText(off){ const s=String(off||''); const m=s.match(/(\d+)\s*мин/); if(m) return m[1]+' '+L('unitMin'); const h=s.match(/(\d+)?\s*час/); if(h) return (h[1]||'1')+' '+L('unitHour'); return s; }
+/* «к сроку» из экрана персонала (в заказе хранится по-русски) → язык гостя */
+const ETA_DAY={'завтра утром':0,'сегодня к вечеру':1,'завтра к вечеру':2};
+const ETA_DAY_TR={en:['tomorrow morning','this evening','tomorrow evening'],ru:['завтра утром','сегодня к вечеру','завтра к вечеру'],si:['හෙට උදේ','අද සවස','හෙට සවස'],ta:['நாளை காலை','இன்று மாலை','நாளை மாலை'],es:['mañana por la mañana','esta tarde','mañana por la tarde'],fr:['demain matin','ce soir','demain soir'],de:['morgen früh','heute Abend','morgen Abend'],ar:['صباح الغد','هذا المساء','مساء الغد'],zh:['明天早上','今天傍晚','明天傍晚'],ja:['明日の朝','今日の夕方','明日の夕方']};
+function etaDay(off){ const i=ETA_DAY[String(off||'').trim()]; if(i===undefined) return null; return (ETA_DAY_TR[curLang()]||ETA_DAY_TR.en)[i]; }
+function etaText(off){ const d=etaDay(off); if(d) return d; const s=String(off||''); const m=s.match(/(\d+)\s*мин/); if(m) return m[1]+' '+L('unitMin'); const h=s.match(/(\d+)?\s*час/); if(h) return (h[1]||'1')+' '+L('unitHour'); return s; }
 const CATKEY={'отель':'secOtel','ресторан':'secRest','завтрак':'secBf','сторонние':'secExt'};
 // Название заказа — на текущем языке гостя: ищем позицию каталога по названию на любом языке и берём её перевод
 let _nameIdx=null, _nameIdxKey='';
@@ -572,7 +576,7 @@ function orderName(o){ const n=String(o&&o.name||''); if(!n) return ''; const wh
   return n.split(' · ').map((p,i)=>{ if(i===0&&p==='Завтрак') return L('wBf'); if(i===0&&p==='Ужин') return L('wDn'); return trName(p); }).join(' · '); }
 function ostatus(o){
   if(o.status==='new') return '<span class="ost s-new">'+L('stNew2')+'</span>';
-  if(o.status==='accepted') return '<span class="ost s-acc">'+(o.offer?L('stAccEta').replace('{t}',esc(etaText(o.offer))):L('stAcc2'))+'</span>';
+  if(o.status==='accepted') return '<span class="ost s-acc">'+(o.offer?(etaDay(o.offer)?L('stAcc2')+' · '+esc(etaDay(o.offer)):L('stAccEta').replace('{t}',esc(etaText(o.offer)))):L('stAcc2'))+'</span>';
   if(o.status==='done') return num(o.price)>0?'<span class="ost s-due">'+L('stDoneDue')+'</span>':'<span class="ost s-done">'+L('stDone2')+'</span>';
   if(o.status==='paid') return '<span class="ost s-paid">'+L('stPaid')+(o.paid_ts?' · '+esc(dayLabel(o.paid_ts)):'')+'</span>';
   return '<span class="ost s-can">'+L('stCanc')+'</span>';
@@ -598,7 +602,7 @@ function myOrdersBtn(){ const n=myOrders().filter(isActive).length;
   return `<button class="myo" id="myorders"><span class="mic">🧾</span><span><b>${L('moTitle')}</b><small>${L('moSub')}</small></span>${n?`<span class="badge">${L('moBadge').replace('{n}',n)}</span>`:''}</button>`; }
 function statusTag(o){
   if(o.status==='new') return '<span class="tag t-new">'+L('stNew')+'</span>';
-  if(o.status==='accepted') return '<span class="tag t-acc">'+L('stAcc')+esc(o.offer||'')+'</span>';
+  if(o.status==='accepted') return '<span class="tag t-acc">'+L('stAcc')+esc(etaText(o.offer))+'</span>';
   return '<span class="tag t-done">'+L('stDone')+'</span>';
 }
 const TILES=[
