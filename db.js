@@ -143,27 +143,47 @@
   // «по запросу» (в данных на языке владельца/старого демо) → подпись страницы; «12 000 / день» → «12 000 LKR / <день>».
   // o: {loc, free, onReq, perDay, html, freeHtml}. html — сумма в <bdi>, чтобы «1 800 LKR» не разваливалось справа налево (ar).
   const ONREQ = ['по запросу', 'on request', 'கோரிக்கையின் பேரில்', 'ඉල්ලීම මත', 'a consultar', 'sur demande', 'auf anfrage', 'حسب الطلب', '按需报价', '要相談'];
-  const DAY = /^([\d\s.,\u00a0]+?)\s*\/\s*(день|நாள்|day|දිනය|día|jour|tag|يوم|天|日)$/i;
-  const num = p => parseInt(String(p == null ? '' : p).replace(/\D/g, ''), 10) || 0;
+  const DAY = /^([\d\s.,'\u00a0\u202f]+?)\s*\/\s*(день|сутки|நாள்|day|දිනය|día|jour|tag|يوم|天|日)$/i;
+  // Число из записи цены — W5-27: раньше выбрасывались все не-цифры («1500.50» → 150050, в 100 раз больше).
+  // Пробелы/апостроф — всегда разделитель тысяч. Есть и «.», и «,» — десятичный тот, что последний («1,500.00», «1.500,50»).
+  // Один вид разделителя: встречается несколько раз — тысячи («1.500.000»); один раз и после него ровно 3 цифры — тысячи
+  // («1,500», «1.500» — es/de), если перед ним не «0»; 1–2 цифры — десятичные («1500.50», «1500,50»). Округление до 2 знаков.
+  // Берётся первое число в строке: «12 000 LKR / день» → 12000; «по запросу», '' → 0.
+  function parse(p) {
+    if (typeof p === 'number') return isFinite(p) ? Math.round(p * 100) / 100 : 0;
+    const m = String(p == null ? '' : p).match(/\d(?:[\d.,'\u00a0\u202f ]*\d)?/); if (!m) return 0;
+    let s = m[0].replace(/[\s'\u00a0\u202f]/g, '');
+    const iD = s.lastIndexOf('.'), iC = s.lastIndexOf(',');
+    if (iD >= 0 && iC >= 0) { const dec = iD > iC ? '.' : ','; s = s.split(dec === '.' ? ',' : '.').join(''); const k = s.lastIndexOf(dec); s = s.slice(0, k).split(dec).join('') + '.' + s.slice(k + 1); }
+    else if (iD >= 0 || iC >= 0) { const sep = iD >= 0 ? '.' : ','; const parts = s.split(sep);
+      if (parts.length > 2) s = parts.join('');
+      else { const [a, b] = parts; s = (b.length === 3 && a !== '0') ? a + b : a + '.' + b; } }
+    const n = parseFloat(s); return isFinite(n) ? Math.round(n * 100) / 100 : 0;
+  }
+  const num = parse;
+  const hasCents = n => Math.round(Math.abs(Number(n) || 0) * 100) % 100 !== 0;
   // Число с разделителем тысяч во всех языках одинаково: useGrouping 'always' (иначе es пишет «6600» рядом с «42.000»).
   // Движок без 'always' понимает его как true, и для es 4 цифры остаются слитно — тогда разделитель вставляем сами (знак группы локали).
-  function fmt(n, loc) { n = Number(n || 0); const L = loc || 'en-GB'; let s;
-    try { s = new Intl.NumberFormat(L, { useGrouping: 'always' }).format(n); } catch (e) { try { s = n.toLocaleString(L); } catch (e2) { s = String(n); } }
-    if (Math.abs(n) >= 1000 && Math.abs(n) < 10000 && /^-?\d{4}$/.test(s)) { let sep = '\u00a0';
-      try { const g = new Intl.NumberFormat(L).formatToParts(10000000).find(x => x.type === 'group'); if (g) sep = g.value; } catch (e) {}
-      s = s.replace(/(\d)(\d{3})$/, '$1' + sep + '$2'); }
+  // Копейки (центы): целое — без дробной части («1 500 LKR»), есть центы — ровно 2 знака («1 500,50 LKR» / «1,500.50 LKR»).
+  function fmt(n, loc) { n = Math.round(Number(n || 0) * 100) / 100; const L = loc || 'en-GB'; const d = hasCents(n) ? 2 : 0; let s;
+    const o = { useGrouping: 'always', minimumFractionDigits: d, maximumFractionDigits: d };
+    try { s = new Intl.NumberFormat(L, o).format(n); } catch (e) { try { s = n.toLocaleString(L, { minimumFractionDigits: d, maximumFractionDigits: d }); } catch (e2) { s = n.toFixed(d); } }
+    if (Math.abs(n) >= 1000 && Math.abs(n) < 10000) { const mm = s.match(/^(-?)(\d)(\d{3})(\D\d{2})?$/);
+      if (mm) { let sep = '\u00a0';
+        try { const g = new Intl.NumberFormat(L).formatToParts(10000000).find(x => x.type === 'group'); if (g) sep = g.value; } catch (e) {}
+        s = mm[1] + mm[2] + sep + mm[3] + (mm[4] || ''); } }
     return s; }
   function money(n, loc, html) { let s; try { s = fmt(n, loc); } catch (e) { s = String(n || 0); } s += ' LKR'; return html ? '<bdi class="num">' + s + '</bdi>' : s; }
   function price(p, o) {
     o = o || {}; const h = !!o.html, t = v => h ? esc(v) : String(v == null ? '' : v);
-    const s = String(p == null ? '' : p).trim().replace(/\s*LKR\s*$/i, '');
+    const s = String(p == null ? '' : p).trim().replace(/\s*LKR\b\.?/gi, '').replace(/\s+/g, ' ').trim();
     if (ONREQ.indexOf(s.toLowerCase()) >= 0) return t(o.onReq);
-    const d = s.match(DAY); if (d) return money(num(d[1]), o.loc, h) + ' / ' + t(o.perDay);
-    if (/[^\d\s.,\u00a0]/.test(s)) return t(s);
-    const n = num(s); if (!n) return h ? (o.freeHtml || t(o.free)) : t(o.free);
+    const d = s.match(DAY); if (d) return money(parse(d[1]), o.loc, h) + ' / ' + t(o.perDay);
+    if (/[^\d\s.,'\u00a0\u202f]/.test(s)) return t(s);
+    const n = parse(s); if (!n) return h ? (o.freeHtml || t(o.free)) : t(o.free);
     return money(n, o.loc, h);
   }
-  global.HS_PRICE = { price, money, num, fmt, onReq: ONREQ };
+  global.HS_PRICE = { price, money, num, parse, fmt, onReq: ONREQ };
 
   // Названия стран по-сингальски — если в движке браузера нет данных si для Intl.DisplayNames (тогда он молча даёт английский).
   // Источник — CLDR 41 (ICU 71), коды — список стран кабинета (COUNTRY_CC).
@@ -185,7 +205,13 @@
     if (MONTHS[l]) { let ok = false; try { ok = Intl.DateTimeFormat.supportedLocalesOf(l === 'si' ? ['si-LK', 'si'] : ['ta-LK', 'ta']).length > 0; } catch (e) {}
       if (!ok) return d.getDate() + ' ' + MONTHS[l][d.getMonth()]; }
     try { return d.toLocaleDateString(loc || 'en-GB', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
-  global.HS_DATE = { dayMonth, months: MONTHS };
+  // «21 дек., 14:00» / «21 Dec, 14:00» — дата и время на языке l (кабинет: заезд/выезд). si/ta без данных Intl — «21 දෙසැම්බර් 14:00» по словарю.
+  function dateTime(ts, l, loc) { const d = new Date(ts); if (isNaN(d)) return '';
+    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (MONTHS[l]) { let ok = false; try { ok = Intl.DateTimeFormat.supportedLocalesOf(l === 'si' ? ['si-LK', 'si'] : ['ta-LK', 'ta']).length > 0; } catch (e) {}
+      if (!ok) return d.getDate() + ' ' + MONTHS[l][d.getMonth()] + ' ' + hm; }
+    try { return d.toLocaleString(loc || 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); } catch (e) { return d.getDate() + '.' + (d.getMonth() + 1) + ' ' + hm; } }
+  global.HS_DATE = { dayMonth, dateTime, months: MONTHS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // ——— Загрузка внешнего скрипта по требованию (jsQR, Firebase): один раз на адрес, промис ———

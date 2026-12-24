@@ -218,7 +218,7 @@ const T={
   signin:'Sign in',welcome:'Welcome to',loginHint:'The administrator gives you a login and password at check-in.',login:'Login',password:'Password',enter:'Sign in',
   qrLine:'or scan the QR code on your card — no login or password needed',family:'👪 One login — for the whole family',familySub:'Several people can sign in with one login.',
   gm:'Good morning',gd:'Good afternoon',ge:'Good evening',roomN:'Room',photoHint:'The hotel photo is added by the admin',
-  services:'Services',secOtel:'Hotel services',secRest:'Restaurant',secBf:'Breakfast & dinner',secExt:'External',
+  services:'Services',secOtel:'Hotel services',secRest:'Restaurant',secBf:'Breakfast & dinner',secExt:'External services',
   wallet:'Your balance',noDebt:'No balance due',cash:'cash, cleared by the administrator',paid:'I paid',close:'Close',
   myReq:'My requests',hotelServices:'Hotel services',free:'Free',
   stNew:'sent · awaiting response',stAcc:'accepted · ',stDone:'done ✓',order:'Order',cancel:'Cancel',more:'Details',
@@ -239,7 +239,7 @@ function langAdd(l){ if(T[l]) return true; const d=window.__I18ND&&window.__I18N
 async function ensureLang(l){ if(!l||l==='en'||langAdd(l)) return; if(window.HS_LANGLOAD) await window.HS_LANGLOAD(l); langAdd(l); }
 function langPending(l){ return !!l&&l!=='en'&&!langAdd(l)&&!(window.__I18NF&&window.__I18NF[l]); }
 /* межъязыковые ключи: сохранённые в данных названия на любом из 10 языков распознаются при любом языке экрана — поэтому здесь, а не в i18n/ (сверка: tools/i18n-check.js) */
-const T_X={ru:{"secExt":"Сторонние","extHead":"Сторонние услуги"},en:{"secExt":"External","extHead":"External services"},si:{"secExt":"බාහිර","extHead":"බාහිර සේවා"},es:{"secExt":"Externos","extHead":"Servicios externos"},fr:{"secExt":"Externes","extHead":"Services externes"},de:{"secExt":"Extern","extHead":"Externe Dienste"},ar:{"secExt":"خارجية","extHead":"الخدمات الخارجية"},zh:{"secExt":"外部","extHead":"外部服务"},ja:{"secExt":"外部","extHead":"外部サービス"},ta:{"secExt":"வெளிச் சேவைகள்","extHead":"வெளிச் சேவைகள்"}};
+const T_X={ru:{"secExt":"Сторонние","extHead":"Сторонние услуги"},en:{"secExt":"External services","extHead":"External services"},si:{"secExt":"බාහිර සේවා","extHead":"බාහිර සේවා"},es:{"secExt":"Externos","extHead":"Servicios externos"},fr:{"secExt":"Externes","extHead":"Services externes"},de:{"secExt":"Extern","extHead":"Externe Dienste"},ar:{"secExt":"خارجية","extHead":"الخدمات الخارجية"},zh:{"secExt":"外部","extHead":"外部服务"},ja:{"secExt":"外部","extHead":"外部サービス"},ta:{"secExt":"வெளிச் சேவைகள்","extHead":"வெளிச் சேவைகள்"}};
 const ALL_LANGS=['si','ta','es','fr','ru','en','de','ar','zh','ja'];
 function guestLangs(){ const a=(cfg().langs||[]).filter(l=>ALL_LANGS.indexOf(l)>=0); return a.length?a:ALL_LANGS.slice(); }
 // Язык телефона → ближайший из 10 (по navigator.languages / navigator.language); если ни один не подходит — English
@@ -279,7 +279,7 @@ function AR(c){ return curLang()==='ar'?(AR_M[c]||c):c; }
 /* фото: строка (старое base64/адрес) или {src,big,w,h,c} — см. HS_PH в db.js */
 function phImg(p,o){ return window.HS_PH?HS_PH.img(p,o):''; }
 function phSrc(p){ return window.HS_PH?HS_PH.src(p):(typeof p==='string'?p:''); }
-const num=p=>parseInt(String(p==null?'':p).replace(/\D/g,''))||0;
+const num=p=>HS_PRICE.parse(p); /* W5-27: «1500.50», «1,500.00», «1.500» — общий разбор цены (db.js), а не «все цифры подряд» */
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const LANG={si:'සිංහල',ta:'தமிழ்',es:'Español',fr:'Français',ru:'Русский',en:'English',de:'Deutsch',ar:'العربية',zh:'中文',ja:'日本語'};
 const FLAG={}; // языки — названиями на родном языке, без флагов (решение пользователя 21.12)
@@ -548,7 +548,7 @@ function nameIndex(){ const c=cfg(); const key=JSON.stringify([c.services,c.rest
   _nameIdx=idx; _nameIdxKey=key; return idx; }
 function trName(part){ const p=String(part||'').trim(); const x=nameIndex()[p.toLowerCase()]; return x?(trf(x,'name')||part):(seedT(p)||demoName(p)||part); }
 // Старые заявки «Другое»: к тексту гостя добавлялся раздел « (Сторонние)» на его языке — при показе убираем (раздел виден отдельно)
-const EXT_SFX=Object.keys(T_X).map(l=>T_X[l].secExt).filter(Boolean);
+const EXT_SFX=Object.keys(T_X).map(l=>T_X[l].secExt).concat(['External','බාහිර']).filter(Boolean); /* + прежние короткие en/si (до выравнивания с персоналом) */
 function stripExt(n){ for(const x of EXT_SFX){ const t=' ('+x+')'; if(n.endsWith(t)) return n.slice(0,-t.length); } return n; }
 const EXT_HEADS=Object.keys(T_X).map(l=>T_X[l].extHead).filter(Boolean); /* заявка «Другое» без названия: раньше — extHead на языке гостя, теперь T_X.ru.extHead */
 function orderName(o){ const n=stripExt(String(o&&o.name||'')); if(!n) return ''; if(EXT_HEADS.includes(n.trim())) return L('extHead'); const whole=trName(n); if(whole!==n) return whole;
@@ -680,13 +680,14 @@ function vCat(){
       body=order.map(k=>{ const g=list.filter(it=>it.sect===k); return (k?`<div class="h" style="font-size:16px">${esc(g[0].sectL||k)}</div>`:'')+g.map(it=>itemCard(it,'отель',it._i,it._i<2)).join(''); }).join(''); } }
   return bar(L('sec'+cap(sec)),hotelName(),true,true)+`<div class="bd">${body}</div>`;
 }
-// Шапка ресторана: часы и доставка из конфига (rest.open/close/deliv), если заданы
+// Шапка ресторана: «Ресторан · часы · доставка» — часть показывается, только если владелец её задал (rest.open/close/deliv);
+// придуманных «08:00–22:00» и «300 LKR» гость не видит. Доставка — через HS_PRICE (локаль гостя, <bdi>), 0 — «бесплатно».
 function restHead(){
-  const r=cfg().rest||{}; let s=L('restHead');
-  if(r.open&&r.close) s=s.replace('08:00–22:00',r.open+'–'+r.close);
-  /* доставка — через HS_PRICE (локаль гостя, <bdi>, 0 — «бесплатно»); в словаре на её месте стоит «300 LKR» */
-  const dv=(r.deliv!=null&&String(r.deliv).trim()!=='')?r.deliv:'300';
-  return s.split('300 LKR').map(esc).join(priceLabel(dv));
+  const r=cfg().rest||{}; const seg=String(L('restHead')).split(' · ');
+  const out=[esc(seg[0])];
+  if(r.open&&r.close&&seg[1]) out.push(esc(seg[1].replace('08:00–22:00',r.open+'–'+r.close)));
+  if(r.deliv!=null&&String(r.deliv).trim()!==''&&seg[2]) out.push(seg[2].split('300 LKR').map(esc).join(priceLabel(r.deliv)));
+  return out.join(' · ');
 }
 // Листаемая галерея всех фото (scroll-snap + точки); без фото — прежняя цветная обложка. Большой размер фото (big) — только здесь, в подробном виде
 function gallery(s){
