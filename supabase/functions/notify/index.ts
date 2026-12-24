@@ -93,7 +93,7 @@ const SEED_N: Record<string, Record<string, string>> = {
   "Ужин на террасе": { ru: "Ужин на террасе", en: "Dinner on the terrace", si: "ටෙරස් මත රාත්‍රී ආහාරය", ta: "மொட்டைமாடியில் இரவு உணவு", es: "Cena en la terraza", fr: "Dîner en terrasse", de: "Abendessen auf der Terrasse", ar: "عشاء على التراس", zh: "露台晚餐", ja: "テラスでのディナー" },
   "Смена постельного белья": { ru: "Смена постельного белья", en: "Bed linen change", si: "ඇඳ ඇතිරිලි මාරු කිරීම", ta: "படுக்கை விரிப்பு மாற்றம்", es: "Cambio de ropa de cama", fr: "Changement des draps", de: "Bettwäschewechsel", ar: "تغيير أغطية السرير", zh: "更换床单", ja: "シーツ交換" },
   "Уборка номера": { ru: "Уборка номера", en: "Room cleaning", si: "කාමරය පිරිසිදු කිරීම", ta: "அறையைச் சுத்தம் செய்தல்", es: "Limpieza de la habitación", fr: "Ménage de la chambre", de: "Zimmerreinigung", ar: "تنظيف الغرفة", zh: "客房清洁", ja: "客室清掃" },
-  "Континентальный": { ru: "Континентальный", en: "Continental", si: "කොන්ටිනෙන්ටල්", ta: "கான்டினென்டல்", es: "Continental", fr: "Continental", de: "Kontinental", ar: "كونتيننتال", zh: "欧陆式", ja: "コンチネンタル" },
+  "Континентальный": { ru: "Континентальный", en: "Continental", si: "කොන්ටිනෙන්ටල්", ta: "கொண்டினென்டல்", es: "Continental", fr: "Continental", de: "Kontinental", ar: "كونتيننتال", zh: "欧陆式", ja: "コンチネンタル" },
   "Азиатский": { ru: "Азиатский", en: "Asian", si: "ආසියානු", ta: "ஆசிய", es: "Asiático", fr: "Asiatique", de: "Asiatisch", ar: "آسيوي", zh: "亚洲式", ja: "アジアン" },
   "Основное меню": { ru: "Основное меню", en: "Main menu", si: "ප්‍රධාන මෙනුව", ta: "பிரதான உணவுப் பட்டியல்", es: "Menú principal", fr: "Menu principal", de: "Hauptmenü", ar: "القائمة الرئيسية", zh: "主菜单", ja: "メインメニュー" },
   "Паста Карбонара": { ru: "Паста Карбонара", en: "Pasta Carbonara", si: "පැස්ටා කාබනාරා", ta: "பாஸ்தா கார்பனாரா", es: "Pasta carbonara", fr: "Pâtes carbonara", de: "Pasta Carbonara", ar: "باستا كاربونارا", zh: "卡邦尼意面", ja: "カルボナーラ" },
@@ -120,11 +120,14 @@ const SEED_IDX: Record<string, string> = {};
 for (const k of Object.keys(SEED_N)) for (const v of Object.values(SEED_N[k])) { const q = v.trim().toLowerCase(); if (q && !SEED_IDX[q]) SEED_IDX[q] = k; }
 // старые заявки «Другое» несли « (раздел)» на языке гостя — убираем (раздел есть в категории)
 const EXT_SFX = ["Сторонние", "External", "බාහිර", "Externos", "Externes", "Extern", "خارجية", "外部", "வெளிச் சேவைகள்"];
+// заявка «Другое» без названия: client кладёт extHead (раньше — на языке гостя, теперь русский ключ)
+const EXT_HEADS = ["Сторонние услуги","External services","බාහිර සේවා","Servicios externos","Services externes","Externe Dienste","الخدمات الخارجية","外部服务","外部サービス","வெளிச் சேவைகள்"];
 type Item = { name?: string; tr?: Record<string, { name?: string }> };
 // Название заказа (позиция — на языке гостя, «Завтрак · … · 08:30» — по-русски) → язык панели (как в staff.html)
 function orderName(raw: string, lang: string, tl: NTx, cfg: Record<string, any>): string {
   let n = String(raw || "");
   for (const x of EXT_SFX) { const t = ` (${x})`; if (n.endsWith(t)) n = n.slice(0, -t.length); }
+  if (EXT_HEADS.includes(n.trim())) return tl.cat["сторонние"] || n;
   const idx: Record<string, Item> = {};
   const add = (x: Item) => { if (!x || typeof x !== "object") return; [x.name, ...Object.values(x.tr || {}).map((t) => t && t.name)].forEach((v) => { const k = String(v || "").trim().toLowerCase(); if (k && !idx[k]) idx[k] = x; }); };
   (cfg?.services || []).forEach(add); (cfg?.rest?.items || []).forEach(add); (cfg?.breakfast?.variants || []).forEach(add);
@@ -207,8 +210,8 @@ Deno.serve(async (req) => {
         const ext = (hotel.config?.ext || {}) as { phone?: string; code?: string };
         const phone = (p.contractorPhone as string) || ext.phone;
         const code = (p.contractorCode as string) || ext.code;
-        const detail = `${fill(tl.extTitle, { hotel: hn })}\n${text}` +
-          (p.room ? `\n${fill(tl.room, { room: p.room })}` : "") + (p.phone ? `\n${fill(tl.guestContact, { phone: p.phone })}` : "");
+        const detail = `${fill(tl.extTitle, { hotel: hn })}\n${text}` + /* комната уже в text */
+          (p.phone ? `\n${fill(tl.guestContact, { phone: p.phone })}` : "");
         const ext_res: Record<string, unknown> = {};
 
         // WhatsApp — главный канал (Meta Cloud API). Вне 24-ч окна нужен одобренный шаблон (см. CONTRACTORS.md).
@@ -259,7 +262,7 @@ Deno.serve(async (req) => {
       const staffCfg = (hotel.config?.staff || []) as { role?: string; name?: string; tg?: string; tgOn?: boolean }[];
       const targets = (chs && !chs.includes("telegram")) ? [] : staffCfg.filter((s) => s.tg && s.tgOn && roles.includes(String(s.role)));
       if (bot && targets.length) {
-        const detail = `🔔 ${title}\n${text}` + (p.room ? `\n${fill(tl.room, { room: p.room })}` : "");
+        const detail = `🔔 ${title}\n${text}`; // комната уже в text
         const sres: Record<string, unknown> = {};
         for (const st of targets) {
           try {

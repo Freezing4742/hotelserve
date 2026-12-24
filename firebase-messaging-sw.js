@@ -9,7 +9,7 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   const n = (payload && payload.notification) || {};
-  self.registration.showNotification(n.title || 'HotelServe', {
+  self.registration.showNotification(n.title || 'HotelService', {
     body: n.body || '',
     icon: 'icon.svg',
     data: (payload && payload.data) || {}

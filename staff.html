@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>HotelService — staff</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:#15351D;display:flex;justify-content:center}
+body{margin:0;font-family:Manrope,'Noto Sans Sinhala','Noto Sans Tamil',system-ui,sans-serif;color:#17301C;background:#15351D;display:flex;justify-content:center}
 .ph{width:100%;max-width:430px;min-height:100vh;background:#F2F0D6;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .ab{position:relative;overflow:hidden;background:linear-gradient(135deg,#15592F,#1C6B3A);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:11px}
 .ab small{opacity:.9;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;display:block}
 .ab b{font-size:17px;font-weight:800}
-.plm{position:absolute;right:-14px;top:-18px;width:86px;color:#fff;opacity:.15;transform:rotate(20deg)}
-.logout{background:rgba(255,255,255,.18);border:0;color:#fff;font-family:inherit;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;cursor:pointer}
+.plm{position:absolute;right:-14px;top:-18px;width:86px;color:#fff;opacity:.15;transform:rotate(20deg);pointer-events:none;z-index:0}
+.logout{position:relative;z-index:1;background:rgba(255,255,255,.18);border:0;color:#fff;font-family:inherit;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;cursor:pointer}
 .rolebar{padding:9px 16px 0;font-size:12.5px;color:#5E7A5F;font-weight:600}
 .rolebar b{color:#15592F}
 .tabs{display:flex;gap:7px;padding:12px 14px 0;flex-wrap:wrap}
@@ -57,7 +57,7 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#17301C;background:
 .gnote .gcm b{font-weight:800;color:#8a6d2b}
 .toast{position:absolute;left:16px;right:16px;bottom:16px;background:#15351D;color:#fff;padding:13px 16px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center}
 .toast.show{opacity:1}
-.lg{display:flex;gap:3px;flex:none;margin-left:auto}.lg b{font:inherit;font-weight:800;font-size:11px;padding:5px 6px;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}.lg b.on{background:#fff;color:#15592F}
+.lg{display:flex;gap:3px;flex:none;margin-left:auto;position:relative;z-index:1}.lg b{font:inherit;font-weight:800;font-size:11px;padding:5px 6px;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}.lg b.on{background:#fff;color:#15592F}
 </style>
 </head>
 <body>
@@ -88,7 +88,11 @@ const leaf='<svg class="plm" viewBox="0 0 92 132" aria-hidden="true"><path d="M4
 const TIMES=['15 мин','30 мин','1 час','2 часа','4 часа','6 часов','завтра утром','сегодня к вечеру','завтра к вечеру']; /* хранятся в заказе (offer) по-русски — гость/кабинет разбирают их; переводим только при показе */
 /* ---- язык интерфейса персонала: ru/en/si/ta; ключи данных (категории, роли, статусы, TIMES) не переводятся — только показ ---- */
 const LKEY='hotelstaff-lang', LNG=['ru','en','si','ta'];
-let LANG=(function(){ try{ const v=localStorage.getItem(LKEY); if(LNG.includes(v)) return v; }catch(e){} const a=cfg().adminLang; /* язык панели отеля из публичного конфига */ if(LNG.includes(a)) return a; const n=String(navigator.language||'').slice(0,2).toLowerCase(); return LNG.includes(n)?n:'en'; })();
+/* порядок: выбор на этом устройстве → ?lang= из кабинета (не сохраняется) → язык панели отеля из публичного конфига → язык браузера → en */
+const URL_LANG=(function(){ try{ const v=new URLSearchParams(location.search).get('lang'); return LNG.includes(v)?v:''; }catch(e){ return ''; } })();
+function savedLang(){ try{ const v=localStorage.getItem(LKEY); return LNG.includes(v)?v:''; }catch(e){ return ''; } }
+function pickLang(){ const v=savedLang()||URL_LANG; if(v) return v; const a=cfg().adminLang; if(LNG.includes(a)) return a; const n=String(navigator.language||'').slice(0,2).toLowerCase(); return LNG.includes(n)?n:'en'; }
+let LANG=pickLang();
 const TX={
  ru:{title:'HotelService — персонал',hotel:'Отель',loginH:'Вход для персонала',login:'Логин',loginPh:'например, staff-1',pwd:'Пароль',pwdPh:'пароль',signIn:'Войти',badLogin:'Неверный логин или пароль',loginHint:'Логин и пароль выдаёт владелец отеля (конструктор → «Персонал»).',loggedIn:'Вход выполнен · ',staffH:'Персонал · ',logout:'Выход',roleL:'Роль: ',seesAll:' · видит все заявки',seesOwn:' · только свои заявки',tAll:'Все',tHotel:'Отель',tRest:'Ресторан',tExt:'Сторонние',tBills:'Счета гостей',tJournal:'Журнал',empty:'Заявок для вас пока нет.<br>Как гость закажет — появится здесь.',due:'К оплате',paid:'Оплачено',loading:'Загрузка…',noPay:'Оплат пока не было.',today:'Сегодня',yest:'Вчера',accToday:'Принято сегодня',accYest:'Принято вчера',accOn:'Принято {d}',roomN:'номер ',roomC:'комната ',roomS:'комн. ',recBy:'принял: ',outToday:'выезд сегодня',noGuest:'гость не указан в «Клиентах»',totalDue:'Всего к оплате',payQ:'Принять оплату <b>{s}</b> от {g}?',yesPaid:'Да, оплачено',cancel:'Отмена',paidBtn:'✓ Оплачено · ',noDebt:'Долгов нет — все выполненные заказы оплачены.',jEmpty:'История пуста — заказов ещё не было.',notSet:'не указан',jTotal:'Всего заказов: ',jCanc:' · отменено: ',jExt:'Сторонние (исполнитель «{p}»): ',jExtN:'<b>{n}</b> шт · на сумму <b>{s}</b>',jHint:'— для сверки откатов',svc:'Услуга',svcL:'услуга',respond:'Откликнуться — через сколько',accTag:'принято · ',doneBtn:'✓ Услуга оказана',cancG:'отменён гостем',doneTag:'оказано ✓',newReq:'🔔 Новая заявка: ',netErr:'Ошибка сети',sent:'Отклик отправлен гостю: ',notified:'Гость уведомлён: услуга оказана',payOk:'Оплата принята · ',fail:'Не удалось: ',cmt:'Комментарий (гость не видит):',admin:'Администратор',wBf:'Завтрак',wDn:'Ужин',onReq:'по запросу',perDay:'день',eForbidden:'Нет прав: оплату принимают только ресепшн и админ',eNothing:'Нечего оплачивать — заказы уже оплачены или отменены',eSession:'Сессия устарела — выйдите и войдите снова',eHotel:'Отель не найден',
   st:{new:'новый',accepted:'принят',done:'оказан',paid:'оплачен',cancelled:'отменён'},cat:{'отель':'Услуги отеля','ресторан':'Ресторан','завтрак':'Завтрак/ужин','сторонние':'Сторонние'}},
@@ -121,7 +125,8 @@ function nameIdx(){ const raw=localStorage.getItem(CFG)||''; if(_nIdx&&_nKey===r
 const seedT=v=>(window.HS_SEED_T&&HS_SEED_T(v,LANG))||'';
 function trPart(p){ const t=String(p||'').trim(); const x=nameIdx()[t.toLowerCase()]; if(x){ const r=x.tr&&x.tr[LANG]&&String(x.tr[LANG].name||'').trim(); return r||seedT(x.name)||x.name||t; } return seedT(t)||t; }
 const EXT_SFX=['Сторонние','External','බාහිර','Externos','Externes','Extern','خارجية','外部','வெளிச் சேவைகள்']; /* старые заявки «Другое» несли « (раздел)» на языке гостя */
-function oname(o){ let n=String((o&&(o.name||o.title))||''); EXT_SFX.forEach(x=>{ const t=' ('+x+')'; if(n.endsWith(t)) n=n.slice(0,-t.length); });
+const EXT_HEADS=["Сторонние услуги","External services","බාහිර සේවා","Servicios externos","Services externes","Externe Dienste","الخدمات الخارجية","外部服务","外部サービス","வெளிச் சேவைகள்"]; /* заявка «Другое» без названия (client extHead на любом языке гостя) */
+function oname(o){ let n=String((o&&(o.name||o.title))||''); EXT_SFX.forEach(x=>{ const t=' ('+x+')'; if(n.endsWith(t)) n=n.slice(0,-t.length); }); if(EXT_HEADS.includes(n.trim())) return catLabel('сторонние');
   const w=trPart(n); if(w!==n) return w; return n.split(' · ').map((p,i)=>i===0&&p==='Завтрак'?L('wBf'):i===0&&p==='Ужин'?L('wDn'):trPart(p)).join(' · '); }
 /* цена: «по запросу» (в данных по-русски/по-тамильски) и «… / день» — на языке персонала */
 const ONREQ=['по запросу','on request','கோரிக்கையின் பேரில்'];
@@ -194,7 +199,7 @@ function wireLogin(){
       try{
         const r=await DB.staffLogin(slug,l,p);
         _srv={token:r.token,hotel_id:r.hotel_id,role:r.role,name:r.name};
-        try{ const h=await DB.getHotelPublic(slug); if(h&&h.config) localStorage.setItem(CFG,JSON.stringify(h.config)); }catch(e){}
+        try{ const h=await DB.getHotelPublic(slug); if(h&&h.config){ localStorage.setItem(CFG,JSON.stringify(h.config)); LANG=pickLang(); } }catch(e){}
         try{ DB.initPush(slug, r.role||'staff'); }catch(e){}
         const s=sstate(); s.auth={login:l,role:r.role,name:r.name}; s.srv=_srv; s.tab='all'; ssave(s);
         toast(L('loggedIn')+(pname(r.name)||RT(r.role))); startPoll(); await refresh(); return;
@@ -369,7 +374,9 @@ function wire(){
 // (продакшн: тест-автологин ?as= удалён — вход только по логину и паролю)
 window.addEventListener('focus', ()=>{ if(_srv) refresh(); else render(); });
 window.addEventListener('storage', render);
-(function(){ applyLang(); const s0=sstate(); if(s0.srv){ _srv=s0.srv; startPoll(); refresh(); } else { render(); } })();
+/* публичный конфиг отеля по ?hotel= — сразу при открытии (новое устройство: название и язык панели ещё до входа) */
+async function loadPub(){ const slug=window.DB&&DB.slugFromUrl&&DB.slugFromUrl(); if(!slug||!DB.getHotelPublic) return; try{ const h=await DB.getHotelPublic(slug); if(h&&h.config){ localStorage.setItem(CFG,JSON.stringify(h.config)); _nIdx=null; LANG=pickLang(); render(); } }catch(e){} }
+(function(){ applyLang(); const s0=sstate(); if(s0.srv){ _srv=s0.srv; startPoll(); refresh(); } else { render(); } loadPub(); })();
 </script>
 </body>
 </html>

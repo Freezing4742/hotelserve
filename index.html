@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HotelService — පෞද්ගලික හෝටල් සඳහා ඩිජිටල් සේවාව</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;max-width:100%;overflow-x:hidden}
-  body{font-family:Manrope,system-ui,sans-serif;color:#17301C;background:#EFEEDA;line-height:1.5}
+  body{font-family:Manrope,'Noto Sans Sinhala','Noto Sans Tamil',system-ui,sans-serif;color:#17301C;background:#EFEEDA;line-height:1.5}
   a{color:inherit}
   .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
   /* header */
@@ -289,8 +289,13 @@ function apply(l){
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
   document.querySelectorAll('[data-guide]').forEach(a=>a.href='./intro-c930a2e6cc2b528a95975795d2d4c0a9/'+(l==='si'?'':'?lang='+l));
 }
-document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>apply(b.dataset.l));
-(function(){ const p=new URLSearchParams(location.search).get('lang'); const n=(navigator.language||'en').slice(0,2).toLowerCase(); apply(p&&T[p]?p:((n==='ru'||n==='ta')?n:'si')); })();
+const LKEY='hotelindex-lang'; /* выбранный язык главной — запоминается */
+document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{ apply(b.dataset.l); try{ localStorage.setItem(LKEY,b.dataset.l); }catch(e){} });
+/* ?lang= → выбранный ранее → язык браузера (если есть на главной) → English */
+(function(){ const p=new URLSearchParams(location.search).get('lang'); let s=''; try{ s=localStorage.getItem(LKEY)||''; }catch(e){}
+  const ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'']; let n='';
+  for(const x of ls){ const c=String(x||'').toLowerCase().split(/[-_]/)[0]; if(T[c]){ n=c; break; } }
+  apply(p&&T[p]?p:(T[s]?s:(n||'en'))); })();
 </script>
 </body>
 </html>
