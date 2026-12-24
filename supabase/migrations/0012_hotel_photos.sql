@@ -5,6 +5,7 @@
 -- (кабинет переносит их при следующем сохранении владельцем; разово — tools/migrate-photos.mjs).
 -- ВНИМАНИЕ: резервные копии базы Supabase НЕ включают файлы Storage — см. README.
 
+-- objects.name явно: внутри подзапроса по hotels голое name означало бы hotels.name (название отеля), а не путь файла
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('hotel-photos', 'hotel-photos', true, 5242880, array['image/webp','image/jpeg','image/png'])
 on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
@@ -21,7 +22,7 @@ create policy hotel_photos_owner_insert on storage.objects
   with check (
     bucket_id = 'hotel-photos'
     and exists (select 1 from public.hotels h
-                where h.slug = (storage.foldername(name))[1] and h.owner = auth.uid())
+                where h.slug = (storage.foldername(objects.name))[1] and h.owner = auth.uid())
   );
 
 -- удаление — так же, только владелец
@@ -31,7 +32,7 @@ create policy hotel_photos_owner_delete on storage.objects
   using (
     bucket_id = 'hotel-photos'
     and exists (select 1 from public.hotels h
-                where h.slug = (storage.foldername(name))[1] and h.owner = auth.uid())
+                where h.slug = (storage.foldername(objects.name))[1] and h.owner = auth.uid())
   );
 
 -- Лёгкая шапка для гостя: название и языки отеля сразу, ещё до полного конфига (без фото, без секретов).
