@@ -13,6 +13,7 @@
 //   RPC get_hotel_public(p_slug) — публичный конфиг БЕЗ паролей (config минус admin/staff)
 //   RPC place_order(p_slug, p_payload) — гость кладёт заказ без входа
 //   realtime: публикация supabase_realtime на orders
+//   Storage: бакет hotel-photos (фото отеля, миграция 0012), RPC get_hotel_head(p_slug) — лёгкая шапка гостя
 
 // Стартовые позиции нового отеля (раньше были заведены только по-русски): тексты на 10 языках гостя.
 // Ключ — прежний русский текст. Нужны кабинету (заполнить стартовый набор) и гостю/персоналу —
@@ -64,10 +65,108 @@
     "Опишите проблему в комментарии — придёт техник.": { ru:"Опишите проблему в комментарии — придёт техник.", en:"Describe the problem in a comment — a technician will come.", si:"ගැටලුව සටහනක විස්තර කරන්න — කාර්මිකයෙකු පැමිණෙනු ඇත.", ta:"பிரச்சினையைக் குறிப்பில் விவரிக்கவும் — தொழில்நுட்பவியலாளர் வருவார்.", es:"Describa el problema en un comentario: vendrá un técnico.", fr:"Décrivez le problème dans un commentaire — un technicien passera.", de:"Beschreiben Sie das Problem im Kommentar – ein Techniker kommt vorbei.", ar:"صِف المشكلة في تعليق وسيأتي فنّي.", zh:"请在备注中描述问题，技术人员会上门处理。", ja:"コメントに症状をご記入ください。技術スタッフが伺います。" }
   };
   global.HS_SEED = S;
+  // стандартные названия разделов услуг (поле sect; в данных — на языке владельца, без tr.sect) — переводятся при показе гостю и в кабинете
+  const SX = {
+    "Услуги отеля": { ru:"Услуги отеля", en:"Hotel services", si:"හෝටල් සේවා", ta:"ஹோட்டல் சேவைகள்", es:"Servicios del hotel", fr:"Services de l’hôtel", de:"Hotelservices", ar:"خدمات الفندق", zh:"酒店服务", ja:"ホテルサービス" },
+    "Трансферы и экскурсии": { ru:"Трансферы и экскурсии", en:"Transfers & tours", si:"ප්‍රවාහන සහ සංචාර", ta:"போக்குவரத்தும் சுற்றுலாக்களும்", es:"Traslados y excursiones", fr:"Transferts et excursions", de:"Transfers & Ausflüge", ar:"التنقلات والجولات", zh:"接送与游览", ja:"送迎・ツアー" }
+  };
+  const ALL = Object.assign({}, S, SX);
   // обратный индекс: текст на любом из 10 языков → ключ (в заказе название хранится на языке гостя)
-  const IDX = {}; Object.keys(S).forEach(k => Object.keys(S[k]).forEach(l => { const v = String(S[k][l]).trim().toLowerCase(); if (v && !IDX[v]) IDX[v] = k; }));
+  const IDX = {}; Object.keys(ALL).forEach(k => Object.keys(ALL[k]).forEach(l => { const v = String(ALL[k][l]).trim().toLowerCase(); if (v && !IDX[v]) IDX[v] = k; }));
   // перевод стартового/демо текста (на любом языке) на язык l; '' — если это не такой текст
-  global.HS_SEED_T = function (s, l) { const k = IDX[String(s == null ? '' : s).trim().toLowerCase()]; return (k && S[k][l]) || ''; };
+  global.HS_SEED_T = function (s, l) { const k = IDX[String(s == null ? '' : s).trim().toLowerCase()]; return (k && ALL[k][l]) || ''; };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// ——— Общие помощники гостя, персонала и кабинета (работают и без supabase): фото, цены, названия стран ———
+(function (global) {
+  const esc = s => (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Фото в конфиге отеля — одно из двух:
+  //   строка — старый вид: data:image/…;base64 (лежит прямо в конфиге) или адрес картинки;
+  //   {src, big, w, h, c} — новый вид: src — превью ~400px (списки, плитки, шапка), big — ~1280px (только подробный вид),
+  //   w×h — размер превью (ширина/высота <img>), c — средний цвет (фон, пока картинка грузится).
+  // Файлы нового вида — в Supabase Storage, бакет hotel-photos: <slug>/<sha256>-<размер>.webp (или .jpg).
+  const PH = {
+    src(p) { return !p ? '' : (typeof p === 'string' ? p : String(p.src || p.big || '')); },
+    big(p) { return !p ? '' : (typeof p === 'string' ? p : String(p.big || p.src || '')); },
+    isData(p) { return typeof p === 'string' && /^data:image\//i.test(p); },
+    // <img>: по умолчанию loading="lazy"; o.hi — первые картинки первого экрана (fetchpriority="high", без lazy); o.big — большой размер
+    img(p, o) {
+      o = o || {}; const s = o.big ? PH.big(p) : PH.src(p); if (!s) return '';
+      const ob = (p && typeof p === 'object') ? p : {}, w = +ob.w || 0, h = +ob.h || 0;
+      let st = o.style || ''; if (/^#[0-9a-f]{3,8}$/i.test(String(ob.c || ''))) st = 'background-color:' + ob.c + ';' + st;
+      return '<img src="' + esc(s) + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + ' alt="' + esc(o.alt || '') + '"'
+        + (o.hi ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"'
+        + (w && h ? ' width="' + w + '" height="' + h + '"' : '') + (st ? ' style="' + esc(st) + '"' : '') + '>';
+    },
+    // Браузер: картинка → два размера (превью ~400px, большой ~1280px) в WebP (JPEG, если браузер не кодирует WebP) + средний цвет
+    async make(blob) {
+      const bmp = await decodeImg(blob); const W = bmp.width, H = bmp.height; if (!W || !H) throw new Error('bad image');
+      const c = avgColor(bmp, W, H);
+      const prev = await encodeAt(bmp, W, H, Math.min(W, 400), 0.75);
+      const large = W > 400 ? await encodeAt(bmp, W, H, Math.min(W, 1280), 0.82) : prev;
+      if (bmp.close) try { bmp.close(); } catch (e) {}
+      return { prev, large, c };
+    },
+    dataToBlob(d) { const m = String(d).match(/^data:([^;,]+)?(;base64)?,(.*)$/s); if (!m) throw new Error('bad data url');
+      const raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]); const u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i);
+      return new Blob([u], { type: m[1] || 'image/jpeg' }); },
+    // все data:image-строки в объекте (конфиг отеля) — для ленивого переноса в Storage
+    dataIn(o, out) { out = out || new Set(); if (PH.isData(o)) out.add(o); else if (o && typeof o === 'object') Object.keys(o).forEach(k => { if (k.charAt(0) !== '_') PH.dataIn(o[k], out); }); return out; },
+    // заменить в объекте строки-ключи map на значения (на месте)
+    replaceIn(o, map) { let n = 0; if (!o || typeof o !== 'object') return 0;
+      Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'string' && map.has(v)) { o[k] = map.get(v); n++; } else if (v && typeof v === 'object') n += PH.replaceIn(v, map); }); return n; }
+  };
+  async function decodeImg(blob) {
+    if (typeof createImageBitmap === 'function') { try { return await createImageBitmap(blob); } catch (e) { /* ниже — через <img> */ } }
+    return await new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image();
+      im.onload = () => { res({ width: im.naturalWidth || im.width, height: im.naturalHeight || im.height, img: im, close() { URL.revokeObjectURL(u); } }); };
+      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad image')); }; im.src = u; });
+  }
+  const srcOf = b => b.img || b;
+  function avgColor(bmp, W, H) { try { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d');
+    cx.drawImage(srcOf(bmp), 0, 0, W, H, 0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data;
+    return '#' + [d[0], d[1], d[2]].map(x => ('0' + (x | 0).toString(16)).slice(-2)).join(''); } catch (e) { return ''; } }
+  const toBlob = (cv, type, q) => new Promise(r => { try { cv.toBlob(b => r(b), type, q); } catch (e) { r(null); } });
+  async function encodeAt(bmp, W, H, w, q) {
+    const h = Math.max(1, Math.round(H * w / W)); const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(srcOf(bmp), 0, 0, w, h);
+    let b = await toBlob(cv, 'image/webp', q);
+    if (!b || b.type !== 'image/webp') b = await toBlob(cv, 'image/jpeg', q); /* браузер без кодировщика WebP (старый Safari) */
+    if (!b) throw new Error('encode failed');
+    return { blob: b, w, h };
+  }
+  global.HS_PH = PH;
+
+  // Цена — один формат для гостя, персонала и предпросмотра кабинета.
+  // Число из данных («1800», «1 800», «1 800 LKR») → локаль страницы + LKR; 0/пусто → «бесплатно» (подпись страницы);
+  // «по запросу» (в данных на языке владельца/старого демо) → подпись страницы; «12 000 / день» → «12 000 LKR / <день>».
+  // o: {loc, free, onReq, perDay, html, freeHtml}. html — сумма в <bdi>, чтобы «1 800 LKR» не разваливалось справа налево (ar).
+  const ONREQ = ['по запросу', 'on request', 'கோரிக்கையின் பேரில்', 'ඉල්ලීම මත', 'a consultar', 'sur demande', 'auf anfrage', 'حسب الطلب', '按需报价', '要相談'];
+  const DAY = /^([\d\s.,\u00a0]+?)\s*\/\s*(день|நாள்|day|දිනය|día|jour|tag|يوم|天|日)$/i;
+  const num = p => parseInt(String(p == null ? '' : p).replace(/\D/g, ''), 10) || 0;
+  function money(n, loc, html) { let s; try { s = Number(n || 0).toLocaleString(loc || 'en-GB'); } catch (e) { s = String(n || 0); } s += ' LKR'; return html ? '<bdi class="num">' + s + '</bdi>' : s; }
+  function price(p, o) {
+    o = o || {}; const h = !!o.html, t = v => h ? esc(v) : String(v == null ? '' : v);
+    const s = String(p == null ? '' : p).trim().replace(/\s*LKR\s*$/i, '');
+    if (ONREQ.indexOf(s.toLowerCase()) >= 0) return t(o.onReq);
+    const d = s.match(DAY); if (d) return money(num(d[1]), o.loc, h) + ' / ' + t(o.perDay);
+    if (/[^\d\s.,\u00a0]/.test(s)) return t(s);
+    const n = num(s); if (!n) return h ? (o.freeHtml || t(o.free)) : t(o.free);
+    return money(n, o.loc, h);
+  }
+  global.HS_PRICE = { price, money, num, onReq: ONREQ };
+
+  // Названия стран по-сингальски — если в движке браузера нет данных si для Intl.DisplayNames (тогда он молча даёт английский).
+  // Источник — CLDR 41 (ICU 71), коды — список стран кабинета (COUNTRY_CC).
+  const CC_SI = {"AD":"ඇන්ඩෝරාව","AE":"එක්සත් අරාබි එමිර් රාජ්‍යය","AF":"ඇෆ්ගනිස්ථානය","AG":"ඇන්ටිගුවා සහ බාබියුඩාව","AI":"ඇන්ගුයිලාව","AL":"ඇල්බේනියාව","AM":"ආර්මේනියාව","AO":"ඇන්ගෝලාව","AR":"ආර්ජෙන්ටිනාව","AT":"ඔස්ට්‍රියාව","AU":"ඕස්ට්‍රේලියාව","AZ":"අසර්බයිජානය","BA":"බොස්නියාව සහ හර්සගොවීනාව","BB":"බාබඩෝස්","BD":"බංග්ලාදේශය","BE":"බෙල්ජියම","BF":"බර්කිනා ෆාසෝ","BG":"බල්ගේරියාව","BH":"බහරේන්","BI":"බුරුන්දි","BJ":"බෙනින්","BN":"බෲනායි","BO":"බොලීවියාව","BR":"බ්‍රසීලය","BS":"බහමාස්","BT":"භූතානය","BW":"බොට්ස්වානා","BY":"බෙලරුස්","BZ":"බෙලීස්","CA":"කැනඩාව","CD":"කොංගෝව (ඩීආර්සී)","CF":"මධ්‍යම අප්‍රිකානු ජනරජය","CG":"කොංගො - බ්‍රසාවිල්","CH":"ස්විස්ටර්ලන්තය","CI":"කෝට් දි අයිවරි","CL":"චිලී","CM":"කැමරූන්","CN":"චීනය","CO":"කොළොම්බියාව","CR":"කොස්ටරිකාව","CU":"කියුබාව","CV":"කේප් වර්ඩ්","CY":"සයිප්‍රසය","CZ":"චෙචියාව","DE":"ජර්මනිය","DJ":"ජිබුටි","DK":"ඩෙන්මාර්කය","DM":"ඩොමිනිකාව","DO":"ඩොමිනිකා ජනරජය","DZ":"ඇල්ජීරියාව","EC":"ඉක්වදෝරය","EE":"එස්තෝනියාව","EG":"ඊජිප්තුව","ER":"එරිත්‍රියාව","ES":"ස්පාඤ්ඤය","ET":"ඉතියෝපියාව","FI":"ෆින්ලන්තය","FJ":"ෆීජී","FM":"මයික්‍රොනීසියාව","FR":"ප්‍රංශය","GA":"ගැබොන්","GB":"එක්සත් රාජධානිය","GD":"ග්‍රැනඩාව","GE":"ජෝර්ජියාව","GH":"ඝානාව","GM":"ගැම්බියාව","GN":"ගිණියාව","GQ":"සමක ගිනියාව","GR":"ග්‍රීසිය","GT":"ගෝතමාලාව","GW":"ගිනි බිසව්","GY":"ගයනාව","HK":"හොංකොං විශේෂ පරිපාලන කලාපය චීනය","HN":"හොන්ඩුරාස්","HR":"ක්‍රොඒෂියාව","HT":"හයිටි","HU":"හන්ගේරියාව","ID":"ඉන්දුනීසියාව","IE":"අයර්ලන්තය","IL":"ඊශ්‍රායලය","IN":"ඉන්දියාව","IQ":"ඉරාකය","IR":"ඉරානය","IS":"අයිස්ලන්තය","IT":"ඉතාලිය","JM":"ජැමෙයිකාව","JO":"ජෝර්දානය","JP":"ජපානය","KE":"කෙන්යාව","KG":"කිර්ගිස්තානය","KH":"කාම්බෝජය","KI":"කිරිබති","KM":"කොමොරෝස්","KN":"ශාන්ත කිට්ස් සහ නේවිස්","KP":"උතුරු කොරියාව","KR":"දකුණු කොරියාව","KW":"කුවේටය","KZ":"කසකස්තානය","LA":"ලාඕසය","LB":"ලෙබනනය","LC":"ශාන්ත ලුසියා","LI":"ලික්ටන්ස්ටයින්","LK":"ශ්‍රී ලංකාව","LR":"ලයිබීරියාව","LS":"ලෙසතෝ","LT":"ලිතුවේනියාව","LU":"ලක්ශම්බර්ග්","LV":"ලැට්වියාව","LY":"ලිබියාව","MA":"මොරොක්කෝව","MC":"මොනාකෝව","MD":"මොල්ඩෝවාව","ME":"මොන්ටෙනීග්‍රෝ","MG":"මැඩගස්කරය","MH":"මාෂල් දූපත්","MK":"උතුරු මැසිඩෝනියාව","ML":"මාලි","MM":"මියන්මාරය (බුරුමය)","MN":"මොන්ගෝලියාව","MO":"මැකාවු විශේෂ පරිපාලන කලාපය චීනය","MR":"මොරිටේනියාව","MT":"මෝල්ටාව","MU":"මුරුසිය","MV":"මාල දිවයින","MW":"මලාවි","MX":"මෙක්සිකෝව","MY":"මැලේසියාව","MZ":"මොසැම්බික්","NA":"නැමීබියාව","NE":"නයිජර්","NG":"නයිජීරියාව","NI":"නිකරගුවාව","NL":"නෙදර්ලන්තය","NO":"නෝර්වේ","NP":"නේපාලය","NR":"නාවුරු","NZ":"නවසීලන්තය","OM":"ඕමානය","PA":"පැනමාව","PE":"පේරු","PG":"පැපුවා නිව් ගිනියාව","PH":"පිලිපීනය","PK":"පාකිස්තානය","PL":"පෝලන්තය","PR":"පුවර්ටෝ රිකෝ","PS":"පලස්තීන රාජ්‍යය","PT":"පෘතුගාලය","PW":"පලාවු","PY":"පැරගුවේ","QA":"කටාර්","RO":"රුමේනියාව","RS":"සර්බියාව","RU":"රුසියාව","RW":"රුවන්ඩාව","SA":"සෞදි අරාබිය","SB":"සොලමන් දූපත්","SC":"සීශෙල්ස්","SD":"සූඩානය","SE":"ස්වීඩනය","SG":"සිංගප්පූරුව","SI":"ස්ලෝවේනියාව","SK":"ස්ලෝවැකියාව","SL":"සියරාලියෝන්","SM":"සැන් මැරිනෝ","SN":"සෙනගාලය","SO":"සෝමාලියාව","SR":"සුරිනාමය","SS":"දකුණු සුඩානය","ST":"සාඕ තෝම් සහ ප්‍රින්සිප්","SV":"එල් සැල්වදෝරය","SY":"සිරියාව","SZ":"එස්වාටිනි","TD":"චැච්","TG":"ටොගෝ","TH":"තායිලන්තය","TJ":"ටජිකිස්තානය","TL":"ටිමෝර් - ලෙස්ත්","TM":"ටර්ක්මෙනිස්ථානය","TN":"ටියුනීසියාව","TO":"ටොංගා","TR":"තුර්කිය","TT":"ට්‍රිනිඩෑඩ් සහ ටොබැගෝ","TV":"ටුවාලූ","TW":"තායිවානය","TZ":"ටැන්සානියාව","UA":"යුක්රේනය","UG":"උගන්ඩාව","US":"එක්සත් ජනපදය","UY":"උරුගුවේ","UZ":"උස්බෙකිස්ථානය","VA":"වතිකානු නගරය","VC":"ශාන්ත වින්සන්ට් සහ ග්‍රෙනඩින්ස්","VE":"වෙනිසියුලාව","VN":"වියට්නාමය","VU":"වනුවාටු","WS":"සැමෝවා","YE":"යේමනය","ZA":"දකුණු අප්‍රිකාව","ZM":"සැම්බියාව","ZW":"සිම්බාබ්වේ"};
+  // Название страны по коду ISO на языке l: Intl на нужном языке, для si без данных — словарь CC_SI, иначе en-GB
+  function region(cc, l) { cc = String(cc || '').toUpperCase(); if (!/^[A-Z]{2}$/.test(cc)) return cc;
+    const want = l === 'si' ? ['si-LK', 'si'] : l === 'ta' ? ['ta-LK', 'ta'] : [l]; let loc = '';
+    try { for (const x of want) { if (Intl.DisplayNames.supportedLocalesOf([x]).length) { loc = x; break; } } } catch (e) {}
+    if (!loc && l === 'si' && CC_SI[cc]) return CC_SI[cc];
+    try { return new Intl.DisplayNames([loc || 'en-GB'], { type: 'region' }).of(cc) || cc; } catch (e) { return (l === 'si' && CC_SI[cc]) || cc; } }
+  global.HS_REGION = region; global.HS_CC_SI = CC_SI;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* global supabase, SUPABASE_URL, SUPABASE_KEY, firebase, firebaseConfig, VAPID_KEY */
@@ -86,6 +185,13 @@
   const sb = global.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true }
   });
+
+  const PHOTO_BUCKET = 'hotel-photos';
+  // содержимое blob → ArrayBuffer (FileReader — для старых браузеров без Blob.arrayBuffer)
+  function readBuf(blob) {
+    if (blob && typeof blob.arrayBuffer === 'function') return blob.arrayBuffer();
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(blob); });
+  }
 
   // slug из адреса: ?hotel=sunrise  (позже добавим поддомены)
   function slugFromUrl() {
@@ -139,7 +245,44 @@
       return data;
     },
 
+    // ——— Фото отеля в Supabase Storage (бакет hotel-photos, миграция 0012) ———
+    // Загрузка одного файла: путь <slug>/<sha256 содержимого>-<размер>.<webp|jpg>, кэш на год (файл с таким именем не меняется).
+    // Тот же файл уже есть (409) — не ошибка: имя по содержимому, просто берём его адрес.
+    async uploadPhoto(slug, blob) {
+      if (!slug) throw new Error('owner_login_required');
+      const buf = await readBuf(blob);
+      const hash = Array.from(new Uint8Array(await global.crypto.subtle.digest('SHA-256', buf))).map(b => b.toString(16).padStart(2, '0')).join('');
+      const type = blob.type || 'image/jpeg', ext = type === 'image/webp' ? 'webp' : (type === 'image/png' ? 'png' : 'jpg');
+      const path = slug + '/' + hash + '-' + buf.byteLength + '.' + ext;
+      const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { cacheControl: '31536000', contentType: type, upsert: false });
+      if (error && !/409|already exists|duplicate/i.test(String(error.statusCode || '') + ' ' + String(error.message || error.error || ''))) throw error;
+      return sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+    },
+    // Фото владельца (файл или blob) → {src, big, w, h, c}: ужатие в браузере (HS_PH.make) и загрузка двух размеров
+    async savePhoto(slug, blob) {
+      const m = await global.HS_PH.make(blob);
+      const src = await this.uploadPhoto(slug, m.prev.blob);
+      const big = m.large === m.prev ? src : await this.uploadPhoto(slug, m.large.blob);
+      const o = { src, big, w: m.prev.w, h: m.prev.h }; if (m.c) o.c = m.c; return o;
+    },
+    // Ленивый перенос: все data:image-строки конфига → Storage, в конфиге (на месте) — {src, big, w, h, c}.
+    // Одинаковые строки грузятся один раз; не удалось — строка остаётся как есть (гость её по-прежнему видит). Возвращает число замен.
+    async migratePhotos(slug, config) {
+      const list = Array.from(global.HS_PH.dataIn(config)); if (!list.length) return 0;
+      const map = new Map(); let lastErr = null;
+      for (const d of list) { try { map.set(d, await this.savePhoto(slug, global.HS_PH.dataToBlob(d))); } catch (e) { lastErr = e; console.warn('[photos] migrate', e); } }
+      const n = map.size ? global.HS_PH.replaceIn(config, map) : 0;
+      if (!n && lastErr) throw lastErr;
+      return n;
+    },
+
     // ——— Гость (публично, без входа) ———
+    // Лёгкая шапка отеля (название, языки) — показать сразу, пока грузится полный конфиг. Нет функции на сервере — null.
+    async getHotelHead(slug) {
+      const { data, error } = await sb.rpc('get_hotel_head', { p_slug: slug });
+      if (error) throw error;
+      return data;
+    },
     async getHotelPublic(slug) {
       const { data, error } = await sb.rpc('get_hotel_public', { p_slug: slug });
       if (error) throw error;

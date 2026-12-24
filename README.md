@@ -10,6 +10,7 @@ PWA-сервис для гостиниц туристического секто
 ## Как устроено
 - **Фронтенд** — статический PWA (HTML/CSS/JS), ставится на телефон.
 - **Бэкенд** — Supabase (Postgres + Auth + Realtime + RLS). Схема — в `supabase/migrations/`.
+- **Фото** — в Supabase Storage того же проекта, бакет `hotel-photos` (`<slug>/<sha256>-<размер>.webp`; в конфиге отеля — только адреса). Резервные копии базы Supabase файлы Storage **не включают** — копировать отдельно: `node tools/migrate-photos.mjs <slug> --export <папка>` (или `supabase storage cp -r ss:///hotel-photos <папка> --experimental`).
 - **Push** — через FCM (Firebase). **Бот** — Telegram/WhatsApp (Фаза 2).
 
 ## Запуск / хостинг
