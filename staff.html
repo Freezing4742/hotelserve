@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>HotelService — staff</title>
+<script src="supabase-config.js"></script>
+<script>/* название отеля (get_hotel_head) — сразу из <head>, как у гостя: на новом устройстве вместо заглушки «Hotel»; адрес — ?hotel= или запомненный */
+(function(){ try{ var m=location.search.match(/[?&]hotel=([a-z0-9-]+)/i), sl=m?m[1].toLowerCase():null;
+  if(!sl){ try{ sl=JSON.parse(localStorage.getItem('hotelstaff-v1')||'{}').slug||null; }catch(e){} }
+  if(!sl||typeof SUPABASE_URL==='undefined'||!window.fetch) return;
+  var p=fetch(SUPABASE_URL+'/rest/v1/rpc/get_hotel_head?p_slug='+encodeURIComponent(sl)+'&apikey='+encodeURIComponent(SUPABASE_KEY)).then(function(r){ if(!r.ok) throw new Error('get_hotel_head '+r.status); return r.json(); });
+  p.catch(function(){}); window.__HEADP={slug:String(sl).toLowerCase(),p:p};
+}catch(e){} })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -59,7 +67,12 @@ body{margin:0;font-family:Manrope,'Noto Sans Sinhala','Noto Sans Tamil',system-u
 .gnote .gcm b{font-weight:800;color:#8a6d2b}
 .toast{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:398px;bottom:16px;z-index:50;background:#15351D;color:#fff;padding:13px 16px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center}
 .toast.show{opacity:1}
-.ab small,.ab b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abt{flex:1;min-width:0} /* колонка заголовка сжимается, имя не заезжает под переключатель языков */
+/* название отеля в шапке — полностью (до 2 строк), важнее подписи «Персонал»; si/ta — без верхнего регистра; узко — подпись убираем */
+.ab small{white-space:normal;overflow-wrap:anywhere;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+[lang=si] .ab small,[lang=ta] .ab small{text-transform:none;letter-spacing:0;font-size:12px}
+@media(max-width:480px){.ab small .abr{display:none}}
 @media(max-width:380px){.ab{padding:13px 12px;gap:7px}.ab b{font-size:16px}.lg{gap:2px}.lg b{padding:5px 4px}.logout{padding:7px 9px;font-size:12px}.tabs{padding:10px 10px 0;gap:6px}.tb{padding:8px 10px}}
 .lg{display:flex;gap:3px;flex:none;margin-left:auto;position:relative;z-index:1}.lg b{font:inherit;font-weight:800;font-size:11px;padding:5px 6px;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}.lg b.on{background:#fff;color:#15592F}
 </style>
@@ -69,7 +82,7 @@ body{margin:0;font-family:Manrope,'Noto Sans Sinhala','Noto Sans Tamil',system-u
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<!-- supabase-config.js — в <head> (ранний get_hotel_head) -->
 <!-- Firebase (push) подгружает DB.initPush по требованию -->
 <script src="db.js"></script>
 <script>
@@ -102,7 +115,7 @@ const TX={
   st:{new:'new',accepted:'accepted',done:'done',paid:'paid',cancelled:'cancelled'},cat:{'отель':'Hotel services','ресторан':'Restaurant','завтрак':'Breakfast & dinner','сторонние':'External services'}},
  si:{title:'HotelService — කාර්ය මණ්ඩලය',hotel:'හෝටලය',loginH:'කාර්ය මණ්ඩල පිවිසුම',login:'පිවිසුම',loginPh:'උදා. staff-1',pwd:'මුරපදය',pwdPh:'මුරපදය',signIn:'පිවිසෙන්න',badLogin:'පිවිසුම හෝ මුරපදය වැරදියි',loginHint:'පිවිසුම සහ මුරපදය හෝටල් හිමිකරු ලබා දෙයි (සැකසුම් පුවරුව → «කාර්ය මණ්ඩලය»).',loggedIn:'පිවිසුණා · ',staffH:'කාර්ය මණ්ඩලය · ',logout:'පිටවන්න',roleL:'භූමිකාව: ',seesAll:' · සියලු ඉල්ලීම් පෙනේ',seesOwn:' · තමාගේ ඉල්ලීම් පමණි',tAll:'සියල්ල',tHotel:'හෝටලය',tRest:'අවන්හල',tExt:'බාහිර',tBills:'ආගන්තුක බිල්පත්',tJournal:'සටහන් පොත',empty:'ඔබට තවම ඉල්ලීම් නැත.<br>ආගන්තුකයෙකු ඇණවුම් කළ විට එය මෙහි දිස්වේ.',due:'ගෙවිය යුතු',paid:'ගෙවා ඇත',loading:'පූරණය වෙමින්…',noPay:'තවම ගෙවීම් නැත.',today:'අද',yest:'ඊයේ',accToday:'අද ලැබුණු මුදල',accYest:'ඊයේ ලැබුණු මුදල',accOn:'{d} ලැබුණු මුදල',roomN:'කාමරය ',roomC:'කාමරය ',roomS:'කාමරය ',recBy:'භාර ගත්තේ: ',outToday:'අද පිටවෙයි',noGuest:'ආගන්තුකයා «ගනුදෙනුකරුවන්» ලැයිස්තුවේ නැත',totalDue:'මුළු ගෙවිය යුතු මුදල',payQ:'{g} ගෙන් <b>{s}</b> ගෙවීම භාර ගන්නද?',yesPaid:'ඔව්, ගෙවා ඇත',cancel:'අවලංගු',paidBtn:'✓ ගෙවා ඇත · ',noDebt:'ණය නැත — නිම කළ සියලු ඇණවුම් ගෙවා ඇත.',jEmpty:'ඉතිහාසය හිස්ය — තවම ඇණවුම් නැත.',notSet:'සඳහන් කර නැත',jTotal:'මුළු ඇණවුම්: ',jCanc:' · අවලංගු: ',jExt:'බාහිර (සේවා සපයන්නා «{p}»): ',jExtN:'<b>{n}</b> ක් · එකතුව <b>{s}</b>',jHint:'— කොමිස් සැසඳීම සඳහා',svc:'සේවාව',svcL:'සේවාව',respond:'ප්‍රතිචාර දක්වන්න — කොපමණ වේලාවකින්',accTag:'පිළිගත්තා · ',doneBtn:'✓ සේවාව නිම කළා',cancG:'ආගන්තුකයා අවලංගු කළා',doneTag:'නිම කළා ✓',newReq:'🔔 නව ඉල්ලීමක්: ',netErr:'ජාල දෝෂයක්',sent:'ආගන්තුකයාට ප්‍රතිචාරය යැව්වා: ',notified:'ආගන්තුකයාට දැනුම් දුන්නා: සේවාව නිම කළා',payOk:'ගෙවීම භාර ගත්තා · ',fail:'අසාර්ථකයි: ',cmt:'සටහන (ආගන්තුකයාට නොපෙනේ):',gNote:'ආගන්තුකයාගේ සටහන:',admin:'පරිපාලක',wBf:'උදෑසන ආහාරය',wDn:'රාත්‍රී ආහාරය',onReq:'ඉල්ලීම මත',free:'නොමිලේ',perDay:'දිනය',eForbidden:'අවසර නැත: ගෙවීම් භාර ගත හැක්කේ පිළිගැනීමේ කවුළුවට සහ පරිපාලකට පමණි',eNothing:'ගෙවීමට කිසිවක් නැත — ඇණවුම් දැනටමත් ගෙවා හෝ අවලංගු කර ඇත',eSession:'සැසිය කල් ඉකුත් වී ඇත — පිටවී නැවත පිවිසෙන්න',eHotel:'හෝටලය හමු නොවීය',
   st:{new:'නව',accepted:'පිළිගත්තා',done:'නිම කළා',paid:'ගෙවා ඇත',cancelled:'අවලංගුයි'},cat:{'отель':'හෝටල් සේවා','ресторан':'අවන්හල','завтрак':'උදෑසන ආහාරය සහ රාත්‍රී ආහාරය','сторонние':'බාහිර සේවා'}},
- ta:{title:'HotelService — ஊழியர்கள்',hotel:'ஹோட்டல்',loginH:'ஊழியர் உள்நுழைவு',login:'பயனர் பெயர்',loginPh:'எ.கா. staff-1',pwd:'கடவுச்சொல்',pwdPh:'கடவுச்சொல்',signIn:'உள்நுழை',badLogin:'பயனர் பெயர் அல்லது கடவுச்சொல் தவறு',loginHint:'பயனர் பெயரையும் கடவுச்சொல்லையும் ஹோட்டல் உரிமையாளர் வழங்குவார் (நிர்வாகப் பலகம் → «ஊழியர்கள்»).',loggedIn:'உள்நுழைந்தீர்கள் · ',staffH:'ஊழியர்கள் · ',logout:'வெளியேறு',roleL:'பங்கு: ',seesAll:' · அனைத்துக் கோரிக்கைகளையும் பார்க்கிறார்',seesOwn:' · தனது கோரிக்கைகள் மட்டும்',tAll:'அனைத்தும்',tHotel:'ஹோட்டல்',tRest:'உணவகம்',tExt:'வெளிச் சேவைகள்',tBills:'விருந்தினர் கட்டணங்கள்',tJournal:'பதிவேடு',empty:'உங்களுக்கு இன்னும் கோரிக்கைகள் இல்லை.<br>விருந்தினர் ஆர்டர் செய்ததும் இங்கே தோன்றும்.',due:'செலுத்த வேண்டியது',paid:'செலுத்தப்பட்டது',loading:'ஏற்றுகிறது…',noPay:'இன்னும் கட்டணங்கள் பெறப்படவில்லை.',today:'இன்று',yest:'நேற்று',accToday:'இன்று பெறப்பட்டது',accYest:'நேற்று பெறப்பட்டது',accOn:'{d} அன்று பெறப்பட்டது',roomN:'அறை ',roomC:'அறை ',roomS:'அறை ',recBy:'பெற்றவர்: ',outToday:'இன்று வெளியேறுகிறார்',noGuest:'விருந்தினர் «விருந்தினர்கள்» பட்டியலில் இல்லை',totalDue:'மொத்தம் செலுத்த வேண்டியது',payQ:'{g} இடமிருந்து <b>{s}</b> கட்டணத்தை ஏற்கவா?',yesPaid:'ஆம், செலுத்தப்பட்டது',cancel:'ரத்துசெய்',paidBtn:'✓ செலுத்தப்பட்டது · ',noDebt:'நிலுவை இல்லை — முடிந்த அனைத்து ஆர்டர்களும் செலுத்தப்பட்டன.',jEmpty:'வரலாறு காலியாக உள்ளது — இன்னும் ஆர்டர்கள் இல்லை.',notSet:'குறிப்பிடப்படவில்லை',jTotal:'மொத்த ஆர்டர்கள்: ',jCanc:' · ரத்து: ',jExt:'வெளிச் சேவைகள் (வழங்குநர் «{p}»): ',jExtN:'<b>{n}</b> · மொத்தம் <b>{s}</b>',jHint:'— கமிஷன் சரிபார்ப்புக்கு',svc:'சேவை',svcL:'சேவை',respond:'பதிலளிக்கவும் — எவ்வளவு நேரத்தில்',accTag:'ஏற்கப்பட்டது · ',doneBtn:'✓ சேவை முடிந்தது',cancG:'விருந்தினரால் ரத்து செய்யப்பட்டது',doneTag:'முடிந்தது ✓',newReq:'🔔 புதிய கோரிக்கை: ',netErr:'பிணையப் பிழை',sent:'விருந்தினருக்குப் பதில் அனுப்பப்பட்டது: ',notified:'விருந்தினருக்குத் தெரிவிக்கப்பட்டது: சேவை முடிந்தது',payOk:'கட்டணம் ஏற்கப்பட்டது · ',fail:'தோல்வி: ',cmt:'குறிப்பு (விருந்தினருக்குத் தெரியாது):',gNote:'விருந்தினர் குறிப்பு:',admin:'நிர்வாகி',wBf:'காலை உணவு',wDn:'இரவு உணவு',onReq:'கோரிக்கையின் பேரில்',free:'இலவசம்',perDay:'நாள்',eForbidden:'அனுமதி இல்லை: வரவேற்பும் நிர்வாகியும் மட்டுமே கட்டணத்தை ஏற்க முடியும்',eNothing:'செலுத்த எதுவும் இல்லை — ஆர்டர்கள் ஏற்கனவே செலுத்தப்பட்டன அல்லது ரத்து செய்யப்பட்டன',eSession:'அமர்வு காலாவதியானது — வெளியேறி மீண்டும் உள்நுழையுங்கள்',eHotel:'ஹோட்டல் கிடைக்கவில்லை',
+ ta:{title:'HotelService — ஊழியர்கள்',hotel:'ஹோட்டல்',loginH:'ஊழியர் உள்நுழைவு',login:'பயனர் பெயர்',loginPh:'எ.கா. staff-1',pwd:'கடவுச்சொல்',pwdPh:'கடவுச்சொல்',signIn:'உள்நுழை',badLogin:'பயனர் பெயர் அல்லது கடவுச்சொல் தவறு',loginHint:'பயனர் பெயரையும் கடவுச்சொல்லையும் ஹோட்டல் உரிமையாளர் வழங்குவார் (நிர்வாகப் பலகம் → «ஊழியர்கள்»).',loggedIn:'உள்நுழைந்தீர்கள் · ',staffH:'ஊழியர்கள் · ',logout:'வெளியேறு',roleL:'பங்கு: ',seesAll:' · அனைத்துக் கோரிக்கைகளையும் பார்க்கிறார்',seesOwn:' · தனது கோரிக்கைகள் மட்டும்',tAll:'அனைத்தும்',tHotel:'ஹோட்டல்',tRest:'உணவகம்',tExt:'வெளிச் சேவைகள்',tBills:'விருந்தினர் கட்டணங்கள்',tJournal:'பதிவேடு',empty:'உங்களுக்கு இன்னும் கோரிக்கைகள் இல்லை.<br>விருந்தினர் ஆர்டர் செய்ததும் இங்கே தோன்றும்.',due:'செலுத்த வேண்டியது',paid:'செலுத்தப்பட்டது',loading:'ஏற்றுகிறது…',noPay:'இன்னும் கட்டணங்கள் பெறப்படவில்லை.',today:'இன்று',yest:'நேற்று',accToday:'இன்று பெறப்பட்டது',accYest:'நேற்று பெறப்பட்டது',accOn:'{d} அன்று பெறப்பட்டது',roomN:'அறை ',roomC:'அறை ',roomS:'அறை ',recBy:'பெற்றவர்: ',outToday:'இன்று வெளியேறுகிறார்',noGuest:'விருந்தினர் «விருந்தினர்கள்» பட்டியலில் இல்லை',totalDue:'மொத்தம் செலுத்த வேண்டியது',payQ:'{g} இடமிருந்து <b>{s}</b> கட்டணத்தை ஏற்கவா?',yesPaid:'ஆம், செலுத்தப்பட்டது',cancel:'ரத்துசெய்',paidBtn:'✓ செலுத்தப்பட்டது · ',noDebt:'நிலுவை இல்லை — முடிந்த அனைத்து ஆர்டர்களும் செலுத்தப்பட்டன.',jEmpty:'வரலாறு காலியாக உள்ளது — இன்னும் ஆர்டர்கள் இல்லை.',notSet:'குறிப்பிடப்படவில்லை',jTotal:'மொத்த ஆர்டர்கள்: ',jCanc:' · ரத்து: ',jExt:'வெளிச் சேவைகள் (வழங்குநர் «{p}»): ',jExtN:'எண்ணிக்கை <b>{n}</b> · மொத்தம் <b>{s}</b>',jHint:'— கமிஷன் சரிபார்ப்புக்கு',svc:'சேவை',svcL:'சேவை',respond:'பதிலளிக்கவும் — எவ்வளவு நேரத்தில்',accTag:'ஏற்கப்பட்டது · ',doneBtn:'✓ சேவை முடிந்தது',cancG:'விருந்தினரால் ரத்து செய்யப்பட்டது',doneTag:'முடிந்தது ✓',newReq:'🔔 புதிய கோரிக்கை: ',netErr:'பிணையப் பிழை',sent:'விருந்தினருக்குப் பதில் அனுப்பப்பட்டது: ',notified:'விருந்தினருக்குத் தெரிவிக்கப்பட்டது: சேவை முடிந்தது',payOk:'கட்டணம் ஏற்கப்பட்டது · ',fail:'தோல்வி: ',cmt:'குறிப்பு (விருந்தினருக்குத் தெரியாது):',gNote:'விருந்தினர் குறிப்பு:',admin:'நிர்வாகி',wBf:'காலை உணவு',wDn:'இரவு உணவு',onReq:'கோரிக்கையின் பேரில்',free:'இலவசம்',perDay:'நாள்',eForbidden:'அனுமதி இல்லை: வரவேற்பும் நிர்வாகியும் மட்டுமே கட்டணத்தை ஏற்க முடியும்',eNothing:'செலுத்த எதுவும் இல்லை — ஆர்டர்கள் ஏற்கனவே செலுத்தப்பட்டன அல்லது ரத்து செய்யப்பட்டன',eSession:'அமர்வு காலாவதியானது — வெளியேறி மீண்டும் உள்நுழையுங்கள்',eHotel:'ஹோட்டல் கிடைக்கவில்லை',
   st:{new:'புதியது',accepted:'ஏற்கப்பட்டது',done:'முடிந்தது',paid:'செலுத்தப்பட்டது',cancelled:'ரத்து செய்யப்பட்டது'},cat:{'отель':'ஹோட்டல் சேவைகள்','ресторан':'உணவகம்','завтрак':'காலை & இரவு உணவு','сторонние':'வெளிச் சேவைகள்'}}
 };
 function L(k){ const t=TX[LANG]||TX.ru; return t[k]!=null?t[k]:(TX.ru[k]!=null?TX.ru[k]:k); }
@@ -148,7 +161,8 @@ function wireLang(){ document.querySelectorAll('[data-lg]').forEach(b=>b.onclick
 function applyLang(){ document.documentElement.lang=LANG; document.title=L('title'); }
 
 const ph=document.getElementById('ph');
-function hotelName(){ const n=String((cfg().hotel && cfg().hotel.name)||'').trim(); return (n&&n!=='Мой отель')?n:L('hotel'); } /* «Мой отель» — стартовое имя старых отелей */
+let HEADN=''; /* название из раннего get_hotel_head, пока нет конфига */
+function hotelName(){ const n=String((cfg().hotel && cfg().hotel.name)||'').trim(); return (n&&n!=='Мой отель')?n:(HEADN||L('hotel')); } /* «Мой отель» — стартовое имя старых отелей */
 /* тосты — по очереди: «Вход выполнен» не перекрывается сразу «🔔 Новая заявка» */
 const _tq=[]; let _tBusy=false;
 function toast(t){ if(!t||(_tq.length&&_tq[_tq.length-1]===t)) return; _tq.push(t); if(!_tBusy) _tNext(); }
@@ -191,7 +205,7 @@ function canSee(role,o){
 
 /* ---- вход ---- */
 function loginView(){
-  return `<div class="ab">${leaf}<div><small>HotelService · ${esc(hotelName())}</small><b>${L('loginH')}</b></div>${langBar()}</div>
+  return `<div class="ab">${leaf}<div class="abt"><small><span class="abr">HotelService · </span>${esc(hotelName())}</small><b>${L('loginH')}</b></div>${langBar()}</div>
    <div class="bd">
     <div class="card">
       <div class="lbl">${L('login')}</div><input class="fld" id="in_login" autocomplete="username" placeholder="${esc(L('loginPh'))}">
@@ -204,6 +218,7 @@ function loginView(){
 }
 function wireLogin(){
   const run=async()=>{
+    const permP=(window.DB&&DB.slugFromUrl&&DB.slugFromUrl()==='demo')?Promise.resolve('demo'):pushAskNow(); /* до первого await: жест «Войти» ещё действует (Safari/Firefox иначе откажут); в демо не спрашиваем */
     const l=(document.getElementById('in_login').value||'').trim();
     const p=(document.getElementById('in_pwd').value||'');
     const slug=window.DB&&DB.slugFromUrl();
@@ -212,7 +227,7 @@ function wireLogin(){
         const r=await DB.staffLogin(slug,l,p);
         _srv={token:r.token,hotel_id:r.hotel_id,role:r.role,name:r.name};
         try{ const h=await DB.getHotelPublic(slug); if(h&&h.config){ localStorage.setItem(CFG,JSON.stringify(h.config)); LANG=pickLang(); } }catch(e){}
-        try{ if(slug!=='demo') DB.initPush(slug, r.role||'staff'); }catch(e){} /* демо: логины персонала публичные — устройство посетителя в рассылку не записываем */
+        if(slug!=='demo') permP.then(pm=>{ if(pm==='granted') DB.initPush(slug, r.role||'staff'); }).catch(()=>{}); /* в демо push персоналу не регистрируем */
         const s=sstate(); s.auth={login:l,role:r.role,name:r.name}; s.srv=_srv; s.tab='all'; ssave(s);
         toast(L('loggedIn')+(pname(r.name)||RT(r.role))); startPoll(); await refresh(); return;
       }catch(e){ if(e&&e.message&&/bad credentials/.test(e.message)){ document.getElementById('login_err').style.display='block'; return; } /* иначе — пробуем локальный вход (бэкенд недоступен) */ }
@@ -254,7 +269,7 @@ function render(){
     const t=(k,l)=>`<button class="tb${tab===k?' on':''}" data-tab="${k}">${l}</button>`;
     tabsHtml=`<div class="tabs">${t('all',L('tAll'))}${t('отель',L('tHotel'))}${t('ресторан',L('tRest'))}${t('сторонние',L('tExt'))}${t('долги',L('tBills'))}${role==='Админ'?t('журнал',L('tJournal')):''}</div>`;
   }
-  ph.innerHTML=`<div class="ab">${leaf}<div style="flex:1;min-width:0"><small>${L('staffH')}${esc(hotelName())}</small><b>${esc(pname(auth.name)||RT(role))}</b></div>${langBar()}<button class="logout" id="logout">${L('logout')}</button></div>
+  ph.innerHTML=`<div class="ab">${leaf}<div class="abt"><small><span class="abr">${L('staffH')}</span>${esc(hotelName())}</small><b>${esc(pname(auth.name)||RT(role))}</b></div>${langBar()}<button class="logout" id="logout">${L('logout')}</button></div>
     <div class="rolebar">${L('roleL')}<b>${esc(RT(role))}</b>${isRec?L('seesAll'):L('seesOwn')}</div>
     ${tabsHtml}
     <div class="bd">${body}</div>`;
@@ -291,23 +306,23 @@ function billsView(){
   if(BILL_TAB==='paid'){
     if(_payments===null){ loadPayments(); return tabs+'<div class="empty">'+L('loading')+'</div>'; }
     if(!_payments.length) return tabs+'<div class="empty">'+L('noPay')+'</div>';
-    let h='', day='', dsum=0; const dkey=ts=>new Date(ts).toDateString(), dlab=ts=>{ const k=dkey(ts); if(k===new Date().toDateString()) return L('today'); if(k===new Date(Date.now()-864e5).toDateString()) return L('yest'); return new Date(ts).toLocaleDateString(LOC(),{day:'numeric',month:'long'}); };
-    const close=()=>{ if(day) h+=`<div class="btot ok"><span>${esc(day===L('today')?L('accToday'):day===L('yest')?L('accYest'):L('accOn').replace('{d}',()=>day))}</span><span>${dsum.toLocaleString(LOC())} LKR</span></div>`; };
+    let h='', day='', dsum=0; const dkey=ts=>new Date(ts).toDateString(), dlab=ts=>{ const k=dkey(ts); if(k===new Date().toDateString()) return L('today'); if(k===new Date(Date.now()-864e5).toDateString()) return L('yest'); return HS_DATE.dayMonth(ts,LANG,LOC()); };
+    const close=()=>{ if(day) h+=`<div class="btot ok"><span>${esc(day===L('today')?L('accToday'):day===L('yest')?L('accYest'):L('accOn').replace('{d}',()=>day))}</span><span>${HS_PRICE.fmt(dsum,LOC())} LKR</span></div>`; };
     _payments.forEach(p=>{ const dl=dlab(p.ts); if(dl!==day){ close(); day=dl; dsum=0; h+=`<div class="bday">${esc(dl)}</div>`; } dsum+=Number(p.amount)||0;
-      h+=`<div class="bpl">${new Date(p.ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})} · <b>${(Number(p.amount)||0).toLocaleString(LOC())} LKR</b> · ${p.name?esc(p.name)+', ':''}${L('roomN')}${esc(p.room)}<br><span style="color:#6b7a63">${L('recBy')}${whoPaid(p)} · ${nOrders(p.count)}</span></div>`; });
+      h+=`<div class="bpl">${new Date(p.ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})} · <b>${HS_PRICE.fmt((Number(p.amount)||0),LOC())} LKR</b> · ${p.name?esc(p.name)+', ':''}${L('roomN')}${esc(p.room)}<br><span style="color:#6b7a63">${L('recBy')}${whoPaid(p)} · ${nOrders(p.count)}</span></div>`; });
     close(); return tabs+h;
   }
   if(BILL_G){ const b=all.find(x=>x.key===BILL_G); if(!b){ BILL_G=null; PAY_CONF=false; } else {
     const c=b.client;
     return `<div class="bhead"><button class="bback" id="bill_back">←</button><div><b style="font-size:16px">${guestTitle(c)}</b><div style="font-size:13px;color:#6b7a63">${guestMeta(c)}</div></div></div>
-      ${b.orders.slice().sort((x,y)=>x.ts-y.ts).map(o=>`<div class="bli"><span>${fdt(o.ts)} · ${esc(oname(o))}</span><b>${jnum(o.price).toLocaleString(LOC())}</b></div>`).join('')}
-      <div class="btot"><span>${L('due')}</span><span>${b.sum.toLocaleString(LOC())} LKR</span></div>
-      ${PAY_CONF?`<div class="bconf">${L('payQ').replace('{s}',()=>b.sum.toLocaleString(LOC())+' LKR').replace('{g}',()=>guestTitle(c))}<button class="bpay" id="bill_yes">${L('yesPaid')}</button><button class="btn" style="background:#fff;border:1.5px solid #e0d6c0;color:#6b5a3a" id="bill_no">${L('cancel')}</button></div>`
-               :`<button class="bpay" id="bill_pay">${L('paidBtn')}${b.sum.toLocaleString(LOC())} LKR</button>`}`; } }
+      ${b.orders.slice().sort((x,y)=>x.ts-y.ts).map(o=>`<div class="bli"><span>${fdt(o.ts)} · ${esc(oname(o))}</span><b>${HS_PRICE.fmt(jnum(o.price),LOC())}</b></div>`).join('')}
+      <div class="btot"><span>${L('due')}</span><span>${HS_PRICE.fmt(b.sum,LOC())} LKR</span></div>
+      ${PAY_CONF?`<div class="bconf">${L('payQ').replace('{s}',()=>HS_PRICE.fmt(b.sum,LOC())+' LKR').replace('{g}',()=>guestTitle(c))}<button class="bpay" id="bill_yes">${L('yesPaid')}</button><button class="btn" style="background:#fff;border:1.5px solid #e0d6c0;color:#6b5a3a" id="bill_no">${L('cancel')}</button></div>`
+               :`<button class="bpay" id="bill_pay">${L('paidBtn')}${HS_PRICE.fmt(b.sum,LOC())} LKR</button>`}`; } }
   if(!all.length) return tabs+'<div class="empty">'+L('noDebt')+'</div>';
   const total=all.reduce((n,b)=>n+b.sum,0);
-  return tabs+all.map(b=>`<div class="gc" data-bill="${esc(b.key)}"><div class="top"><span class="nm2">${guestTitle(b.client)}</span><span class="sum">${b.sum.toLocaleString(LOC())} LKR</span></div><div class="meta">${guestMeta(b.client,b.orders.length)}</div></div>`).join('')
-    +`<div class="btot"><span>${L('totalDue')}</span><span>${total.toLocaleString(LOC())} LKR</span></div>`;
+  return tabs+all.map(b=>`<div class="gc" data-bill="${esc(b.key)}"><div class="top"><span class="nm2">${guestTitle(b.client)}</span><span class="sum">${HS_PRICE.fmt(b.sum,LOC())} LKR</span></div><div class="meta">${guestMeta(b.client,b.orders.length)}</div></div>`).join('')
+    +`<div class="btot"><span>${L('totalDue')}</span><span>${HS_PRICE.fmt(total,LOC())} LKR</span></div>`;
 }
 async function loadPayments(){ if(_payLoading||!_srv||!DB.staffPayments) return; _payLoading=true; try{ _payments=await DB.staffPayments(_srv.token); }catch(e){ _payments=[]; console.warn('[payments]',e); } _payLoading=false; render(); }
 function statusLabel(s){ return L('st')[s]||s; }
@@ -324,7 +339,7 @@ function journalView(){
   const extSum=ext.reduce((n,o)=>n+jnum(o.price),0);
   const canc=all.filter(o=>o.status==='cancelled').length;
   let summary=`<div class="jsum">${L('jTotal')}<b>${all.length}</b>${L('jCanc')}<b>${canc}</b></div>`;
-  if(ext.length) summary+=`<div class="jsum jext">${L('jExt').replace('{p}',()=>esc(prov))}${L('jExtN').replace('{n}',ext.length).replace('{s}',extSum.toLocaleString(LOC())+' LKR')} <span class="jhint">${L('jHint')}</span></div>`;
+  if(ext.length) summary+=`<div class="jsum jext">${L('jExt').replace('{p}',()=>esc(prov))}${L('jExtN').replace('{n}',ext.length).replace('{s}',HS_PRICE.fmt(extSum,LOC())+' LKR')} <span class="jhint">${L('jHint')}</span></div>`;
   const rows=all.map(o=>`<div class="jrow${o.status==='cancelled'?' jcanc':''}"><div class="jt">${fmt(o.ts)}</div><div class="jmain"><b>${esc(oname(o))}</b> <span class="jcat">${esc(catLabel(o.cat||'отель'))}</span><br><span class="rm">${L('roomC')}${esc(o.room)}</span>${(o.cat||'отель')==='сторонние'?` · <span class="jprov">→ ${esc(provOf(o))}</span>`:''}</div><div class="jright"><div class="pr">${esc(priceTxt(o.price))}</div><span class="tag ${statusCls(o.status)}">${statusLabel(o.status)}</span></div></div>`).join('');
   return summary+'<div class="jlist">'+rows+'</div>';
 }
@@ -385,7 +400,7 @@ function wire(){
   const bp=document.getElementById('bill_pay'); if(bp) bp.onclick=()=>{ PAY_CONF=true; render(); };
   const bn=document.getElementById('bill_no'); if(bn) bn.onclick=()=>{ PAY_CONF=false; render(); };
   const by=document.getElementById('bill_yes'); if(by) by.onclick=async()=>{ const b=bills().find(x=>x.key===BILL_G); if(!b||!_srv) return; by.disabled=true;
-    try{ const r=await DB.staffPay(_srv.token, b.orders.map(o=>o.id), b.client.login||null, b.client.name||'', String(b.client.room||'')); toast(L('payOk')+Number(r&&r.amount||b.sum).toLocaleString(LOC())+' LKR'); BILL_G=null; PAY_CONF=false; _payments=null; await refresh(); }
+    try{ const r=await DB.staffPay(_srv.token, b.orders.map(o=>o.id), b.client.login||null, b.client.name||'', String(b.client.room||'')); toast(L('payOk')+HS_PRICE.fmt(Number(r&&r.amount||b.sum),LOC())+' LKR'); BILL_G=null; PAY_CONF=false; _payments=null; await refresh(); }
     catch(e){ by.disabled=false; toast(L('fail')+errMsg(e)); } };
 }
 // (продакшн: тест-автологин ?as= удалён — вход только по логину и паролю)
@@ -396,7 +411,15 @@ window.addEventListener('storage', render);
    а не только при входе: «Персонал →» из кабинета входит без экрана входа, снимок мог устареть или отсутствовать.
    Адрес отеля — из ?hotel=, иначе запомненный с прошлого открытия */
 async function loadPub(){ const s=sstate(); const us=window.DB&&DB.slugFromUrl&&DB.slugFromUrl(); const slug=us||s.slug; if(!slug||!window.DB||!DB.getHotelPublic) return; try{ const h=await DB.getHotelPublic(slug); if(h&&h.config){ if(us&&s.slug!==us){ const s2=sstate(); s2.slug=us; ssave(s2); } const raw=JSON.stringify(h.config); if(raw!==localStorage.getItem(CFG)){ localStorage.setItem(CFG,raw); _nIdx=null; LANG=pickLang(); render(); } } }catch(e){} }
-(function(){ applyLang(); const s0=sstate(); if(s0.srv){ _srv=s0.srv; startPoll(); refresh(); } else { render(); } loadPub(); })();
+/* уведомления: разрешение спрашиваем только по жесту — в «Войти» (выше) или, если сессия восстановлена, по первому нажатию на доске; уже разрешено — сразу */
+function pushAskNow(){ try{ if(!window.Notification) return Promise.resolve('unsupported'); if(Notification.permission!=='default') return Promise.resolve(Notification.permission); return Promise.resolve(Notification.requestPermission()); }catch(e){ return Promise.resolve('error'); } }
+function pushRestored(s0){ const slug=(window.DB&&DB.slugFromUrl&&DB.slugFromUrl())||s0.slug, role=(s0.srv&&s0.srv.role)||'staff'; if(!slug||slug==='demo'||!window.DB||!window.Notification) return; /* в демо — нет */
+  if(Notification.permission==='granted'){ DB.initPush(slug,role); return; }
+  if(Notification.permission!=='default') return;
+  const once=()=>{ document.removeEventListener('pointerdown',once,true); pushAskNow().then(pm=>{ if(pm==='granted') DB.initPush(slug,role); }); };
+  document.addEventListener('pointerdown',once,true); }
+(function(){ applyLang(); const s0=sstate(); if(s0.srv){ _srv=s0.srv; startPoll(); refresh(); try{ pushRestored(s0); }catch(e){} } else { render(); } loadPub();
+  if(window.__HEADP) window.__HEADP.p.then(h=>{ if(h&&h.name){ HEADN=String(h.name).trim(); const n=String((cfg().hotel&&cfg().hotel.name)||'').trim(); if(!n||n==='Мой отель') render(); } }).catch(()=>{}); })();
 </script>
 </body>
 </html>

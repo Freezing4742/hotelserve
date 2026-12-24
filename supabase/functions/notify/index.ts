@@ -73,12 +73,18 @@ function routedRoles(p: Record<string, unknown>, routing: { rules?: Rule[] } | u
   const a = x ? ((x.roles && x.roles.length) ? x.roles : (x.role ? [x.role] : [])) : [];
   return a.length ? a : ["Ресепшн"];
 }
+// Правило, где указана роль (заказ с payload.role отправляется этой роли — каналы берём из её правила)
+function ruleForRole(role: string, rules: Rule[] | undefined): Rule | null {
+  return (rules || []).find((x) => x && typeof x === "object" && ((x.roles && x.roles.includes(role)) || x.role === role)) || null;
+}
 function routedChannels(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): string[] | null {
-  const x = routedRule(p, routing);
+  const x = (p.role && ruleForRole(String(p.role), routing && routing.rules)) || routedRule(p, routing); // нет правила роли — правило категории
   if (!x) return null;
   if (x.channels && x.channels.length) return x.channels;
   return null; // старое правило — прежнее поведение (все каналы)
 }
+// Владелец (кабинет) и админ получают push по любому заказу
+function isBoss(role: string): boolean { return role === "owner" || role === "Админ" || /^admin/i.test(String(role || "")); }
 // Куда маршрутизируется заказ (зеркало staff.html routedRole): первая роль правила по смыслу.
 function routedRole(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): string {
   return routedRoles(p, routing)[0];
@@ -181,10 +187,12 @@ Deno.serve(async (req) => {
 
     const results: Record<string, unknown> = {};
 
-    // (а) FCM — только персоналу/владельцу (не гостю)
+    // (а) FCM — только тем, кому заказ маршрутизирован (роли правила / payload.role; канал «app»), плюс владелец и админ; гостю — никогда
     try {
       const saRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT");
-      const staff = tokens.filter((t) => t.role !== "guest");
+      const fRoles = routedRoles(p, hotel.config?.routing), fChs = routedChannels(p, hotel.config?.routing);
+      const appOn = !fChs || fChs.includes("app");
+      const staff = tokens.filter((t) => t.role !== "guest" && (isBoss(t.role) || (appOn && fRoles.includes(String(t.role)))));
       if (saRaw && staff.length) {
         const sa = JSON.parse(saRaw);
         const at = await googleAccessToken(sa);
@@ -294,7 +302,7 @@ Deno.serve(async (req) => {
           } catch (e) { sres[st.name || st.role || "?"] = "error: " + String(e); }
         }
         results.staff_telegram = sres;
-      } else results.staff_telegram = bot ? "skip (нет сотрудников с галкой для этой роли)" : "skip (нет токена бота)";
+      } else results.staff_telegram = !bot ? "skip (нет токена бота)" : (chs && !chs.includes("telegram")) ? "skip (канал telegram выключен в правиле)" : "skip (нет сотрудников с галкой для этой роли)";
     } catch (e) { results.staff_telegram = "error: " + String(e); }
 
     return new Response(JSON.stringify(results), { headers: { "Content-Type": "application/json" } });

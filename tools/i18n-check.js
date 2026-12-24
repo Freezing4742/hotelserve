@@ -34,29 +34,54 @@ function check(name, dict, ref, expect) {
 const GUEST = ['si', 'ta', 'es', 'fr', 'ru', 'en', 'de', 'ar', 'zh', 'ja'];
 const PANEL = ['ru', 'en', 'si', 'ta'];
 
-// ---- client.html (гость) ----
+// ---- client.html (гость): en встроен в client.html, остальные языки — i18n/client.<язык>.js ----
 {
   const s = read('client.html');
   const T = ev('{' + between(s, 'const T={', '\n};\n') + '}');
   const X = ev('{' + between(s, 'const T_EXTRA={', '\n};\n') + '}');
-  for (const l of Object.keys(X)) if (T[l]) Object.assign(T[l], X[l]);
-  check('client.html T (+T_EXTRA)', T, 'en', GUEST);
-  check('client.html SCANT (вход по QR)', ev('{' + between(s, 'const SCANT={', '\n};\n') + '}'), 'en', GUEST);
-  check('client.html ABOUT', ev(line(s, 'const ABOUT=')).tr, 'en', GUEST);
+  const SC = ev('{' + between(s, 'const SCANT={', '\n};\n') + '}');
+  const ETA = ev(between(s, 'const ETA_DAY_TR=', ';\n'));
+  const AB = ev(line(s, 'const ABOUT=')).tr;
+  const DTR = ev(between(s, 'const DEMO_TR=', ';\n'));
   const ALL = ev(between(s, 'const ALL_LANGS=', ';'));
+  // файлы языков: ровно ALL_LANGS без en, каждый вызывает HS_I18N('<свой язык>', {T, T_EXTRA, SCANT, ETA_DAY_TR, DEMO_TR?, ABOUT_TR})
+  const dir = path.join(ROOT, 'i18n'), files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^client\.[a-z]{2}\.js$/.test(f)) : [];
+  const want = ALL.filter(l => l !== 'en').map(l => 'client.' + l + '.js');
+  const fp = want.filter(f => !files.includes(f)).map(f => 'нет ' + f).concat(files.filter(f => !want.includes(f)).map(f => 'лишний ' + f));
+  for (const f of files) {
+    const l = f.split('.')[1]; let got = null;
+    try { new Function('HS_I18N', read(path.join('i18n', f)))((ll, d) => { if (ll !== l) fp.push(f + ': HS_I18N(\'' + ll + '\')'); got = d; }); } catch (e) { fp.push(f + ': ' + e.message); continue; }
+    if (!got) { fp.push(f + ': нет вызова HS_I18N'); continue; }
+    T[l] = got.T; X[l] = got.T_EXTRA; SC[l] = got.SCANT; ETA[l] = got.ETA_DAY_TR; AB[l] = got.ABOUT_TR; if (got.DEMO_TR) DTR[l] = got.DEMO_TR;
+    const extra = Object.keys(got).filter(k => !['T', 'T_EXTRA', 'SCANT', 'ETA_DAY_TR', 'DEMO_TR', 'ABOUT_TR'].includes(k)); if (extra.length) fp.push(f + ': лишние разделы ' + extra.join(','));
+  }
+  bad += fp.length;
+  report.push(`${fp.length ? '✗' : '✓'} i18n/client.*.js: ${files.length} файлов (все языки, кроме встроенного en)` + (fp.length ? '\n    ' + fp.join('\n    ') : ''));
+  check('client T_EXTRA', X, 'en', GUEST);
+  for (const l of Object.keys(X)) if (T[l]) T[l] = Object.assign({}, T[l], X[l]);
+  check('client T (+T_EXTRA)', T, 'en', GUEST);
+  check('client SCANT (вход по QR)', SC, 'en', GUEST);
+  check('client ABOUT', AB, 'en', GUEST);
+  { const e = {}; for (const l of Object.keys(ETA)) e[l] = Object.assign({}, ETA[l]); check('client ETA_DAY_TR', e, 'en', GUEST); }
   const LANG = ev(between(s, 'const LANG=', ';'));
   const lack = ALL.filter(l => !LANG[l] || !T[l]);
   if (lack.length) { bad++; report.push('✗ client.html ALL_LANGS без названия/словаря: ' + lack.join(',')); } else report.push(`✓ client.html ALL_LANGS: ${ALL.join(',')}`);
   const DEMO = ev('{' + between(s, 'const DEMO={', '\n};\n') + '}');
-  const DTR = ev(between(s, 'const DEMO_TR=', ';\n'));
   for (const l of Object.keys(DTR)) {
     const p = [];
     for (const sec of Object.keys(DEMO)) DEMO[sec].forEach((it, i) => {
       for (const f of ['name', 'short', 'long', 'q', 'a']) if (it[f] && !(DTR[l][sec] && DTR[l][sec][i] && String(DTR[l][sec][i][f] || '').trim())) p.push(`${sec}.${i}.${f}`);
     });
     bad += p.length;
-    report.push(`${p.length ? '✗' : '✓'} client.html DEMO_TR.${l}: ` + (p.length ? 'нет ' + p.join(',') : 'все тексты демо-набора'));
+    report.push(`${p.length ? '✗' : '✓'} client DEMO_TR.${l}: ` + (p.length ? 'нет ' + p.join(',') : 'все тексты демо-набора'));
   }
+  // межъязыковые копии в client.html (распознавание сохранённых названий) = словарям языков
+  const TX = ev(between(s, 'const T_X=', ';\n')), DN = ev(between(s, 'const DEMO_NAMES=', ';\n')), xp = [];
+  for (const l of ALL) for (const k of ['secExt', 'extHead']) if (!TX[l] || !T[l] || TX[l][k] !== T[l][k]) xp.push(`T_X.${l}.${k} ≠ T.${l}.${k}`);
+  for (const l of Object.keys(TX)) if (!ALL.includes(l)) xp.push('T_X: лишний язык ' + l);
+  for (const l of ALL.filter(l => l !== 'ru')) for (const sec of Object.keys(DEMO)) DEMO[sec].forEach((it, i) => { const v = DTR[l] && DTR[l][sec] && DTR[l][sec][i] && DTR[l][sec][i].name; if (!DN[l] || !DN[l][sec] || DN[l][sec][i] !== (v || '')) xp.push(`DEMO_NAMES.${l}.${sec}.${i} ≠ DEMO_TR`); });
+  bad += xp.length;
+  report.push(`${xp.length ? '✗' : '✓'} client T_X / DEMO_NAMES = словари языков` + (xp.length ? '\n    ' + xp.slice(0, 10).join('\n    ') : ''));
 }
 // ---- cabinet.html (владелец) ----
 {
@@ -125,7 +150,7 @@ const KNOWN = {
   'Сторонние': 'суффикс раздела в старых заявках (EXT_SFX)', 'долги': 'ключ вкладки', 'журнал': 'ключ вкладки',
   'Шри-Ланки': 'распознавание русской части отказа гео-фильтра (server/geo_gate.py)',
   'заказ': 'склонение — ветка LANG===\'ru\'', 'заказа': 'то же', 'заказов': 'то же',
-  'Сторонние услуги': 'название заявки «Другое» без текста гостя (client T.ru.extHead) — ключ данных, переводится при показе (EXT_HEADS)',
+  'Сторонние услуги': 'название заявки «Другое» без текста гостя (client T_X.ru.extHead) — ключ данных, переводится при показе (EXT_HEADS)',
   'Ещё': 'client: «Ещё N языков» — ветка curLang()===\'ru\'', 'язык': 'то же', 'языка': 'то же', 'языков': 'то же',
 };
 const KNOWN_RE = [
@@ -189,6 +214,8 @@ function ruRanges(src, lits) { // диапазоны ru-словарей: ru:{�
 {
   const CYR = /[А-Яа-яЁё]/;
   const files = ['client.html', 'staff.html', 'cabinet.html', 'index.html', 'db.js', 'supabase/functions/notify/index.ts', 'supabase/functions/tg-webhook/index.ts'];
+  // словари гостя вне client.html: все, кроме ru (ru-словарь целиком), проверяются так же
+  if (fs.existsSync(path.join(ROOT, 'i18n'))) for (const f of fs.readdirSync(path.join(ROOT, 'i18n')).sort()) if (/^client\.[a-z]{2}\.js$/.test(f) && f !== 'client.ru.js') files.push('i18n/' + f);
   const keys = new Set(Object.keys(KNOWN)); const per = {};
   for (const f of files) { // ключи данных: литералы кириллицей, стоящие ключом объекта ('…': …)
     const raw = read(f); const js = /\.html$/.test(f) ? [...raw.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(x => x[1]).join('\n;\n') : raw;

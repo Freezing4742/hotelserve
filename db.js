@@ -145,7 +145,15 @@
   const ONREQ = ['по запросу', 'on request', 'கோரிக்கையின் பேரில்', 'ඉල්ලීම මත', 'a consultar', 'sur demande', 'auf anfrage', 'حسب الطلب', '按需报价', '要相談'];
   const DAY = /^([\d\s.,\u00a0]+?)\s*\/\s*(день|நாள்|day|දිනය|día|jour|tag|يوم|天|日)$/i;
   const num = p => parseInt(String(p == null ? '' : p).replace(/\D/g, ''), 10) || 0;
-  function money(n, loc, html) { let s; try { s = Number(n || 0).toLocaleString(loc || 'en-GB'); } catch (e) { s = String(n || 0); } s += ' LKR'; return html ? '<bdi class="num">' + s + '</bdi>' : s; }
+  // Число с разделителем тысяч во всех языках одинаково: useGrouping 'always' (иначе es пишет «6600» рядом с «42.000»).
+  // Движок без 'always' понимает его как true, и для es 4 цифры остаются слитно — тогда разделитель вставляем сами (знак группы локали).
+  function fmt(n, loc) { n = Number(n || 0); const L = loc || 'en-GB'; let s;
+    try { s = new Intl.NumberFormat(L, { useGrouping: 'always' }).format(n); } catch (e) { try { s = n.toLocaleString(L); } catch (e2) { s = String(n); } }
+    if (Math.abs(n) >= 1000 && Math.abs(n) < 10000 && /^-?\d{4}$/.test(s)) { let sep = '\u00a0';
+      try { const g = new Intl.NumberFormat(L).formatToParts(10000000).find(x => x.type === 'group'); if (g) sep = g.value; } catch (e) {}
+      s = s.replace(/(\d)(\d{3})$/, '$1' + sep + '$2'); }
+    return s; }
+  function money(n, loc, html) { let s; try { s = fmt(n, loc); } catch (e) { s = String(n || 0); } s += ' LKR'; return html ? '<bdi class="num">' + s + '</bdi>' : s; }
   function price(p, o) {
     o = o || {}; const h = !!o.html, t = v => h ? esc(v) : String(v == null ? '' : v);
     const s = String(p == null ? '' : p).trim().replace(/\s*LKR\s*$/i, '');
@@ -155,7 +163,7 @@
     const n = num(s); if (!n) return h ? (o.freeHtml || t(o.free)) : t(o.free);
     return money(n, o.loc, h);
   }
-  global.HS_PRICE = { price, money, num, onReq: ONREQ };
+  global.HS_PRICE = { price, money, num, fmt, onReq: ONREQ };
 
   // Названия стран по-сингальски — если в движке браузера нет данных si для Intl.DisplayNames (тогда он молча даёт английский).
   // Источник — CLDR 41 (ICU 71), коды — список стран кабинета (COUNTRY_CC).
@@ -167,6 +175,17 @@
     if (!loc && l === 'si' && CC_SI[cc]) return CC_SI[cc];
     try { return new Intl.DisplayNames([loc || 'en-GB'], { type: 'region' }).of(cc) || cc; } catch (e) { return (l === 'si' && CC_SI[cc]) || cc; } }
   global.HS_REGION = region; global.HS_CC_SI = CC_SI;
+
+  // «21 декабря» на языке l. Если в движке нет данных si/ta для Intl (тогда он молча даёт «21 December») — свой словарь месяцев (CLDR), формат «21 දෙසැම්බර්»
+  const MONTHS = {
+    si: ['ජනවාරි', 'පෙබරවාරි', 'මාර්තු', 'අප්‍රේල්', 'මැයි', 'ජූනි', 'ජූලි', 'අගෝස්තු', 'සැප්තැම්බර්', 'ඔක්තෝබර්', 'නොවැම්බර්', 'දෙසැම්බර්'],
+    ta: ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்']
+  };
+  function dayMonth(ts, l, loc) { const d = new Date(ts); if (isNaN(d)) return '';
+    if (MONTHS[l]) { let ok = false; try { ok = Intl.DateTimeFormat.supportedLocalesOf(l === 'si' ? ['si-LK', 'si'] : ['ta-LK', 'ta']).length > 0; } catch (e) {}
+      if (!ok) return d.getDate() + ' ' + MONTHS[l][d.getMonth()]; }
+    try { return d.toLocaleDateString(loc || 'en-GB', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+  global.HS_DATE = { dayMonth, months: MONTHS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // ——— Загрузка внешнего скрипта по требованию (jsQR, Firebase): один раз на адрес, промис ———
@@ -197,7 +216,27 @@
     if (tag) {
       tag.addEventListener('load', boot);
       tag.addEventListener('error', () => { console.error('[db] supabase-js не загрузился'); readyRes(null); });
+      // CDN завис без ответа — через 25 с DBReady = null (вход покажет «приложение не загрузилось» и повторит); придёт позже — DB всё равно создастся
+      setTimeout(() => { if (!global.DB) readyRes(null); }, 25000);
     } else boot(); // нет ни библиотеки, ни тега — boot() сообщит об ошибке
+  }
+  // Повтор, если supabase-js не загрузился с CDN (сбой сети): тег заново, затем boot(). Промис: DB или null
+  let retryP = null; // одна попытка за раз (вход по QR и старт страницы могут позвать одновременно)
+  global.DBRetry = function () {
+    if (global.DB) return Promise.resolve(global.DB);
+    if (retryP) return retryP;
+    retryP = retryOnce().then(r => { retryP = null; return r; });
+    return retryP;
+  };
+  function retryOnce() {
+    if (hasSb()) { boot(); return Promise.resolve(global.DB || null); }
+    return new Promise(res => {
+      const old = global.document.getElementById('supabase-js'), s = global.document.createElement('script');
+      s.src = (old && old.src) || 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.onload = () => { boot(); if (global.DB) global.DBReady = Promise.resolve(global.DB); res(global.DB || null); };
+      s.onerror = () => res(null);
+      global.document.head.appendChild(s);
+    });
   }
 
   function boot() {
@@ -326,8 +365,8 @@
     },
     // Вход гостя: логин+пароль (или из QR) проверяет сервер → {token, room, name}
     async guestLogin(slug, login, pwd) {
-      const { data, error } = await sb.rpc('guest_login', { p_slug: slug, p_login: login, p_pwd: pwd });
-      if (error) throw error;
+      const { data, error, status } = await sb.rpc('guest_login', { p_slug: slug, p_login: login, p_pwd: pwd });
+      if (error) { if (status != null && error.status == null) try { error.status = status; } catch (e) {} throw error; } // status: 5xx/0 — сбой сети, не «неверный пароль»
       return data;
     },
     // Заказ гостя — только по токену его сессии; номер комнаты сервер берёт из сессии
@@ -397,11 +436,19 @@
     },
     // Инициализация web-push (FCM). Мягкая деградация: нет поддержки/отказ → false, приложение работает дальше.
     // Firebase (app+messaging compat и firebase-config.js) грузится здесь, лениво — только когда разрешение на уведомления дано.
-    async initPush(slug, role) {
+    // Разрешение браузер спрашивает только по жесту: opts.ask (вызов из обработчика действия пользователя) или активный жест
+    // (navigator.userActivation). Без жеста — только если разрешение уже дано раньше; иначе тихо false.
+    async initPush(slug, role, opts) {
       try {
         if (!slug) return false;
-        if (!('serviceWorker' in navigator) || !('Notification' in window)) return false;
-        const perm = await Notification.requestPermission();
+        if (!('serviceWorker' in navigator) || !window.Notification) return false;
+        let perm = Notification.permission;
+        if (perm === 'denied') return false;
+        if (perm !== 'granted') {
+          const gesture = !!(opts && opts.ask) || !!(navigator.userActivation && navigator.userActivation.isActive);
+          if (!gesture) return false;
+          perm = await Notification.requestPermission();
+        }
         if (perm !== 'granted') return false;
         await loadFirebase();
         if (typeof firebase === 'undefined' || !firebase.messaging) return false;
@@ -429,6 +476,10 @@
     }
   };
 
+  // Сбой сети/сервера (не ответ «неверно»): fetch упал (TypeError, Failed to fetch, NetworkError, ERR_NETWORK_CHANGED…), 5xx, таймаут
+  DB.isNetErr = function (e) { if (!e) return false; const st = Number(e.status || e.http || 0);
+    if (st >= 500 || st === 0 && e.name === 'TypeError') return true;
+    return /failed to fetch|networkerror|network ?error|err_network|err_internet|err_connection|load failed|timeout|timed out|fetch failed|network request failed/i.test(String(e.message || '') + ' ' + String(e.details || '') + ' ' + String(e.name || '')); };
   global.DB = DB;
   readyRes(DB);
   } // boot
