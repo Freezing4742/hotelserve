@@ -129,6 +129,10 @@ bdi.num{unicode-bidi:isolate;white-space:nowrap} /* сумма «1 800 LKR» н�
   .legacy .bi{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d6e8bf,#f0e6b8)}
   .legacy .bi svg,.legacy .th svg{width:26px;height:26px;color:#15592F}
   .legacy .chips{display:flex;flex-wrap:wrap;gap:8px}
+  /* пароль клиента: поле не уже подсказки «необязательно»/«கட்டாயமில்லை» (≈12em), кнопка «Сгенерировать» переносится под поле, если в ряд не влезает */
+  .legacy .pwdrow{display:flex;flex-wrap:wrap;gap:6px}
+  .legacy .pwdrow .in{flex:1 1 12em;min-width:0;width:auto}
+  .legacy .pwdrow .chip{flex:none}
   .legacy .chip{border:1.5px solid #cfe0b8;background:#fff;color:#2F4A33;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
   .legacy .chip.on{background:#1E7A42;color:#fff;border-color:#1E7A42}
   .legacy .add{margin-top:11px;border:0;border-radius:11px;background:#1E7A42;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:11px 18px;cursor:pointer;width:100%}
@@ -145,8 +149,10 @@ bdi.num{unicode-bidi:isolate;white-space:nowrap} /* сумма «1 800 LKR» н�
   .legacy .pbd{padding:13px;display:flex;flex-direction:column;gap:9px;flex:1;overflow:auto}
   .legacy .pc{border:1px solid #e7ebcf;border-radius:13px;padding:10px;display:flex;align-items:center;gap:9px}
   .legacy .pbtn{border:0;border-radius:10px;background:#1E7A42;color:#fff;font-family:inherit;font-weight:800;font-size:12.5px;padding:8px 10px;cursor:pointer;margin-left:auto}
-  .legacy .bdg{display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-  .legacy .bd1{font-size:10.5px;font-weight:800;background:#EAF3DD;color:#15592F;border:1px solid #d2e6bf;border-radius:7px;padding:3px 8px}
+  .legacy .bdg{display:block;margin-top:7px;line-height:0} /* чипы номеров — строчные блоки, а не flex-wrap: высота блока всегда по фактическому числу строк */
+  .legacy .bdg .bd1{display:inline-block;margin:0 6px 6px 0;vertical-align:top}
+  .legacy .pbd>*{flex-shrink:0} /* предпросмотр прокручивается сам: строки (в т.ч. перенос чипов номеров) не сжимаются по высоте и не обрезаются снизу */
+  .legacy .bd1{font-size:10.5px;line-height:1.5;font-weight:800;background:#EAF3DD;color:#15592F;border:1px solid #d2e6bf;border-radius:7px;padding:3px 8px}
   .legacy .mini{font-size:12px;font-weight:700;color:#55693F}
   .legacy .empty{font-size:12px;color:#8a9778;font-weight:600;text-align:center;padding:16px;border:1.5px dashed #cdd8b3;border-radius:12px}
   /* предпросмотр-колонка (сохранён живой предпросмотр справа) */
@@ -615,6 +621,10 @@ function itemPhoto(it){ return (it&&it.photos&&it.photos[0])||(it&&it.photo)||''
 const phImg=(p,o)=>window.HS_PH?HS_PH.img(p,o):'';
 /* цена — общий формат (HS_PRICE в db.js), как у гостя и персонала: число — в локали панели + LKR, 0/пусто — «бесплатно»/«входит», «по запросу» — на языке панели */
 function cabLoc(){ const l=S.adminLang||gateLang(); const c=l==='si'?['si-LK']:l==='ta'?['ta-LK','ta']:l==='en'?['en-GB']:[l]; for(const x of c){ try{ if(Intl.NumberFormat.supportedLocalesOf([x]).length) return x; }catch(e){} } return 'en-GB'; }
+/* поле цены (завтрак/ужин «Платный для прочих»): чистое число («1800», «1 800 LKR», «1,800») показываем так же, как предпросмотр/гость — HS_PRICE в локали панели + LKR;
+   текст («по запросу», «12 000 / день»), пусто и 0 — как ввёл владелец. В данных остаётся введённое (HS_PRICE.parse его понимает). */
+function priceFieldVal(v){ const s=String(v==null?'':v).trim(); const core=s.replace(/\s*LKR\b\.?/gi,'').trim();
+  if(!core||!/^[\d\s.,'\u00a0\u202f]+$/.test(core)) return s; const n=HS_PRICE.parse(core); return n?HS_PRICE.money(n,cabLoc()):s; }
 function priceLabel(it,kind){ if(kind==='svc'&&it.opts&&it.opts.free) return `<span class="free">${A('cat_free')}</span>`; const fr=(kind==='bf'||kind==='dn')?A('cat_incl'):A('cat_free');
   const v=HS_PRICE.price(it.price,{loc:cabLoc(),free:fr,freeHtml:`<span class="free">${esc(fr)}</span>`,onReq:A('pr_onreq'),perDay:A('pr_day'),html:true}); return v.indexOf('class="free"')>=0?v:`<span class="price">${v}</span>`; }
 const pvPrice=(it,kind)=>priceLabel(it,kind).replace(/<\/?span[^>]*>/g,''); /* <bdi> суммы остаётся */ /* предпросмотр: тот же текст, стиль строки предпросмотра */
@@ -830,7 +840,7 @@ function tabClients(){
     <div class="grid2"><div><label class="lbl">${A('cl_room_lbl')}</label><select class="in" id="c_roomsel">${(S.rooms||[]).map(r=>`<option value="${esc(r)}"${d.room===r?' selected':''}>${esc(r)}</option>`).join('')}</select></div><div><label class="lbl">${A('cl_country_lbl')}</label><select class="in" id="c_country">${countryOptions(d.country||'')}</select></div></div>
     <div class="grid2"><div><label class="lbl">${A('cl_in_lbl')}</label><div style="display:flex;gap:6px"><input class="in" type="date" id="c_in_d" value="${esc((d.cin||'').slice(0,10))}" style="flex:1"><select class="in" id="c_in_t" style="width:96px">${timeOpts((d.cin||'').slice(11,16)||'14:00')}</select></div></div><div><label class="lbl">${A('cl_out_lbl')}</label><div style="display:flex;gap:6px"><input class="in" type="date" id="c_out_d" value="${esc((d.cout||'').slice(0,10))}" style="flex:1"><select class="in" id="c_out_t" style="width:96px">${timeOpts((d.cout||'').slice(11,16)||'12:00')}</select></div></div></div>
     <div class="hint">${A('cl_hint')}</div>
-    <div class="grid2"><div><label class="lbl">${A('login')}</label><input class="in" id="c_login" value="${esc(d.login)}" placeholder="room-101"></div><div><label class="lbl">${A('pwd')}</label><div style="display:flex;gap:6px"><input class="in" id="c_pwd" value="${esc(d.pwd)}" style="flex:1" placeholder="${A('cl_pwd_ph')}"><button class="chip" id="c_gen">${A('gen_btn')}</button></div></div></div>
+    <div class="grid2"><div><label class="lbl">${A('login')}</label><input class="in" id="c_login" value="${esc(d.login)}" placeholder="room-101"></div><div><label class="lbl">${A('pwd')}</label><div class="pwdrow"><input class="in" id="c_pwd" value="${esc(d.pwd)}" placeholder="${A('cl_pwd_ph')}"><button class="chip" id="c_gen">${A('gen_btn')}</button></div></div></div>
     <label class="lbl">${A('cl_comment_lbl')}</label><textarea class="in" id="c_comment" rows="2" style="resize:vertical" placeholder="${A('cl_comment_ph')}">${esc(d.comment||'')}</textarea>
     <div class="chips" style="margin-top:10px"><button class="chip" id="c_qr">${A('cl_qr_btn')}</button><button class="chip${d.remind?' on':''}" id="c_remind">${A('cl_remind_chip')}</button></div>
     <div id="qrcard"></div>
@@ -998,12 +1008,12 @@ function tabBf(){
   return `<h2 class="h">${A('bf_h2')}</h2><p class="sub">${A('bf_sub')}</p>
     <label class="lbl" style="color:#15592F;font-size:16px">🍳 ${A('bf_sec_bf')}</label>
     <label class="lbl">${A('bf_rooms_lbl')}</label><div class="chips">${rc(b,'data-bfroom')}</div>
-    <div class="grid2"><div><label class="lbl">${A('bf_paid_lbl')}</label><input class="in" id="bf_paid" value="${esc(b.paid)}"></div><div><label class="lbl">${A('bf_time_lbl')}</label><input class="in" id="bf_time" value="${esc(b.time)}"></div></div>
+    <div class="grid2"><div><label class="lbl">${A('bf_paid_lbl')}</label><input class="in" id="bf_paid" value="${esc(priceFieldVal(b.paid))}"></div><div><label class="lbl">${A('bf_time_lbl')}</label><input class="in" id="bf_time" value="${esc(b.time)}"></div></div>
     <label class="lbl">${A('bf_var_lbl')}</label>${catGrid('bf')}
     <div style="border-top:2px solid #d7e0bf;margin-top:16px"></div>
     <label class="lbl" style="color:#15592F;font-size:16px;margin-top:12px">🍽️ ${A('bf_sec_dn')}</label>
     <label class="lbl">${A('dn_rooms_lbl')}</label><div class="chips">${rc(dn,'data-dnroom')}</div>
-    <div class="grid2"><div><label class="lbl">${A('dn_paid_lbl')}</label><input class="in" id="dn_paid" value="${esc(dn.paid)}"></div><div><label class="lbl">${A('dn_time_lbl')}</label><input class="in" id="dn_time" value="${esc(dn.time)}"></div></div>
+    <div class="grid2"><div><label class="lbl">${A('dn_paid_lbl')}</label><input class="in" id="dn_paid" value="${esc(priceFieldVal(dn.paid))}"></div><div><label class="lbl">${A('dn_time_lbl')}</label><input class="in" id="dn_time" value="${esc(dn.time)}"></div></div>
     <label class="lbl">${A('dn_var_lbl')}</label>${catGrid('dn')}
     <div class="hint" style="margin-top:8px">${A('bf_dn_hint')}</div>`;
 }
@@ -1151,10 +1161,10 @@ function wire(){
   document.querySelectorAll('[data-clcopy]').forEach(b => b.onclick = () => { const c=(S.clients||[])[+b.dataset.clcopy]; if(!c) return; copyText(c.pwd||'', ()=>{ b.textContent=A('cl_copied'); setTimeout(()=>{ b.textContent=A('cl_copy'); },1400); }); });
   // Завтрак/ужин
   document.querySelectorAll('[data-bfroom]').forEach(b => b.onclick = () => { S.breakfast=S.breakfast||{freeRooms:[]}; const f=S.breakfast.freeRooms||(S.breakfast.freeRooms=[]); const r=b.dataset.bfroom; const i=f.indexOf(r); if(i<0)f.push(r);else f.splice(i,1); save(); renderMid(); });
-  bind('bf_paid', el => el.oninput = e => { S.breakfast=S.breakfast||{}; S.breakfast.paid=e.target.value; save(); });
+  bind('bf_paid', el => { el.oninput = e => { S.breakfast=S.breakfast||{}; S.breakfast.paid=e.target.value; save(); renderPreview(); }; el.onblur = () => { el.value=priceFieldVal(el.value); }; });
   bind('bf_time', el => el.oninput = e => { S.breakfast=S.breakfast||{}; S.breakfast.time=e.target.value; save(); });
   document.querySelectorAll('[data-dnroom]').forEach(b => b.onclick = () => { S.dinner=S.dinner||{freeRooms:[]}; const f=S.dinner.freeRooms||(S.dinner.freeRooms=[]); const r=b.dataset.dnroom; const i=f.indexOf(r); if(i<0)f.push(r);else f.splice(i,1); save(); renderMid(); });
-  bind('dn_paid', el => el.oninput = e => { S.dinner=S.dinner||{}; S.dinner.paid=e.target.value; save(); });
+  bind('dn_paid', el => { el.oninput = e => { S.dinner=S.dinner||{}; S.dinner.paid=e.target.value; save(); renderPreview(); }; el.onblur = () => { el.value=priceFieldVal(el.value); }; });
   bind('dn_time', el => el.oninput = e => { S.dinner=S.dinner||{}; S.dinner.time=e.target.value; save(); });
   ['bf','dn'].forEach(pfx=>{ const cfg = pfx==='bf' ? (S.breakfast=S.breakfast||{variants:[]}) : (S.dinner=S.dinner||{variants:[]}); cfg.variants=(cfg.variants||[]).map(v=> (typeof v==='string')?{name:v,desc:'',photo:''}:v );
     document.querySelectorAll('[data-'+pfx+'vname]').forEach(el=> el.oninput = e => { cfg.variants[+el.dataset[pfx+'vname']].name=e.target.value; save(); });
