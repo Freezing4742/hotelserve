@@ -264,6 +264,13 @@ if (G) {
   const ui = {}; for (const k of Object.keys(UI)) for (const l of Object.keys(UI[k])) (ui[l] = ui[l] || {})[k] = UI[k][l];
   check('инструкция index.html UI', ui, 'en', LG);
 }
+// client.html держит SUPABASE_URL/KEY инлайном (скорость <head>) — должны совпадать с supabase-config.js
+{
+  const cf = read('supabase-config.js'), cl = read('client.html'), pick = (t, k) => (t.match(new RegExp(k + '\\s*=\\s*"([^"]+)"')) || [])[1];
+  const diff = ['SUPABASE_URL', 'SUPABASE_KEY'].filter(k => !pick(cf, k) || pick(cf, k) !== pick(cl, k));
+  bad += diff.length;
+  report.push(`${diff.length ? '✗' : '✓'} client.html: SUPABASE_URL/KEY инлайном = supabase-config.js` + (diff.length ? ' — расходятся: ' + diff.join(', ') : ''));
+}
 console.log(report.join('\n'));
 console.log(bad ? `\nПРОБЛЕМ: ${bad}` : '\nВсе словари сходятся.');
 process.exit(bad ? 1 : 0);

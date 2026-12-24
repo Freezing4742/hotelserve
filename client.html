@@ -29,8 +29,11 @@ function decodeQR(payload){ let p=payload||''; const mm=String(p).match(/[?&]qr=
   let dec=p; try{ dec=decodeURIComponent(escape(atob(p))); }catch(e){ try{ dec=atob(p); }catch(e2){} }
   const i=dec.indexOf(':'); return i<0?{login:dec.trim(),pwd:''}:{login:dec.slice(0,i).trim(),pwd:dec.slice(i+1)}; }
 </script>
-<script async id="supabase-js" fetchpriority="low" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<!-- onload/onerror — флаги прямо в теге: быстрый сбой CDN может случиться раньше, чем db.js повесит слушатели (db.js сверяет __sbErr/__sbOk сразу) -->
+<script async id="supabase-js" fetchpriority="low" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.__sbOk=1" onerror="window.__sbErr=1"></script>
+<!-- публичные значения Supabase — копия supabase-config.js инлайном (без лишнего синхронного запроса в <head>); совпадение проверяет tools/i18n-check.js -->
+<script>const SUPABASE_URL = "https://grqzrzhqhddcspkrsivt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1vI0ZvFyYrrcmiKcrFf0Lw_Y1-t4IlF";</script>
 <script>/* название отеля (get_hotel_head) — запрос прямо из <head>, параллельно загрузке страницы и supabase-js; loadHead() берёт его ответ */
 (function(){ try{ var m=location.search.match(/[?&]hotel=([a-z0-9-]+)/i), sl=m?m[1].toLowerCase():null;
   if(!sl){ try{ sl=JSON.parse(localStorage.getItem('hotelclient-v1')||'{}').slug||null; }catch(e){} }
@@ -384,7 +387,9 @@ function getExt(){
 function getList(s){ if(s==='rest')return getRest(); if(s==='bf')return getBf(); if(s==='ext')return getExt(); return getOtel(); }
 const ORDERCAT={otel:'отель',rest:'ресторан',bf:'завтрак',ext:'сторонние'};
 /* цена — общий формат (HS_PRICE в db.js): число — в локали гостя + LKR (в <bdi>), 0/пусто — «бесплатно», «по запросу»/«/ день» — на языке гостя */
-function priceLabel(p){ return HS_PRICE.price(p,{loc:locOf(),free:L('free'),freeHtml:'<span class="free">'+esc(L('free'))+'</span>',onReq:L('onReq'),perDay:L('perDay'),html:true}); }
+/* inPhrase — цена внутри фразы («доставка в номер бесплатно»): «бесплатно» со строчной (языки с регистром; ar/zh/ja/si/ta — как есть) */
+function priceLabel(p,inPhrase){ const l=curLang(); const fr=(inPhrase&&!['ar','zh','ja','si','ta'].includes(l))?L('free').toLocaleLowerCase(l):L('free');
+  return HS_PRICE.price(p,{loc:locOf(),free:fr,freeHtml:'<span class="free">'+esc(fr)+'</span>',onReq:L('onReq'),perDay:L('perDay'),html:true}); }
 function money(n){ return HS_PRICE.money(n,locOf(),true); }
 
 let view=startView(), langMore=false, pendingQR=null, plat=((/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))?'ios':'android'), openFaq=-1, sel=0, sec='otel', detSec='otel', debtOpen=false, bfTime='08:30', faqShow=false, dietFilter='all', aboutOpen=false, langOpen=false;
@@ -394,8 +399,11 @@ function guestSub(){ const n=guestName(); return (n?n:hotelName())+' · '+L('roo
 function hotelName(){ const n=String((cfg().hotel && cfg().hotel.name)||'').trim()||String(HEAD.name||'').trim(); if(n&&n!=='Мой отель') return n; return CFG_READY?L('hotelFb'):SKEL; } /* «Мой отель» — стартовое имя старых отелей, не имя владельца */
 /* тосты — по очереди (как у персонала): второй не обрезает первый; одинаковый подряд не дублируется */
 const _tq=[]; let _tBusy=false;
-function toast(t){ if(!t||(_tq.length&&_tq[_tq.length-1]===t)||(_tBusy&&!_tq.length&&document.getElementById('toast').textContent===t)) return; _tq.push(t); if(!_tBusy) _tNext(); }
-function _tNext(){ const el=document.getElementById('toast'); const t=_tq.shift(); if(t===undefined){ _tBusy=false; return; } _tBusy=true; el.textContent=t; el.classList.add('show');
+/* t — строка или функция (текст на языке гостя в момент показа; при смене языка видимый тост переводится — см. render) */
+let _tCur=null; const _tTxt=t=>typeof t==='function'?String(t()||''):t;
+function toast(t){ const s=_tTxt(t); if(!s||(_tq.length&&_tTxt(_tq[_tq.length-1])===s)||(_tBusy&&!_tq.length&&document.getElementById('toast').textContent===s)) return; _tq.push(t); if(!_tBusy) _tNext(); }
+function _tRelang(){ if(_tBusy&&typeof _tCur==='function'){ const el=document.getElementById('toast'); if(el) el.textContent=_tTxt(_tCur); } }
+function _tNext(){ const el=document.getElementById('toast'); const t=_tq.shift(); if(t===undefined){ _tBusy=false; _tCur=null; return; } _tBusy=true; _tCur=t; el.textContent=_tTxt(t); el.classList.add('show');
   setTimeout(()=>{ el.classList.remove('show'); setTimeout(_tNext,_tq.length?320:0); },1800); }
 // Системная кнопка/жест «назад» телефона работает как «←» внутри приложения (раньше уводила со страницы — чёрный экран)
 const DEEP={cat:1,orders:1,detail:2};
@@ -415,7 +423,7 @@ window.addEventListener('popstate',()=>{
 function greeting(){ const h=new Date().getHours(); if(h<12)return L('gm'); if(h<18)return L('gd'); return L('ge'); }
 
 let _rendered=false, _langWait=true; /* _langWait: до первого экрана (старт ждёт словарь не дольше 2,5 с) */
-function render(){ const _l=curLang(); if(langPending(_l)){ ensureLang(_l).then(render); if(_rendered||_langWait) return; } _rendered=true;
+function render(){ const _l=curLang(); if(langPending(_l)){ ensureLang(_l).then(render); if(_rendered||_langWait) return; } _rendered=true; _tRelang();
   let html, home=false;
   const cl=curLang();
   document.documentElement.lang=cl;
@@ -473,7 +481,7 @@ function bar(title,sub,back,showLang){
 // Первый запуск: сначала объясняем, что это за приложение и как добавить его на экран (язык — по телефону, можно сменить)
 function isStandalone(){ try{ return matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }catch(e){ return false; } }
 function startView(){ const c=cstate(); if(!isStandalone() && !c.introSeen) return 'intro'; return (c.room&&c.gtoken)?'home':'login'; }
-function finishIntro(){ const c=cstate(); c.introSeen=true; csave(c); go((c.room&&c.gtoken)?'home':'login'); }
+function finishIntro(){ const c=cstate(); c.introSeen=true; csave(c); go((c.room&&c.gtoken)?'home':'login'); if(view==='home'&&!window.DB&&window.__sbErr) toast(()=>L('tNoApp')); } /* после интро: тост «не загрузилось» мог уйти, пока шло интро */
 function vIntro(){
   const c=cstate(); const sub=hotelName()+(c.room?' · '+L('roomN')+' '+c.room:'');
   const it=(ic,n)=>`<div class="itro"><div class="ic">${ic}</div><div><b>${L('in'+n+'t')}</b><span>${L('in'+n+'d')}</span></div></div>`;
@@ -509,7 +517,7 @@ function vLogin(){
     <div class="h">${L('welcome')} ${escH(hotelName())}</div>
     <div class="mut">${L('loginHint')}</div>
     <div class="lbl">${L('login')}</div><input class="fld" id="c_login" autocapitalize="off" autocorrect="off" autocomplete="username">
-    <div class="lbl">${L('password')}</div><input class="fld" id="c_pwd" type="password" autocomplete="current-password"><div id="c_err" style="color:#C62828;font-weight:700;font-size:14px;min-height:18px"></div>
+    <div class="lbl">${L('password')}</div><input class="fld" id="c_pwd" type="password" autocomplete="current-password"><div id="c_err" style="color:#C62828;font-weight:700;font-size:14px;min-height:18px">${_qrTry>0?esc(L(_qrRes==='nocdn'?'tNoApp':'tNoNet')):''}</div>
     <button class="btn bp" id="login">${L('enter')}</button>
     <div class="mut" style="text-align:center">${L('qrLine')}</div>
     <button id="c_scan" style="width:100%;margin-top:2px;padding:13px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;background:#EAF3DD;color:#15592F;border:1.5px solid #bcd9a6">${LS('scan')}</button>
@@ -685,8 +693,8 @@ function vCat(){
 function restHead(){
   const r=cfg().rest||{}; const seg=String(L('restHead')).split(' · ');
   const out=[esc(seg[0])];
-  if(r.open&&r.close&&seg[1]) out.push(esc(seg[1].replace('08:00–22:00',r.open+'–'+r.close)));
-  if(r.deliv!=null&&String(r.deliv).trim()!==''&&seg[2]) out.push(seg[2].split('300 LKR').map(esc).join(priceLabel(r.deliv)));
+  if(r.open&&r.close&&seg[1]) out.push(seg[1].split('08:00–22:00').map(esc).join('<bdi>'+esc(r.open+'–'+r.close)+'</bdi>')); /* часы — в <bdi>: в ar «23:00–07:00» не переворачивается */
+  if(r.deliv!=null&&String(r.deliv).trim()!==''&&seg[2]) out.push(seg[2].split('300 LKR').map(esc).join(priceLabel(r.deliv,true)));
   return out.join(' · ');
 }
 // Листаемая галерея всех фото (scroll-snap + точки); без фото — прежняя цветная обложка. Большой размер фото (big) — только здесь, в подробном виде
@@ -732,7 +740,7 @@ function notifyDone(){
   const c=cstate(); const seen=c.seenDone||[];
   const fresh=myOrders().filter(o=>o.status==='done'&&seen.indexOf(o.id)<0);
   /* одна — с названием; несколько — счётом «Оказано услуг: N» (форма с двоеточием — без склонения, верна для любого N) */
-  if(fresh.length){ toast(fresh.length===1?L('tDone')+orderName(fresh[0]):L('tDoneN').replace('{n}',fresh.length)); c.seenDone=seen.concat(fresh.map(o=>o.id)); csave(c); }
+  if(fresh.length){ { const f0=fresh[0], fn=fresh.length; toast(fn===1?()=>L('tDone')+orderName(f0):()=>L('tDoneN').replace('{n}',fn)); } c.seenDone=seen.concat(fresh.map(o=>o.id)); csave(c); }
 }
 // Заказ: с сервером — считается отправленным только после ответа сервера; ошибка — тост гостю на его языке, заказ не сохраняется (можно повторить)
 /* уведомления гостю не запрашиваются вообще: notify гостевые push-токены не использует (W5-25) */
@@ -807,16 +815,17 @@ async function dbRetryLoop(){ let n=0; toast(L('tNoApp'));
   while(!window.DB){ n++; await new Promise(r=>{ const t=setTimeout(go,Math.min(30000,3000*Math.pow(2,n-1))); function go(){ clearTimeout(t); window.removeEventListener('online',go); r(); } window.addEventListener('online',go); });
     if(window.DBRetry) await window.DBRetry(); }
   render(); }
-let _qrTry=0, _qrT=0;
+var _qrTry=0, _qrT=0, _qrRes=''; /* var: форма входа (render) читает состояние повтора и до этой строки */
 async function applyQR(payload, boot){
   const q=decodeQR(payload); const res=await guestSignIn(q.login,q.pwd);
   if(res==='net'||res==='nocdn'){ /* нет связи — не «неверный пароль»: токен не трогаем, тост на языке гостя, повтор (3 с, 6 с … до 30 с и сразу при появлении сети) */
-    _qrTry++; if(_qrTry===1) toast(L(res==='nocdn'?'tNoApp':'tNoNet')); clearTimeout(_qrT);
+    _qrTry++; _qrRes=res; if(_qrTry===1) toast(L(res==='nocdn'?'tNoApp':'tNoNet')); clearTimeout(_qrT);
     if(_qrTry<=10){ const again=()=>{ clearTimeout(_qrT); window.removeEventListener('online',again); applyQR(payload,boot); }; _qrT=setTimeout(again,Math.min(30000,3000*Math.pow(2,_qrTry-1))); window.addEventListener('online',again); }
     if(view==='login'||view==='home') render(); return; }
   _qrTry=0;
   if(res!=='ok'){ const c=cstate(); delete c.gtoken; delete c.gname; csave(c); if(view!=='intro'&&view!=='howto') view='login'; render(); toast(L('badLogin')); return; }
   if(view!=='intro'&&view!=='howto') view='home'; render(); if(!boot) toast(LS('ok')+ROOM);
+  if(!window.DB&&window.__sbErr) toast(()=>L('tNoApp')); /* вход прошёл ранним запросом, а supabase-js нет: конфиг/заказы не грузятся — говорим, повтор идёт (dbRetryLoop) */
 }
 const JSQR_URL='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
 function loadJsQR(){ return window.jsQR?Promise.resolve():HS_loadScript(JSQR_URL); }

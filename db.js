@@ -239,7 +239,8 @@
   if (hasSb()) boot();
   else {
     const tag = global.document && global.document.getElementById('supabase-js');
-    if (tag) {
+    if (tag && global.__sbErr) { console.error('[db] supabase-js не загрузился'); readyRes(null); } // сбой случился до db.js (флаг из onerror тега)
+    else if (tag) {
       tag.addEventListener('load', boot);
       tag.addEventListener('error', () => { console.error('[db] supabase-js не загрузился'); readyRes(null); });
       // CDN завис без ответа — через 25 с DBReady = null (вход покажет «приложение не загрузилось» и повторит); придёт позже — DB всё равно создастся

@@ -67,14 +67,16 @@ body{margin:0;font-family:Manrope,'Noto Sans Sinhala','Noto Sans Tamil',system-u
 .gnote .gcm b{font-weight:800;color:#8a6d2b}
 .toast{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:398px;bottom:16px;z-index:50;background:#15351D;color:#fff;padding:13px 16px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center}
 .toast.show{opacity:1}
-.ab b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.abt{flex:1;min-width:0} /* колонка заголовка сжимается, имя не заезжает под переключатель языков */
+/* шапка: заголовок (отель + имя) не уже 250 px — не помещается рядом с языками/«Выйти», они уходят строкой ниже; имя — до 2 строк, без «…» на одной строке */
+.ab{flex-wrap:wrap;row-gap:8px}
+.ab b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.abt{flex:1 1 250px;min-width:0} /* колонка заголовка сжимается, имя не заезжает под переключатель языков */
 /* название отеля в шапке — полностью (до 2 строк), важнее подписи «Персонал»; si/ta — без верхнего регистра; узко — подпись убираем */
 .ab small{white-space:normal;overflow-wrap:anywhere;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 [lang=si] .ab small,[lang=ta] .ab small{text-transform:none;letter-spacing:0;font-size:12px}
 @media(max-width:480px){.ab small .abr{display:none}}
-@media(max-width:380px){.ab{padding:13px 12px;gap:7px}.ab b{font-size:16px}.lg{gap:2px}.lg b{padding:5px 4px}.logout{padding:7px 9px;font-size:12px}.tabs{padding:10px 10px 0;gap:6px}.tb{padding:8px 10px}}
 .lg{display:flex;gap:3px;flex:none;margin-left:auto;position:relative;z-index:1}.lg b{font:inherit;font-weight:800;font-size:11px;padding:5px 6px;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}.lg b.on{background:#fff;color:#15592F}
+@media(max-width:380px){.ab{padding:13px 12px;gap:7px}.ab b{font-size:16px}.lg{gap:2px}.lg b{padding:5px 4px}.logout{padding:7px 9px;font-size:12px}.tabs{padding:10px 10px 0;gap:6px}.tb{padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -106,7 +108,8 @@ const LKEY='hotelstaff-lang', LNG=['ru','en','si','ta'];
 /* порядок: выбор на этом устройстве → ?lang= из кабинета (не сохраняется) → язык панели отеля из публичного конфига → язык браузера → en */
 const URL_LANG=(function(){ try{ const v=new URLSearchParams(location.search).get('lang'); return LNG.includes(v)?v:''; }catch(e){ return ''; } })();
 function savedLang(){ try{ const v=localStorage.getItem(LKEY); return LNG.includes(v)?v:''; }catch(e){ return ''; } }
-function pickLang(){ const v=savedLang()||URL_LANG; if(v) return v; const a=cfg().adminLang; if(LNG.includes(a)) return a; const n=String(navigator.language||'').slice(0,2).toLowerCase(); return LNG.includes(n)?n:'en'; }
+let HEADLANG='', HEADWAIT=!!window.__HEADP; /* язык панели (adminLang) и ожидание из раннего get_hotel_head — новое устройство: без мигания языком браузера и заглушкой «Отель» */
+function pickLang(){ const v=savedLang()||URL_LANG; if(v) return v; const a=cfg().adminLang; if(LNG.includes(a)) return a; if(LNG.includes(HEADLANG)) return HEADLANG; const n=String(navigator.language||'').slice(0,2).toLowerCase(); return LNG.includes(n)?n:'en'; }
 let LANG=pickLang();
 const TX={
  ru:{hShort:'ч',title:'HotelService — персонал',hotel:'Отель',loginH:'Вход для персонала',login:'Логин',loginPh:'например, staff-1',pwd:'Пароль',pwdPh:'пароль',signIn:'Войти',badLogin:'Неверный логин или пароль',loginHint:'Логин и пароль выдаёт владелец отеля (конструктор → «Персонал»).',loggedIn:'Вход выполнен · ',staffH:'Персонал · ',logout:'Выход',roleL:'Роль: ',seesAll:' · видит все заявки',seesOwn:' · только свои заявки',tAll:'Все',tHotel:'Отель',tRest:'Ресторан',tExt:'Сторонние',tBills:'Счета гостей',tJournal:'Журнал',empty:'Заявок для вас пока нет.<br>Как гость закажет — появится здесь.',due:'К оплате',paid:'Оплачено',loading:'Загрузка…',noPay:'Оплат пока не было.',today:'Сегодня',yest:'Вчера',accToday:'Принято сегодня',accYest:'Принято вчера',accOn:'Принято {d}',roomN:'номер ',roomC:'комната ',roomS:'комн. ',recBy:'принял: ',outToday:'выезд сегодня',noGuest:'гость не указан в «Клиентах»',totalDue:'Всего к оплате',payQ:'Принять оплату <b>{s}</b> от {g}?',yesPaid:'Да, оплачено',cancel:'Отмена',paidBtn:'✓ Оплачено · ',noDebt:'Долгов нет — все выполненные заказы оплачены.',jEmpty:'История пуста — заказов ещё не было.',notSet:'не указан',jTotal:'Всего заказов: ',jCanc:' · отменено: ',jExt:'Сторонние (исполнитель «{p}»): ',jExtN:'<b>{n}</b> шт · на сумму <b>{s}</b>',jHint:'— для сверки откатов',svc:'Услуга',svcL:'услуга',respond:'Откликнуться — через сколько',accTag:'принято · ',doneBtn:'✓ Услуга оказана',cancG:'отменён гостем',doneTag:'оказано ✓',newReq:'🔔 Новая заявка: ',netErr:'Ошибка сети',sent:'Отклик отправлен гостю: ',notified:'Гость уведомлён: услуга оказана',payOk:'Оплата принята · ',fail:'Не удалось: ',cmt:'Комментарий (гость не видит):',gNote:'Комментарий гостя:',admin:'Администратор',wBf:'Завтрак',wDn:'Ужин',onReq:'по запросу',free:'Бесплатно',perDay:'день',eForbidden:'Нет прав: оплату принимают только ресепшн и админ',eNothing:'Нечего оплачивать — заказы уже оплачены или отменены',eSession:'Сессия устарела — выйдите и войдите снова',eHotel:'Отель не найден',
@@ -164,7 +167,7 @@ function applyLang(){ document.documentElement.lang=LANG; document.title=L('titl
 
 const ph=document.getElementById('ph');
 let HEADN=''; /* название из раннего get_hotel_head, пока нет конфига */
-function hotelName(){ const n=String((cfg().hotel && cfg().hotel.name)||'').trim(); return (n&&n!=='Мой отель')?n:(HEADN||L('hotel')); } /* «Мой отель» — стартовое имя старых отелей */
+function hotelName(){ const n=String((cfg().hotel && cfg().hotel.name)||'').trim(); return (n&&n!=='Мой отель')?n:(HEADN||(HEADWAIT?'':L('hotel'))); } /* «Мой отель» — стартовое имя старых отелей */
 /* тосты — по очереди: «Вход выполнен» не перекрывается сразу «🔔 Новая заявка» */
 const _tq=[]; let _tBusy=false;
 function toast(t){ if(!t||(_tq.length&&_tq[_tq.length-1]===t)) return; _tq.push(t); if(!_tBusy) _tNext(); }
@@ -317,7 +320,7 @@ function billsView(){
   if(BILL_G){ const b=all.find(x=>x.key===BILL_G); if(!b){ BILL_G=null; PAY_CONF=false; } else {
     const c=b.client;
     return `<div class="bhead"><button class="bback" id="bill_back">←</button><div><b style="font-size:16px">${guestTitle(c)}</b><div style="font-size:13px;color:#6b7a63">${guestMeta(c)}</div></div></div>
-      ${b.orders.slice().sort((x,y)=>x.ts-y.ts).map(o=>`<div class="bli"><span>${fdt(o.ts)} · ${esc(oname(o))}</span><b>${HS_PRICE.fmt(jnum(o.price),LOC())}</b></div>`).join('')}
+      ${b.orders.slice().sort((x,y)=>x.ts-y.ts).map(o=>`<div class="bli"><span>${fdt(o.ts)} · ${esc(oname(o))}</span><b>${lkr(o.price)}</b></div>`).join('')}
       <div class="btot"><span>${L('due')}</span><span>${lkr(b.sum)}</span></div>
       ${PAY_CONF?`<div class="bconf">${L('payQ').replace('{s}',()=>lkr(b.sum)).replace('{g}',()=>guestTitle(c))}<button class="bpay" id="bill_yes">${L('yesPaid')}</button><button class="btn" style="background:#fff;border:1.5px solid #e0d6c0;color:#6b5a3a" id="bill_no">${L('cancel')}</button></div>`
                :`<button class="bpay" id="bill_pay">${L('paidBtn')}${lkr(b.sum)}</button>`}`; } }
@@ -420,8 +423,14 @@ function pushRestored(s0){ const slug=(window.DB&&DB.slugFromUrl&&DB.slugFromUrl
   if(Notification.permission!=='default') return;
   const once=()=>{ document.removeEventListener('pointerdown',once,true); pushAskNow().then(pm=>{ if(pm==='granted') DB.initPush(slug,role); }); };
   document.addEventListener('pointerdown',once,true); }
-(function(){ applyLang(); const s0=sstate(); if(s0.srv){ _srv=s0.srv; startPoll(); refresh(); try{ pushRestored(s0); }catch(e){} } else { render(); } loadPub();
-  if(window.__HEADP) window.__HEADP.p.then(h=>{ if(h&&h.name){ HEADN=String(h.name).trim(); const n=String((cfg().hotel&&cfg().hotel.name)||'').trim(); if(!n||n==='Мой отель') render(); } }).catch(()=>{}); })();
+(function(){ applyLang(); const s0=sstate();
+  /* новое устройство (нет своего выбора, ?lang= и сохранённого конфига): первый показ — после шапки отеля (≤1,5 с), сразу на языке панели отеля */
+  let shown=false; const show=()=>{ if(shown) return; shown=true; if(s0.srv){ _srv=s0.srv; startPoll(); refresh(); try{ pushRestored(s0); }catch(e){} } else { render(); } };
+  const waitHead=HEADWAIT&&!savedLang()&&!URL_LANG&&!LNG.includes(cfg().adminLang);
+  const headDone=()=>{ HEADWAIT=false; LANG=pickLang(); if(shown) render(); else show(); };
+  if(window.__HEADP) window.__HEADP.p.then(h=>{ if(h&&h.name) HEADN=String(h.name).trim(); if(h&&LNG.includes(h.adminLang)) HEADLANG=h.adminLang; headDone(); }).catch(()=>{ if(HEADWAIT) headDone(); });
+  setTimeout(()=>{ if(HEADWAIT) headDone(); },1500);
+  if(!waitHead) show(); loadPub(); })();
 </script>
 </body>
 </html>
