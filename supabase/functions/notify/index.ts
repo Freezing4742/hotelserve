@@ -78,13 +78,62 @@ function routedRole(p: Record<string, unknown>, routing: { rules?: { role?: stri
   return byIdx(0);
 }
 
-// Тексты оповещений на языке панели отеля (config.adminLang: ru/en/si/ta). Нет языка или он другой — русский, как было.
-const NT: Record<string, { title: string; newOrder: string; room: string; extTitle: string; guestContact: string }> = {
-  ru: { title: "Новый заказ · {hotel}", newOrder: "Новый заказ", room: "Комната {room}", extTitle: "🔔 Новый заказ (внешний) · {hotel}", guestContact: "Контакт гостя: {phone}" },
-  en: { title: "New order · {hotel}", newOrder: "New order", room: "Room {room}", extTitle: "🔔 New order (external) · {hotel}", guestContact: "Guest contact: {phone}" },
-  si: { title: "නව ඇණවුම · {hotel}", newOrder: "නව ඇණවුම", room: "කාමරය {room}", extTitle: "🔔 නව ඇණවුම (බාහිර) · {hotel}", guestContact: "ආගන්තුක සම්බන්ධතාව: {phone}" },
-  ta: { title: "புதிய ஆர்டர் · {hotel}", newOrder: "புதிய ஆர்டர்", room: "அறை {room}", extTitle: "🔔 புதிய ஆர்டர் (வெளிச் சேவை) · {hotel}", guestContact: "விருந்தினர் தொடர்பு: {phone}" },
+// Тексты оповещений на языке панели отеля (config.adminLang: ru/en/si/ta). Нет языка или он другой — English.
+// cat — подписи категорий (в заказе хранится русский ключ), bf/dn — «Завтрак/Ужин» из названия заказа.
+type NTx = { title: string; newOrder: string; room: string; extTitle: string; guestContact: string; bf: string; dn: string; cat: Record<string, string> };
+const NT: Record<string, NTx> = {
+  ru: { title: "Новый заказ · {hotel}", newOrder: "Новый заказ", room: "Комната {room}", extTitle: "🔔 Новый заказ (внешний) · {hotel}", guestContact: "Контакт гостя: {phone}", bf: "Завтрак", dn: "Ужин", cat: { "отель": "Услуги отеля", "ресторан": "Ресторан", "завтрак": "Завтрак/ужин", "сторонние": "Сторонние" } },
+  en: { title: "New order · {hotel}", newOrder: "New order", room: "Room {room}", extTitle: "🔔 New order (external) · {hotel}", guestContact: "Guest contact: {phone}", bf: "Breakfast", dn: "Dinner", cat: { "отель": "Hotel services", "ресторан": "Restaurant", "завтрак": "Breakfast/dinner", "сторонние": "Third-party" } },
+  si: { title: "නව ඇණවුම · {hotel}", newOrder: "නව ඇණවුම", room: "කාමරය {room}", extTitle: "🔔 නව ඇණවුම (බාහිර) · {hotel}", guestContact: "ආගන්තුක සම්බන්ධතාව: {phone}", bf: "උදෑසන ආහාරය", dn: "රාත්‍රී ආහාරය", cat: { "отель": "හෝටල් සේවා", "ресторан": "අවන්හල", "завтрак": "උදෑසන/රාත්‍රී ආහාරය", "сторонние": "තෙවන පාර්ශ්ව" } },
+  ta: { title: "புதிய ஆர்டர் · {hotel}", newOrder: "புதிய ஆர்டர்", room: "அறை {room}", extTitle: "🔔 புதிய ஆர்டர் (வெளிச் சேவை) · {hotel}", guestContact: "விருந்தினர் தொடர்பு: {phone}", bf: "காலை உணவு", dn: "இரவு உணவு", cat: { "отель": "ஹோட்டல் சேவைகள்", "ресторан": "உணவகம்", "завтрак": "காலை/இரவு உணவு", "сторонние": "வெளிச் சேவைகள்" } },
 };
+// Стартовые позиции и демо-набор гостя (заведены/хранятся по-русски или на языке гостя) — названия на 10 языках
+// для поиска по любому языку; копия названий из HS_SEED в db.js — держать в согласии
+const SEED_N: Record<string, Record<string, string>> = {
+  "Ужин на террасе": { ru: "Ужин на террасе", en: "Dinner on the terrace", si: "ටෙරස් මත රාත්‍රී ආහාරය", ta: "மொட்டைமாடியில் இரவு உணவு", es: "Cena en la terraza", fr: "Dîner en terrasse", de: "Abendessen auf der Terrasse", ar: "عشاء على التراس", zh: "露台晚餐", ja: "テラスでのディナー" },
+  "Смена постельного белья": { ru: "Смена постельного белья", en: "Bed linen change", si: "ඇඳ ඇතිරිලි මාරු කිරීම", ta: "படுக்கை விரிப்பு மாற்றம்", es: "Cambio de ropa de cama", fr: "Changement des draps", de: "Bettwäschewechsel", ar: "تغيير أغطية السرير", zh: "更换床单", ja: "シーツ交換" },
+  "Уборка номера": { ru: "Уборка номера", en: "Room cleaning", si: "කාමරය පිරිසිදු කිරීම", ta: "அறையைச் சுத்தம் செய்தல்", es: "Limpieza de la habitación", fr: "Ménage de la chambre", de: "Zimmerreinigung", ar: "تنظيف الغرفة", zh: "客房清洁", ja: "客室清掃" },
+  "Континентальный": { ru: "Континентальный", en: "Continental", si: "කොන්ටිනෙන්ටල්", ta: "கான்டினென்டல்", es: "Continental", fr: "Continental", de: "Kontinental", ar: "كونتيننتال", zh: "欧陆式", ja: "コンチネンタル" },
+  "Азиатский": { ru: "Азиатский", en: "Asian", si: "ආසියානු", ta: "ஆசிய", es: "Asiático", fr: "Asiatique", de: "Asiatisch", ar: "آسيوي", zh: "亚洲式", ja: "アジアン" },
+  "Основное меню": { ru: "Основное меню", en: "Main menu", si: "ප්‍රධාන මෙනුව", ta: "பிரதான உணவுப் பட்டியல்", es: "Menú principal", fr: "Menu principal", de: "Hauptmenü", ar: "القائمة الرئيسية", zh: "主菜单", ja: "メインメニュー" },
+  "Паста Карбонара": { ru: "Паста Карбонара", en: "Pasta Carbonara", si: "පැස්ටා කාබනාරා", ta: "பாஸ்தா கார்பனாரா", es: "Pasta carbonara", fr: "Pâtes carbonara", de: "Pasta Carbonara", ar: "باستا كاربونارا", zh: "卡邦尼意面", ja: "カルボナーラ" },
+  "Прачечная": { ru: "Прачечная", en: "Laundry", si: "රෙදි සේදීම", ta: "சலவை", es: "Lavandería", fr: "Blanchisserie", de: "Wäscherei", ar: "غسيل الملابس", zh: "洗衣服务", ja: "ランドリー" },
+  "Глажка одежды": { ru: "Глажка одежды", en: "Ironing", si: "ඇඳුම් මැදීම", ta: "ஆடைகளுக்கு இஸ்திரி", es: "Planchado", fr: "Repassage", de: "Bügelservice", ar: "كي الملابس", zh: "熨烫衣物", ja: "アイロンがけ" },
+  "СПА-массаж": { ru: "СПА-массаж", en: "Spa massage", si: "ස්පා සම්බාහනය", ta: "ஸ்பா மசாஜ்", es: "Masaje en el spa", fr: "Massage au spa", de: "Spa-Massage", ar: "تدليك في السبا", zh: "水疗按摩", ja: "スパマッサージ" },
+  "Трансфер": { ru: "Трансфер", en: "Transfer", si: "ප්‍රවාහන සේවය", ta: "போக்குவரத்து", es: "Traslado", fr: "Transfert", de: "Transfer", ar: "خدمة النقل", zh: "接送服务", ja: "送迎" },
+  "Рыба на гриле": { ru: "Рыба на гриле", en: "Grilled fish", si: "ග්‍රිල් කළ මාළු", ta: "கிரில் மீன்", es: "Pescado a la parrilla", fr: "Poisson grillé", de: "Gegrillter Fisch", ar: "سمك مشوي", zh: "烤鱼", ja: "魚のグリル" },
+  "Куриное карри": { ru: "Куриное карри", en: "Chicken curry", si: "කුකුළු මස් කරි", ta: "கோழிக் கறி", es: "Curry de pollo", fr: "Curry de poulet", de: "Hähnchen-Curry", ar: "كاري الدجاج", zh: "咖喱鸡", ja: "チキンカレー" },
+  "Овощное карри": { ru: "Овощное карри", en: "Vegetable curry", si: "එළවළු කරි", ta: "மரக்கறிக் கறி", es: "Curry de verduras", fr: "Curry de légumes", de: "Gemüsecurry", ar: "كاري الخضار", zh: "蔬菜咖喱", ja: "野菜カレー" },
+  "Греческий салат": { ru: "Греческий салат", en: "Greek salad", si: "ග්‍රීක සලාදය", ta: "கிரேக்க சாலட்", es: "Ensalada griega", fr: "Salade grecque", de: "Griechischer Salat", ar: "سلطة يونانية", zh: "希腊沙拉", ja: "ギリシャサラダ" },
+  "Пицца Маргарита": { ru: "Пицца Маргарита", en: "Pizza Margherita", si: "පීසා මාගරීටා", ta: "பீட்சா மார்கரிட்டா", es: "Pizza Margarita", fr: "Pizza Margherita", de: "Pizza Margherita", ar: "بيتزا مارغريتا", zh: "玛格丽特披萨", ja: "マルゲリータピザ" },
+  "Свежий сок": { ru: "Свежий сок", en: "Fresh juice", si: "නැවුම් පළතුරු යුෂ", ta: "புதிய பழச்சாறு", es: "Zumo natural", fr: "Jus frais", de: "Frischer Saft", ar: "عصير طازج", zh: "鲜榨果汁", ja: "フレッシュジュース" },
+  "Чизкейк": { ru: "Чизкейк", en: "Cheesecake", si: "චීස්කේක්", ta: "சீஸ்கேக்", es: "Tarta de queso", fr: "Cheesecake", de: "Käsekuchen", ar: "تشيز كيك", zh: "芝士蛋糕", ja: "チーズケーキ" },
+  "Английский": { ru: "Английский", en: "English", si: "ඉංග්‍රීසි", ta: "ஆங்கிலேய", es: "Inglés", fr: "Anglais", de: "Englisch", ar: "إنجليزي", zh: "英式", ja: "イングリッシュ" },
+  "Трансфер в аэропорт": { ru: "Трансфер в аэропорт", en: "Airport transfer", si: "ගුවන්තොටුපළ ප්‍රවාහනය", ta: "விமான நிலையப் போக்குவரத்து", es: "Traslado al aeropuerto", fr: "Transfert aéroport", de: "Flughafentransfer", ar: "النقل إلى المطار", zh: "机场接送", ja: "空港送迎" },
+  "Экскурсия по острову": { ru: "Экскурсия по острову", en: "Island tour", si: "දිවයින් සංචාරය", ta: "தீவுச் சுற்றுலா", es: "Excursión por la isla", fr: "Excursion sur l’île", de: "Inselrundfahrt", ar: "جولة في الجزيرة", zh: "环岛游览", ja: "島内観光" },
+  "Аренда авто с водителем": { ru: "Аренда авто с водителем", en: "Car with driver", si: "රියදුරු සහිත වාහනයක් කුලියට", ta: "சாரதியுடன் கார் வாடகை", es: "Coche con conductor", fr: "Voiture avec chauffeur", de: "Auto mit Fahrer", ar: "سيارة مع سائق", zh: "包车（含司机）", ja: "運転手付きレンタカー" },
+  "Тук-тук по городу": { ru: "Тук-тук по городу", en: "City tuk-tuk", si: "නගරයේ ත්‍රීරෝද රථය", ta: "நகரில் முச்சக்கர வண்டி", es: "Tuk-tuk por la ciudad", fr: "Tuk-tuk en ville", de: "Tuk-Tuk in der Stadt", ar: "توك توك في المدينة", zh: "市区嘟嘟车", ja: "市内トゥクトゥク" },
+  "Частный гид": { ru: "Частный гид", en: "Private guide", si: "පුද්ගලික මඟපෙන්වන්නා", ta: "தனிப்பட்ட வழிகாட்டி", es: "Guía privado", fr: "Guide privé", de: "Privater Guide", ar: "مرشد خاص", zh: "私人导游", ja: "プライベートガイド" },
+  "Вызов врача": { ru: "Вызов врача", en: "Doctor on call", si: "වෛද්‍යවරයෙකු කැඳවීම", ta: "வைத்தியரை அழைத்தல்", es: "Médico a domicilio", fr: "Médecin à domicile", de: "Arztbesuch", ar: "استدعاء طبيب", zh: "叫医生", ja: "医師の呼び出し" },
+};
+const SEED_IDX: Record<string, string> = {};
+for (const k of Object.keys(SEED_N)) for (const v of Object.values(SEED_N[k])) { const q = v.trim().toLowerCase(); if (q && !SEED_IDX[q]) SEED_IDX[q] = k; }
+// старые заявки «Другое» несли « (раздел)» на языке гостя — убираем (раздел есть в категории)
+const EXT_SFX = ["Сторонние", "External", "බාහිර", "Externos", "Externes", "Extern", "خارجية", "外部", "வெளிச் சேவைகள்"];
+type Item = { name?: string; tr?: Record<string, { name?: string }> };
+// Название заказа (позиция — на языке гостя, «Завтрак · … · 08:30» — по-русски) → язык панели (как в staff.html)
+function orderName(raw: string, lang: string, tl: NTx, cfg: Record<string, any>): string {
+  let n = String(raw || "");
+  for (const x of EXT_SFX) { const t = ` (${x})`; if (n.endsWith(t)) n = n.slice(0, -t.length); }
+  const idx: Record<string, Item> = {};
+  const add = (x: Item) => { if (!x || typeof x !== "object") return; [x.name, ...Object.values(x.tr || {}).map((t) => t && t.name)].forEach((v) => { const k = String(v || "").trim().toLowerCase(); if (k && !idx[k]) idx[k] = x; }); };
+  (cfg?.services || []).forEach(add); (cfg?.rest?.items || []).forEach(add); (cfg?.breakfast?.variants || []).forEach(add);
+  (cfg?.dinner?.variants || []).forEach(add); (cfg?.external || []).forEach(add);
+  const seed = (v: string) => { const k = SEED_IDX[String(v || "").trim().toLowerCase()]; return k ? (SEED_N[k][lang] || "") : ""; };
+  const part = (p: string) => { const t = String(p || "").trim(); const x = idx[t.toLowerCase()]; if (x) { const r = String(x.tr?.[lang]?.name || "").trim(); return r || seed(String(x.name || "")) || String(x.name || "") || t; } return seed(t) || t; };
+  const whole = part(n); if (whole !== n) return whole;
+  return n.split(" · ").map((p, i) => i === 0 && p === "Завтрак" ? tl.bf : i === 0 && p === "Ужин" ? tl.dn : part(p)).join(" · ");
+}
 const fill = (t: string, v: Record<string, unknown>) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 
 Deno.serve(async (req) => {
@@ -104,11 +153,13 @@ Deno.serve(async (req) => {
       `${SB}/rest/v1/push_tokens?hotel_id=eq.${rec.hotel_id}&select=token,role`, { headers: h },
     )).json();
 
-    const tl = NT[String(hotel.config?.adminLang || "ru")] || NT.ru;
-    const hn = hotel.name || "HotelService";
+    const lang = NT[String(hotel.config?.adminLang || "")] ? String(hotel.config.adminLang) : "en";
+    const tl = NT[lang];
+    const hn = (hotel.name && hotel.name !== "Мой отель") ? hotel.name : "HotelService"; // «Мой отель» — стартовое имя, не имя владельца
     const title = fill(tl.title, { hotel: hn });
     const p = rec.payload || {} as Record<string, unknown>;
-    const text = [p.room ? fill(tl.room, { room: p.room }) : "", p.title || p.name || p.cat || "", p.qty ? `× ${p.qty}` : ""]
+    const nm = (p.title || p.name) ? orderName(String(p.title || p.name), lang, tl, hotel.config || {}) : (p.cat ? (tl.cat[String(p.cat)] || String(p.cat)) : "");
+    const text = [p.room ? fill(tl.room, { room: p.room }) : "", nm, p.qty ? `× ${p.qty}` : ""]
       .filter(Boolean).join(" · ") || tl.newOrder;
 
     const results: Record<string, unknown> = {};

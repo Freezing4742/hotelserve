@@ -52,9 +52,9 @@ Deno.serve(async (req) => {
     });
     const code = await rr.json(); // scalar text — код исполнителя
 
-    // язык ответа — язык Telegram исполнителя (ru/en/si/ta); иначе русский, как было
+    // язык ответа — язык Telegram исполнителя (ru/en/si/ta); иначе English
     const lc = String(msg.from?.language_code || "").toLowerCase().split("-")[0];
-    const R = TG_TEXT[lc] || TG_TEXT.ru;
+    const R = TG_TEXT[lc] || TG_TEXT.en;
     const reply = (text.startsWith("/start") ? R.start : R.code).replace("{code}", String(code));
 
     if (bot) {

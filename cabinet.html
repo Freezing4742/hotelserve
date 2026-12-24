@@ -241,37 +241,41 @@
 <script>
 // ===== Hotel PWA — конструктор, milestone 2 (данные в Supabase; localStorage — кэш) =====
 const KEY = 'hotelcfg-v1';
+// Стартовая позиция нового отеля: основной текст — на основном языке отеля (hotel.lang ниже = 'si'), остальные 9 языков — в tr.
+// Тексты — словарь HS_SEED (db.js); ключ — прежний русский текст стартового набора.
+function seedIt(o){ const B='si', T=(v,l)=>(window.HS_SEED_T&&HS_SEED_T(v,l))||v, r=Object.assign({},o,{tr:{}}); const fs=Object.keys(o).filter(f=>typeof o[f]==='string'&&window.HS_SEED&&HS_SEED[o[f]]);
+  fs.forEach(f=>{ r[f]=T(o[f],B); ['ta','es','fr','ru','en','de','ar','zh','ja'].forEach(l=>{ (r.tr[l]=r.tr[l]||{})[f]=T(o[f],l); }); }); return r; }
 const DEFAULT = {
-  hotel: { name: 'Мой отель', addr: '', phone: '', lang: 'si' },
+  hotel: { name: '', addr: '', phone: '', lang: 'si' },
   langs: ['si','ta','es','fr','ru','en','de','ar','zh','ja'],
-  adminLang: 'ru',
+  adminLang: '', // новый отель: язык экрана входа/регистрации (см. gateLang); у созданных отелей — сохранённый
   rooms: ['201','202','203','301','302','303'],
   services: [
-    { icon:'food', name:'Ужин на террасе', price:'2 500', sect:'Услуги по отелю', short:'Ужин при свечах на террасе', opts:{date:true,appr:true}, tr:{ta:{name:"மொட்டைமாடியில் இரவு உணவு",short:"மொட்டைமாடியில் மெழுகுவர்த்தி ஒளியில் இரவு உணவு"}} }
+    seedIt({ icon:'food', name:'Ужин на террасе', price:'2 500', sect:'', short:'Ужин при свечах на террасе', opts:{date:true,appr:true} })
   ],
   groupPhotos: {},
-  draft: { icon:'food', name:'', price:'', sect:'Услуги по отелю', short:'', long:'', opts:{date:true,appr:true}, tr:{}, diet:'', photo:'' },
+  draft: { icon:'food', name:'', price:'', sect:'', short:'', long:'', opts:{date:true,appr:true}, tr:{}, diet:'', photo:'' },
   faq: [
-    { q:'Смена постельного белья', a:'Меняем раз в 3 дня и по запросу.', tr:{ta:{q:"படுக்கை விரிப்பு மாற்றம்",a:"3 நாட்களுக்கு ஒருமுறையும் கோரிக்கையின் பேரிலும் மாற்றுகிறோம்."}} },
-    { q:'Уборка номера', a:'Ежедневно с 10:00 до 14:00. Табличка «не беспокоить» — пропускаем.', tr:{ta:{q:"அறையைச் சுத்தம் செய்தல்",a:"தினமும் 10:00 முதல் 14:00 வரை. ‘தொந்தரவு செய்ய வேண்டாம்’ அட்டை இருந்தால் — தவிர்ப்போம்."}} }
+    seedIt({ q:'Смена постельного белья', a:'Меняем раз в 3 дня и по запросу.' }),
+    seedIt({ q:'Уборка номера', a:'Ежедневно с 10:00 до 14:00. Табличка «не беспокоить» — пропускаем.' })
   ],
   faqDraft: { q:'', a:'' },
   admin: { login:'admin', pwd:'580194' },
   staffVer: 3,
   staff: [
-    { name:'Нимал (горничная)',    role:'Горничная',     login:'staff-1',   pwd:'374812' },
-    { name:'Приянка (ресепшн)',    role:'Ресепшн',       login:'reception', pwd:'629530' },
-    { name:'Кумара (room service)',role:'Room service',  login:'service',   pwd:'415073' },
-    { name:'Дилан (бар/ресторан)', role:'Бар / ресторан',login:'resto',     pwd:'806241' },
-    { name:'Саман (техник)',       role:'Техник',        login:'tech',      pwd:'253698' },
-    { name:'Асанка (охрана)',      role:'Охрана',        login:'guard',     pwd:'917354' }
+    { name:'Nimal',    role:'Горничная',     login:'staff-1',   pwd:'374812' },
+    { name:'Priyanka', role:'Ресепшн',       login:'reception', pwd:'629530' },
+    { name:'Kumara',   role:'Room service',  login:'service',   pwd:'415073' },
+    { name:'Dilan',    role:'Бар / ресторан',login:'resto',     pwd:'806241' },
+    { name:'Saman',    role:'Техник',        login:'tech',      pwd:'253698' },
+    { name:'Asanka',   role:'Охрана',        login:'guard',     pwd:'917354' }
   ],
   roles: ['Горничная','Ресепшн','Room service','Бар / ресторан','Техник','Охрана'],
-  breakfast: { freeRooms:['101','102'], paid:'1 500 LKR', time:'07:00–10:00', variants:[{name:'Континентальный',desc:'Выпечка, масло, джем, сыр, йогурт, фрукты, кофе/чай',photo:'',tr:{ta:{name:"கான்டினென்டல்",desc:"வெதுப்பக உணவுகள், வெண்ணெய், ஜாம், சீஸ், யோகட், பழங்கள், கோப்பி/தேநீர்"}}},{name:'Азиатский',desc:'Рис с далом и карри, роти, самбол, тропические фрукты',photo:'',tr:{ta:{name:"ஆசிய",desc:"பருப்பு, கறியுடன் சோறு, ரொட்டி, சம்பல், வெப்பவலயப் பழங்கள்"}}}] },
-    dinner: { freeRooms:[], paid:'2 500 LKR', time:'18:00–22:00', variants:[{name:'Основное меню',desc:'Горячее блюдо на выбор, гарнир, салат, напиток',photo:'',tr:{ta:{name:"பிரதான உணவுப் பட்டியல்",desc:"தெரிவுக்கு ஒரு சூடான உணவு, பக்க உணவு, சாலட், பானம்"}}}] },
+  breakfast: { freeRooms:['101','102'], paid:'1 500 LKR', time:'07:00–10:00', variants:[seedIt({name:'Континентальный',desc:'Выпечка, масло, джем, сыр, йогурт, фрукты, кофе/чай',photo:''}),seedIt({name:'Азиатский',desc:'Рис с далом и карри, роти, самбол, тропические фрукты',photo:''})] },
+    dinner: { freeRooms:[], paid:'2 500 LKR', time:'18:00–22:00', variants:[seedIt({name:'Основное меню',desc:'Горячее блюдо на выбор, гарнир, салат, напиток',photo:''})] },
   clients: [],
   clientDraft: { room:'', cin:'', cout:'', name:'', login:'', pwd:'', remind:true, country:'', comment:'' },
-  rest: { open:'08:00', close:'22:00', deliv:'300', free:'3 000', items:[{name:'Паста Карбонара', price:'1 900', tr:{ta:{name:"பாஸ்தா கார்பனாரா"}}}] },
+  rest: { open:'08:00', close:'22:00', deliv:'300', free:'3 000', items:[seedIt({name:'Паста Карбонара', price:'1 900'})] },
   external: [],
   staffDraft: { name:'', role:'Горничная', login:'', pwd:'' },
   routing: {
@@ -311,6 +315,15 @@ const STD_TR = {
   'Трансфер / сторонние':{en:'Transfer / third-party',si:'ප්‍රවාහන / තෙවන පාර්ශ්ව',ta:"போக்குவரத்து / வெளிச் சேவைகள்"}, 'Прочее / вопросы':{en:'Other / questions',si:'වෙනත් / ප්‍රශ්න',ta:"மற்றவை / கேள்விகள்"}
 };
 function RT(x){ const l=S.adminLang||'ru'; const t=STD_TR[x]; return (t&&t[l])||x; }
+// обратно: показанный (переведённый) текст → сохранённый ключ; свой текст владельца — как есть
+function typeKey(v){ const k=Object.keys(STD_TR).find(x=>RT(x)===v); return k||v; }
+// раздел услуг: прежний стартовый «Услуги по отелю» — подпись на языке панели; ключ в данных не меняется
+const SECT_OLD='Услуги по отелю';
+function SECT(v){ return v===SECT_OLD?A('pv_section'):v; }
+function sectKey(v){ const k=uslSects().find(x=>SECT(x)===v); return k!==undefined?k:v; }
+// примеры персонала старых отелей («Нимал (горничная)») — показываем просто имя, роль видна отдельно
+const SAMPLE_N={'Нимал (горничная)':'Nimal','Приянка (ресепшн)':'Priyanka','Кумара (room service)':'Kumara','Дилан (бар/ресторан)':'Dilan','Саман (техник)':'Saman','Асанка (охрана)':'Asanka'};
+const SN=n=>SAMPLE_N[n]||n;
 const CHANNELS = ['telegram','whatsapp','app'];
 function normItem(it){ const o=(typeof it==='string')?{name:it}:((it&&typeof it==='object')?it:{}); if(!Array.isArray(o.photos)) o.photos=o.photo?[o.photo]:[]; o.photos=o.photos.filter(Boolean); o.photo=o.photos[0]||''; if(typeof o.off!=='boolean') o.off=false; if(!o.tr||typeof o.tr!=='object') o.tr={}; return o; }
 function syncRooms(o){ const seen={}, out=[]; (o.floors||[]).forEach(f=>{ f.rooms=(f.rooms||[]).map(String).filter(r=>{ if(!r||seen[r]) return false; seen[r]=1; out.push(r); return true; }); }); o.rooms=out; }
@@ -477,6 +490,11 @@ Object.assign(AL.si, {
   cl_country_lbl:'ආගන්තුකයාගේ රට', cl_country_ph:'— රට තෝරන්න —', cl_comment_lbl:'කාර්ය මණ්ඩලය සඳහා සටහන (ආගන්තුකයාට නොපෙනේ)', cl_comment_ph:'උදා.: VIP, රට කජු අසාත්මිකතාව, ප්‍රමාද පැමිණීම', cl_qr_card:'▣ QR පිවිසුම', cl_copy:'පිටපත් කරන්න', cl_copied:'✓ පිටපත් විය', qr_title:'ආගන්තුක QR පිවිසුම',
   rt_add:'+ නීතියක් එක් කරන්න', rt_edit_title:'මාර්ගගත කිරීමේ නීතිය', rt_cat_lbl:'ඉල්ලීම් කාණ්ඩය', rt_chan_lbl:'නාලිකාව', rt_role_lbl:'ලබන්නා (භූමිකාව)', ch_telegram:'✈ Telegram', ch_whatsapp:'✆ WhatsApp', ch_app:'▣ යෙදුම තුළ', rt_role_pfx:'භූමිකාව: ', rt_del_confirm:'මෙම නීතිය මකන්නද?', rt_cat_alert:'කාණ්ඩය ඇතුළත් කරන්න'
 });
+// ошибки бэкенда при входе/создании отеля
+Object.assign(AL.ru,{err_backend:'Бэкенд недоступен',err_owner_login:'Нужен вход владельца — войдите снова',err_slug:'Не удалось создать отель с этим адресом — возможно, он уже занят'});
+Object.assign(AL.en,{err_backend:'Server unavailable',err_owner_login:'Owner sign-in required — please sign in again',err_slug:'Could not create the hotel with this address — it may already be taken'});
+Object.assign(AL.si,{err_backend:'සේවාදායකය ළඟා විය නොහැක',err_owner_login:'හිමිකරු පිවිසුම අවශ්‍යයි — නැවත පිවිසෙන්න',err_slug:'මෙම ලිපිනයෙන් හෝටලය සෑදිය නොහැකි විය — එය දැනටමත් ගෙන තිබිය හැක'});
+Object.assign(AL.ta,{err_backend:'சேவையகத்தை அணுக முடியவில்லை',err_owner_login:'உரிமையாளர் உள்நுழைவு தேவை — மீண்டும் உள்நுழையுங்கள்',err_slug:'இந்த முகவரியுடன் ஹோட்டலை உருவாக்க முடியவில்லை — இது ஏற்கனவே எடுக்கப்பட்டிருக்கலாம்'});
 function A(k){ const l=S.adminLang||'ru'; return (AL[l]&&AL[l][k]!=null)?AL[l][k]:(AL.ru[k]!=null?AL.ru[k]:k); }
 
 const TABS = [['hotel','Отель'],['uslugi','Услуги'],['rest','Ресторан'],['bf','Завтрак / ужин'],['faq','Порядок услуг'],['rooms','Номера (комнаты)'],['clients','Клиенты'],['staff','Персонал'],['access','Доступы'],['route','Маршрутизация'],['notif','Оповещения · FCM · API'],['lang','Языки'],['about','О приложении']];
@@ -590,7 +608,7 @@ function paintItem(){
     <div class="hint">${A('it_texts_hint')}</div>`;
   const tp = kind==='faq' ? '' : `<div class="grid2"><div><label class="lbl">${A('it_time')}</label><input class="in" id="m_time" value="${esc(d.time||'')}"></div><div><label class="lbl">${A('it_price')}</label><input class="in" id="m_price" value="${esc(d.price||'')}" placeholder="${A('it_price_ph')}"></div></div>`;
   const prov = kind==='ext' ? `<label class="lbl">${A('it_provider')}</label><input class="in" id="m_prov" value="${esc(d.provider||'')}" placeholder="+94 7X XXX XXXX">` : '';
-  const svcTop = kind!=='svc' ? '' : `<div class="grid2"><div><label class="lbl">${A('usl_sect_lbl')}</label><input class="in" id="m_sect" list="m_sectlist" value="${esc(d.sect||'')}"><datalist id="m_sectlist">${uslSects().map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div><div><label class="lbl">${A('s2icons')}</label><select class="in" id="m_icon">${Object.keys(BASE).map(id=>`<option value="${id}"${d.icon===id?' selected':''}>${esc(A('base_'+id))}</option>`).join('')}</select></div></div>`;
+  const svcTop = kind!=='svc' ? '' : `<div class="grid2"><div><label class="lbl">${A('usl_sect_lbl')}</label><input class="in" id="m_sect" list="m_sectlist" value="${esc(SECT(d.sect||''))}"><datalist id="m_sectlist">${uslSects().map(v=>`<option value="${esc(SECT(v))}">`).join('')}</datalist></div><div><label class="lbl">${A('s2icons')}</label><select class="in" id="m_icon">${Object.keys(BASE).map(id=>`<option value="${id}"${d.icon===id?' selected':''}>${esc(A('base_'+id))}</option>`).join('')}</select></div></div>`;
   const svcx = kind!=='svc' ? '' : `    ${['food','drink','brk'].includes(d.icon)?`<label class="lbl">${A('usl_diet_lbl')}</label><select class="in" id="m_diet"><option value="">—</option>${['veg','vegan','meat','fish'].map(k=>`<option value="${k}"${d.diet===k?' selected':''}>${A('diet_'+k)}</option>`).join('')}</select>`:''}
     <label class="lbl">${A('usl_opts_lbl')}</label><div class="chips">${['date','appr','phone','free'].map(k=>`<button type="button" class="chip${d.opts&&d.opts[k]?' on':''}" data-mopt="${k}">${A('opt_'+k)}</button>`).join('')}</div>`;
   const act = kind==='faq' ? '' : `<div style="margin-top:14px"><span class="toggle" id="m_off" style="font-size:13px"><span class="sw${d.off?'':' on'}"></span>${A('it_active')}</span></div>`;
@@ -605,7 +623,8 @@ function paintItem(){
   const ph=q('#m_ph'); if(ph) ph.onchange=e=>{ Array.from(e.target.files||[]).forEach(f=>loadPhoto(f,800,url=>{ if(!MOD||MOD.d!==d) return; d.photos.push(url); d.photo=d.photos[0]; paintItem(); })); };
   o.querySelectorAll('[data-mphdel]').forEach(b=>b.onclick=()=>{ d.photos.splice(+b.dataset.mphdel,1); d.photo=d.photos[0]||''; paintItem(); });
   const set=(id,f)=>{ const el=q('#'+id); if(el) el.oninput=e=>{ d[f]=e.target.value; }; };
-  set('m_time','time'); set('m_price','price'); set('m_prov','provider'); set('m_sect','sect');
+  set('m_time','time'); set('m_price','price'); set('m_prov','provider');
+  const sc=q('#m_sect'); if(sc) sc.oninput=e=>{ d.sect=sectKey(e.target.value); }; /* выбранный переведённый раздел → его ключ */
   const ic=q('#m_icon'); if(ic) ic.onchange=e=>{ d.icon=e.target.value; if(!['food','drink','brk'].includes(d.icon)) d.diet=''; paintItem(); };
   const dt=q('#m_diet'); if(dt) dt.onchange=e=>{ d.diet=e.target.value; };
   o.querySelectorAll('[data-mopt]').forEach(b=>b.onclick=()=>{ d.opts=d.opts||{}; d.opts[b.dataset.mopt]=!d.opts[b.dataset.mopt]; b.classList.toggle('on', !!d.opts[b.dataset.mopt]); });
@@ -630,15 +649,15 @@ function openRoute(idx){ const rules=S.routing.rules; const src=(idx>=0)?rules[i
 function paintRoute(){
   if(!RMOD) return; const o=ovEl('ov-route'); const d=RMOD.d;
   const roles=rolesList().concat([EXT_ROLE]); if(d.role && !roles.includes(d.role)) roles.push(d.role);
-  const types=[...new Set((S.routing.rules||[]).map(r=>r.type).filter(Boolean))];
+  const types=[...new Set((S.routing.rules||[]).map(r=>RT(r.type)).filter(Boolean))];
   o.innerHTML = `<div class="modal"><div class="mh"><b>${A('rt_edit_title')}</b><span class="cl" data-mclose>×</span></div><div class="mb legacy">
-    <label class="lbl">${A('rt_cat_lbl')}</label><input class="in" id="rm_type" list="rm_types" value="${esc(d.type||'')}"><datalist id="rm_types">${types.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+    <label class="lbl">${A('rt_cat_lbl')}</label><input class="in" id="rm_type" list="rm_types" value="${esc(RT(d.type||''))}"><datalist id="rm_types">${types.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
     <label class="lbl">${A('rt_chan_lbl')}</label><select class="in" id="rm_chan">${CHANNELS.map(c=>`<option value="${c}"${(d.channel||'app')===c?' selected':''}>${A('ch_'+c)}</option>`).join('')}</select>
     <label class="lbl">${A('rt_role_lbl')}</label><select class="in" id="rm_role">${roles.map(r=>`<option value="${esc(r)}"${d.role===r?' selected':''}>${esc(RT(r))}</option>`).join('')}</select>
     <button class="add" id="rm_save">${A('it_save')}</button><button class="chip" data-mclose style="margin-top:7px">${A('it_cancel')}</button></div></div>`;
   wireClose(o);
   o.querySelector('#rm_save').onclick=()=>{
-    const type=(o.querySelector('#rm_type').value||'').trim(); if(!type){ alert(A('rt_cat_alert')); return; }
+    const type=typeKey((o.querySelector('#rm_type').value||'').trim()); if(!type){ alert(A('rt_cat_alert')); return; }
     const rec=Object.assign({}, d, { type, channel:o.querySelector('#rm_chan').value, role:o.querySelector('#rm_role').value });
     const rules=S.routing.rules; if(RMOD.idx>=0 && RMOD.idx<rules.length) rules[RMOD.idx]=rec; else rules.push(rec);
     save(); closeOv('ov-route'); renderMid();
@@ -702,7 +721,7 @@ function tabUslugi(){
   const stepH = (t)=>`<div class="lbl" style="color:#fff;background:#1E7A42;border-radius:8px;padding:6px 10px;margin:16px 0 7px;letter-spacing:0;font-size:12.5px">${t}</div>`;
   return `<h2 class="h">${A('tab_uslugi')}</h2>
     <label class="lbl">${A('usl_sect_lbl')}</label>
-    <div class="chips" style="margin-bottom:12px"><button class="chip${USL_SECT?'':' on'}" data-usect="">${A('usl_all')} (${(S.services||[]).length})</button>${uslSects().map(v=>`<button class="chip${USL_SECT===v?' on':''}" data-usect="${esc(v)}">${esc(v)} (${S.services.filter(x=>x&&(x.sect||'').trim()===v).length})</button>`).join('')}</div>
+    <div class="chips" style="margin-bottom:12px"><button class="chip${USL_SECT?'':' on'}" data-usect="">${A('usl_all')} (${(S.services||[]).length})</button>${uslSects().map(v=>`<button class="chip${USL_SECT===v?' on':''}" data-usect="${esc(v)}">${esc(SECT(v))} (${S.services.filter(x=>x&&(x.sect||'').trim()===v).length})</button>`).join('')}</div>
     ${catGrid('svc', USL_SECT?(it=>(it.sect||'').trim()===USL_SECT):null)}
     ${stepH(A('grp_h'))}
     <div class="hint" style="margin-top:0">${A('grp_how')}</div>
@@ -772,8 +791,8 @@ function tabStaff(){
   const editing = Number.isInteger(d.editIdx) && d.editIdx>=0;
   const initials=(n)=>{ const p=(n||'').trim().split(/\s+/); return (((p[0]||'')[0]||'')+((p[1]||'')[0]||'')).toUpperCase()||'·'; };
   const list = S.staff.length? `<div class="stgrid">${S.staff.map((s,i)=>`<div class="scard">
-      <div class="av2">${esc(initials(s.name))}</div>
-      <div class="m"><b>${esc(s.name)}</b><div class="role">${esc(RT(s.role))}</div>
+      <div class="av2">${esc(initials(SN(s.name)))}</div>
+      <div class="m"><b>${esc(SN(s.name))}</b><div class="role">${esc(RT(s.role))}</div>
         <div class="meta"><span class="mchip2">${A('login_label')} ${esc(s.login)}</span><span class="mchip2">${A('pwd_label')} ${esc(s.pwd)}</span><span class="mchip2 ${s.tg&&s.tgOn?'tgon':'tgoff'}">${s.tg&&s.tgOn?A('st_tg_yes'):A('st_tg_no')}</span></div>
       </div>
       <div class="acts"><span class="editbtn" data-staffedit="${i}" title="${A('cl_edit')}">✎</span><span class="delbtn" data-staffdel="${i}" title="${A('del')}">🗑</span></div>
@@ -822,7 +841,7 @@ function tabAccess(){
   const a = S.admin || {};
   const box = 'background:#f3f6ee;border:1px solid #e0e6d6;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:14px;word-break:break-all';
   const link = (label,file,withSlug)=>{ const q=(withSlug&&S._slug)?('?hotel='+encodeURIComponent(S._slug)):''; const u=base+file+q; return `<div style="${box};display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><span style="color:#5E7A5F;font-weight:700">${label}:</span> <a href="${esc(u)}" target="_blank" style="color:#0E7F4E;font-weight:700">${esc(u)}</a></div><button class="chip" data-accopy="${esc(u)}" style="white-space:nowrap">${A('cl_copy')}</button><button class="chip" data-acqr="${esc(u)}" data-acqrl="${esc(label)}" style="white-space:nowrap">▣ QR</button></div>`; };
-  const rows = (S.staff||[]).map(s=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.name)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(RT(s.role))}</b></td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.login)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.pwd)}</b></td></tr>`).join('');
+  const rows = (S.staff||[]).map(s=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(SN(s.name))}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(RT(s.role))}</b></td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6">${esc(s.login)}</td><td style="padding:7px 8px;border-bottom:1px solid #eef0e6"><b>${esc(s.pwd)}</b></td></tr>`).join('');
   return `<h2 class="h">${A('ac_h2')}</h2><p class="sub">${A('ac_sub')}</p>
     <label class="lbl">${A('ac_links_lbl')}</label>
     ${link(A('ac_link_client'),'client.html',true)}
@@ -979,9 +998,9 @@ function renderPreview(){
   const vis = (S.services||[]).filter(s=>s&&!s.off);
   const row = s=>`<div class="pc">${th(s)}<span class="nm">${esc(s.name)}</span><span class="pr">${esc(s.price)}</span></div>`;
   const secs = USL_SECT ? [USL_SECT] : Array.from(new Set(vis.map(s=>(s.sect||'').trim())));
-  const body = secs.map(v=>{ const it=vis.filter(s=>(s.sect||'').trim()===v); if(!it.length) return ''; return (USL_SECT||secs.length<2?'':`<div class="mini" style="font-weight:800;color:#15592F;margin-top:4px">${esc(v||A('pv_section'))}</div>`)+it.map(row).join(''); }).join('') || `<div class="empty">${A('rs_empty')}</div>`;
+  const body = secs.map(v=>{ const it=vis.filter(s=>(s.sect||'').trim()===v); if(!it.length) return ''; return (USL_SECT||secs.length<2?'':`<div class="mini" style="font-weight:800;color:#15592F;margin-top:4px">${esc(SECT(v)||A('pv_section'))}</div>`)+it.map(row).join(''); }).join('') || `<div class="empty">${A('rs_empty')}</div>`;
   rt.innerHTML = `<div class="mini">${A('pv_title')}</div>
-    <div class="ph">${pbar(esc(USL_SECT||A('pv_section')))}<div class="pbd">${body}</div></div>
+    <div class="ph">${pbar(esc(SECT(USL_SECT)||A('pv_section')))}<div class="pbd">${body}</div></div>
     <div class="mini" style="color:#8a9778">${A('pv_hint')}</div>`;
 }
 
@@ -1141,7 +1160,7 @@ function wire(){
   if(!window._rtDocBound){ window._rtDocBound=true; document.addEventListener('click', ()=>{ if(RT_OPEN>=0 && tab==='route'){ RT_OPEN=-1; renderMid(); } }); }
   document.querySelectorAll('[data-rtrole]').forEach(c => c.onchange = () => { const i=+c.dataset.rtrole, rule=S.routing.rules[i]; const set=new Set(ruleRoles(rule)); if(c.checked) set.add(c.value); else set.delete(c.value); rule.roles=rolesList().filter(x=>set.has(x)).concat([...set].filter(x=>!rolesList().includes(x))); normRule(rule); save(); renderMid(); });
   document.querySelectorAll('[data-rtch]').forEach(b => b.onclick = () => { const [i,c]=b.dataset.rtch.split('|'); const rule=S.routing.rules[+i]; const set=new Set(ruleChans(rule)); if(set.has(c)) set.delete(c); else set.add(c); if(!set.size) set.add('app'); rule.channels=['app','telegram','whatsapp'].filter(x=>set.has(x)); normRule(rule); save(); renderMid(); });
-  document.querySelectorAll('[data-rttype]').forEach(el => el.oninput = () => { S.routing.rules[+el.dataset.rttype].type=el.value; save(); });
+  document.querySelectorAll('[data-rttype]').forEach(el => el.oninput = () => { S.routing.rules[+el.dataset.rttype].type=typeKey(el.value); save(); }); /* не правили — ключ остаётся */
   bind('rt_add', el => el.onclick = () => { S.routing.rules.push(normRule({type:'',roles:[rolesList()[0]||''],channels:['app']})); save(); renderMid(); const ins=document.querySelectorAll('[data-rttype]'); if(ins.length) ins[ins.length-1].focus(); });
   document.querySelectorAll('[data-rtdel]').forEach(b => b.onclick = () => { if(!confirm(A('rt_del_confirm'))) return; S.routing.rules.splice(+b.dataset.rtdel,1); save(); renderMid(); });
   bind('r_recall', el => el.onclick = () => { S.routing.receptionAll = !S.routing.receptionAll; save(); renderMid(); });
@@ -1177,6 +1196,7 @@ async function afterOwner(owner){
     const h=await DB.myHotel();
     if(h){ S=Object.assign(load(), h.config||{}); if((h.config||{}).schemaVer!==4) migrate4(S); if(S.aboutVer!==3){ S.about=JSON.parse(JSON.stringify(DEFAULT.about)); S.aboutVer=3; setTimeout(()=>{ try{ save(); }catch(e){} },0); } S._owner=owner.id; S._hotelId=h.id; S._slug=h.slug; }
     else {
+      if(!S.adminLang) S.adminLang=gateLang(); /* новый отель: язык панели = язык экрана входа/регистрации */
       const want=(localStorage.getItem('hs_want_slug')||'').trim();
       let r=null, last=null;
       if(want){ try{ r=await DB.saveHotel({slug:want,name:(S.hotel&&S.hotel.name)||'',config:cloudConfig()}); }catch(e){ last=e; } if(!r) throw (last||new Error('slug')); }
@@ -1185,20 +1205,31 @@ async function afterOwner(owner){
     }
     localStorage.setItem(KEY,JSON.stringify(S));
     try{ if(S._slug) DB.initPush(S._slug,'owner'); }catch(e){}
-  }catch(e){ console.error('[cloud] load',e); alert('Бэкенд недоступен: '+((e&&e.message)||e)); }
+  }catch(e){ console.error('[cloud] load',e); const m=String((e&&e.message)||e||''); alert(A('err_backend')+': '+(m==='owner_login_required'?A('err_owner_login'):m==='slug'?A('err_slug'):m)); }
   render();
 }
+// Язык экрана входа: выбранный ранее, иначе язык браузера (ru/en/si/ta), иначе English
+function gateLang(){ const ok=['ru','en','si','ta']; if(ok.includes(S.adminLang)) return S.adminLang; const ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+  for(const x of ls){ const p=String(x||'').toLowerCase().split(/[-_]/)[0]; if(ok.includes(p)) return p; } return 'en'; }
+// Ошибки Supabase Auth → текст экрана входа (T); неизвестные — общий текст
+function authErr(ex,T){ const c=String((ex&&ex.code)||''), m=String((ex&&ex.message)||ex||'');
+  if(c==='invalid_credentials'||/invalid login credentials/i.test(m)) return T.eCred;
+  if(c==='user_already_exists'||c==='email_exists'||/already (registered|exists)/i.test(m)) return T.eExists;
+  if(c==='email_not_confirmed'||/email not confirmed/i.test(m)) return T.eConfirm;
+  if(c==='weak_password'||/password should|weak password/i.test(m)) return T.eWeak;
+  if((ex&&ex.status)===429||/rate limit|too many|security purposes/i.test(m)) return T.eRate;
+  return T.eGen; }
 function showGate(){
   const g=document.createElement('div'); g.id='admgate';
   g.style.cssText='position:fixed;inset:0;z-index:1000;background:linear-gradient(180deg,#0F8F5A,#0A5E3C);display:flex;align-items:center;justify-content:center;padding:20px';
   const LB={ru:'RU',en:'EN',si:'SI',ta:'TA'}; // как переключатель в шапке панели
-  const TX={ru:{title:'Вход для владельца',title_r:'Регистрация владельца',sub_l:'Войдите в свой аккаунт',sub_r:'Создайте аккаунт владельца',email:'Почта',pwd:'Пароль',login:'Войти',reg:'Зарегистрироваться',toreg:'Нет аккаунта? Создать',tologin:'Уже есть аккаунт? Войти',empty:'Введите почту и пароль',mail:'Проверьте почту — подтвердите адрес, затем войдите',slug:'Адрес отеля в ссылке',slugPh:'например, ocean-breeze',slugHint:'Это постоянный адрес вашего отеля (в ссылке и QR-кодах). Потом изменить его будет нельзя — выбирайте внимательно.',slugReq:'Укажите адрес отеля',slugTaken:'Этот адрес уже занят — выберите другой'},
-    en:{title:'Owner sign in',title_r:'Owner sign up',sub_l:'Sign in to your account',sub_r:'Create an owner account',email:'Email',pwd:'Password',login:'Sign in',reg:'Register',toreg:'No account? Create one',tologin:'Have an account? Sign in',empty:'Enter email and password',mail:'Check your email to confirm, then sign in',slug:'Hotel address in the link',slugPh:'e.g. ocean-breeze',slugHint:'This is your hotel’s permanent address (in links and QR codes). It can’t be changed later — choose carefully.',slugReq:'Enter the hotel address',slugTaken:'This address is already taken — pick another'},
-    si:{title:'හිමිකරු පිවිසුම',title_r:'හිමිකරු ලියාපදිංචිය',sub_l:'ඔබගේ ගිණුමට පිවිසෙන්න',sub_r:'හිමිකරු ගිණුමක් සාදන්න',email:'විද්‍යුත් තැපෑල',pwd:'මුරපදය',login:'පිවිසෙන්න',reg:'ලියාපදිංචි වන්න',toreg:'ගිණුමක් නැද්ද? සාදන්න',tologin:'ගිණුමක් තිබේද? පිවිසෙන්න',empty:'තැපෑල සහ මුරපදය ඇතුළු කරන්න',mail:'තහවුරු කර පිවිසෙන්න — තැපෑල බලන්න',slug:'සබැඳියේ හෝටල් ලිපිනය',slugPh:'උදා. ocean-breeze',slugHint:'මෙය ඔබේ හෝටලයේ ස්ථිර ලිපිනයයි (සබැඳි සහ QR වල). පසුව එය වෙනස් කළ නොහැක — පරෙස්සමින් තෝරන්න.',slugReq:'හෝටල් ලිපිනය ඇතුළත් කරන්න',slugTaken:'මෙම ලිපිනය දැනටමත් ගෙන ඇත — වෙනත් එකක් තෝරන්න'},
-     ta:{title:"உரிமையாளர் உள்நுழைவு",title_r:"உரிமையாளர் பதிவு",sub_l:"உங்கள் கணக்கில் உள்நுழையுங்கள்",sub_r:"உரிமையாளர் கணக்கை உருவாக்குங்கள்",email:"மின்னஞ்சல்",pwd:"கடவுச்சொல்",login:"உள்நுழை",reg:"பதிவு செய்",toreg:"கணக்கு இல்லையா? உருவாக்குங்கள்",tologin:"ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையுங்கள்",empty:"மின்னஞ்சலையும் கடவுச்சொல்லையும் உள்ளிடவும்",mail:"உறுதிப்படுத்த உங்கள் மின்னஞ்சலைப் பாருங்கள், பின்னர் உள்நுழையுங்கள்",slug:"இணைப்பில் ஹோட்டலின் முகவரி",slugPh:"எ.கா. ocean-breeze",slugHint:"இது உங்கள் ஹோட்டலின் நிரந்தர முகவரி (இணைப்புகளிலும் QR குறியீடுகளிலும்). பின்னர் இதை மாற்ற முடியாது — கவனமாகத் தேர்ந்தெடுங்கள்.",slugReq:"ஹோட்டலின் முகவரியை உள்ளிடவும்",slugTaken:"இந்த முகவரி ஏற்கனவே எடுக்கப்பட்டுள்ளது — வேறொன்றைத் தேர்ந்தெடுக்கவும்"}};
+  const TX={ru:{title:'Вход для владельца',title_r:'Регистрация владельца',sub_l:'Войдите в свой аккаунт',sub_r:'Создайте аккаунт владельца',email:'Почта',pwd:'Пароль',login:'Войти',reg:'Зарегистрироваться',toreg:'Нет аккаунта? Создать',tologin:'Уже есть аккаунт? Войти',empty:'Введите почту и пароль',mail:'Проверьте почту — подтвердите адрес, затем войдите',slug:'Адрес отеля в ссылке',slugPh:'например, ocean-breeze',slugHint:'Это постоянный адрес вашего отеля (в ссылке и QR-кодах). Потом изменить его будет нельзя — выбирайте внимательно.',slugReq:'Укажите адрес отеля',slugTaken:'Этот адрес уже занят — выберите другой',eCred:'Неверная почта или пароль',eExists:'Аккаунт с этой почтой уже есть — войдите',eConfirm:'Почта не подтверждена — откройте письмо и подтвердите адрес',eWeak:'Слишком простой пароль — минимум 6 символов',eRate:'Слишком много попыток — подождите немного и повторите',eGen:'Не удалось выполнить — попробуйте ещё раз'},
+    en:{title:'Owner sign in',title_r:'Owner sign up',sub_l:'Sign in to your account',sub_r:'Create an owner account',email:'Email',pwd:'Password',login:'Sign in',reg:'Register',toreg:'No account? Create one',tologin:'Have an account? Sign in',empty:'Enter email and password',mail:'Check your email to confirm, then sign in',slug:'Hotel address in the link',slugPh:'e.g. ocean-breeze',slugHint:'This is your hotel’s permanent address (in links and QR codes). It can’t be changed later — choose carefully.',slugReq:'Enter the hotel address',slugTaken:'This address is already taken — pick another',eCred:'Wrong email or password',eExists:'An account with this email already exists — sign in',eConfirm:'Email not confirmed — open the email and confirm your address',eWeak:'Password is too weak — at least 6 characters',eRate:'Too many attempts — wait a little and try again',eGen:'Something went wrong — please try again'},
+    si:{title:'හිමිකරු පිවිසුම',title_r:'හිමිකරු ලියාපදිංචිය',sub_l:'ඔබගේ ගිණුමට පිවිසෙන්න',sub_r:'හිමිකරු ගිණුමක් සාදන්න',email:'විද්‍යුත් තැපෑල',pwd:'මුරපදය',login:'පිවිසෙන්න',reg:'ලියාපදිංචි වන්න',toreg:'ගිණුමක් නැද්ද? සාදන්න',tologin:'ගිණුමක් තිබේද? පිවිසෙන්න',empty:'තැපෑල සහ මුරපදය ඇතුළු කරන්න',mail:'තහවුරු කර පිවිසෙන්න — තැපෑල බලන්න',slug:'සබැඳියේ හෝටල් ලිපිනය',slugPh:'උදා. ocean-breeze',slugHint:'මෙය ඔබේ හෝටලයේ ස්ථිර ලිපිනයයි (සබැඳි සහ QR වල). පසුව එය වෙනස් කළ නොහැක — පරෙස්සමින් තෝරන්න.',slugReq:'හෝටල් ලිපිනය ඇතුළත් කරන්න',slugTaken:'මෙම ලිපිනය දැනටමත් ගෙන ඇත — වෙනත් එකක් තෝරන්න',eCred:'විද්‍යුත් තැපෑල හෝ මුරපදය වැරදියි',eExists:'මෙම තැපෑලෙන් ගිණුමක් දැනටමත් ඇත — පිවිසෙන්න',eConfirm:'තැපෑල තහවුරු කර නැත — ලිපිය විවෘත කර ලිපිනය තහවුරු කරන්න',eWeak:'මුරපදය දුර්වලයි — අවම වශයෙන් අක්ෂර 6ක්',eRate:'උත්සාහයන් වැඩියි — මඳක් රැඳී නැවත උත්සාහ කරන්න',eGen:'අසාර්ථක විය — නැවත උත්සාහ කරන්න'},
+     ta:{title:"உரிமையாளர் உள்நுழைவு",title_r:"உரிமையாளர் பதிவு",sub_l:"உங்கள் கணக்கில் உள்நுழையுங்கள்",sub_r:"உரிமையாளர் கணக்கை உருவாக்குங்கள்",email:"மின்னஞ்சல்",pwd:"கடவுச்சொல்",login:"உள்நுழை",reg:"பதிவு செய்",toreg:"கணக்கு இல்லையா? உருவாக்குங்கள்",tologin:"ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையுங்கள்",empty:"மின்னஞ்சலையும் கடவுச்சொல்லையும் உள்ளிடவும்",mail:"உறுதிப்படுத்த உங்கள் மின்னஞ்சலைப் பாருங்கள், பின்னர் உள்நுழையுங்கள்",slug:"இணைப்பில் ஹோட்டலின் முகவரி",slugPh:"எ.கா. ocean-breeze",slugHint:"இது உங்கள் ஹோட்டலின் நிரந்தர முகவரி (இணைப்புகளிலும் QR குறியீடுகளிலும்). பின்னர் இதை மாற்ற முடியாது — கவனமாகத் தேர்ந்தெடுங்கள்.",slugReq:"ஹோட்டலின் முகவரியை உள்ளிடவும்",slugTaken:"இந்த முகவரி ஏற்கனவே எடுக்கப்பட்டுள்ளது — வேறொன்றைத் தேர்ந்தெடுக்கவும்",eCred:"மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு",eExists:"இந்த மின்னஞ்சலுடன் ஏற்கனவே கணக்கு உள்ளது — உள்நுழையுங்கள்",eConfirm:"மின்னஞ்சல் உறுதிப்படுத்தப்படவில்லை — மின்னஞ்சலைத் திறந்து முகவரியை உறுதிப்படுத்துங்கள்",eWeak:"கடவுச்சொல் மிகவும் எளிமையானது — குறைந்தது 6 எழுத்துகள்",eRate:"அதிகமான முயற்சிகள் — சிறிது நேரம் காத்திருந்து மீண்டும் முயலுங்கள்",eGen:"செயல்படுத்த முடியவில்லை — மீண்டும் முயலுங்கள்"}};
   let mode='login';
   const paint=()=>{
-    const cur=S.adminLang||'ru'; const T=TX[cur]||TX.ru;
+    const cur=gateLang(); const T=TX[cur]||TX.en;
     g.innerHTML='<div style="position:absolute;top:14px;right:16px;display:flex;gap:6px">'
       +['ru','en','si','ta'].map(c=>'<button id="g_'+c+'" style="cursor:pointer;border:0;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12px;background:'+(cur===c?'#fff':'rgba(255,255,255,.18)')+';color:'+(cur===c?'#0A5E3C':'#fff')+'">'+LB[c]+'</button>').join('')+'</div>'
       +'<div style="background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:360px;box-shadow:0 14px 50px rgba(0,0,0,.35)">'
@@ -1224,11 +1255,12 @@ function showGate(){
           if(!rawSlug){ seterr(T.slugReq); btn.disabled=false; return; }
           try{ const exists=await DB.getHotelPublic(slug); if(exists){ seterr(T.slugTaken); btn.disabled=false; return; } }catch(ignore){}
           localStorage.setItem('hs_want_slug',slug);
+          S.adminLang=cur; localStorage.setItem(KEY,JSON.stringify(S)); /* язык экрана регистрации → язык панели нового отеля */
           const d=await DB.registerOwner(email,pw); if(!d.session){ seterr(T.mail); btn.disabled=false; return; }
         }
         else { await DB.loginOwner(email,pw); }
         const owner=await DB.currentOwner(); g.remove(); await afterOwner(owner);
-      }catch(ex){ seterr((ex&&ex.message)||String(ex)); btn.disabled=false; }
+      }catch(ex){ console.warn('[auth]',ex); seterr(authErr(ex,T)); btn.disabled=false; }
     };
     g.querySelector('#g_btn').onclick=go;
     g.querySelector('#g_pwd').onkeydown=e=>{ if(e.key==='Enter') go(); };
