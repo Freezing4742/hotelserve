@@ -20,6 +20,7 @@ body{margin:0;font-family:Manrope,'Noto Sans Sinhala','Noto Sans Tamil',system-u
 .ab{position:relative;overflow:hidden;background:linear-gradient(135deg,#15592F,#1C6B3A);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:11px}
 .ab small{opacity:.9;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;display:block}
 .ab b{font-size:17px;font-weight:800}
+.ab[aria-busy]>:not(.plm){visibility:hidden}.skt{font-style:normal}.ab[aria-busy] .skt::before{content:attr(data-t)}
 .plm{position:absolute;right:-14px;top:-18px;width:86px;color:#fff;opacity:.15;transform:rotate(20deg);pointer-events:none;z-index:0}
 .logout{position:relative;z-index:1;background:rgba(255,255,255,.18);border:0;color:#fff;font-family:inherit;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;cursor:pointer}
 .rolebar{padding:9px 16px 0;font-size:12.5px;color:#5E7A5F;font-weight:600}
@@ -419,7 +420,7 @@ window.addEventListener('storage', render);
 /* публичный конфиг отеля (названия позиций и их переводы, язык панели, маршрутизация) — при каждом открытии и раз в минуту,
    а не только при входе: «Персонал →» из кабинета входит без экрана входа, снимок мог устареть или отсутствовать.
    Адрес отеля — из ?hotel=, иначе запомненный с прошлого открытия */
-async function loadPub(){ const s=sstate(); const us=window.DB&&DB.slugFromUrl&&DB.slugFromUrl(); const slug=us||s.slug; if(!slug||!window.DB||!DB.getHotelPublic) return; try{ const h=await DB.getHotelPublic(slug); if(h&&h.config){ if(us&&s.slug!==us){ const s2=sstate(); s2.slug=us; ssave(s2); } const raw=JSON.stringify(h.config); if(raw!==localStorage.getItem(CFG)){ localStorage.setItem(CFG,raw); _nIdx=null; if(HEADWAIT){ if(window.__pubLang) window.__pubLang(); return; } LANG=pickLang(); render(); } } }catch(e){} }
+async function loadPub(){ try{ const s=sstate(); const us=window.DB&&DB.slugFromUrl&&DB.slugFromUrl(); const slug=us||s.slug; if(!slug||!window.DB||!DB.getHotelPublic) return; const h=await DB.getHotelPublic(slug); if(h&&h.config){ if(us&&s.slug!==us){ const s2=sstate(); s2.slug=us; ssave(s2); } const raw=JSON.stringify(h.config); if(raw!==localStorage.getItem(CFG)){ localStorage.setItem(CFG,raw); _nIdx=null; if(HEADWAIT) return; LANG=pickLang(); render(); } } }catch(e){} finally{ if(HEADWAIT&&window.__pubEnd) window.__pubEnd(); } } /* при ожидании языка панели — итог (конфиг/пусто/ошибка) сообщаем ожиданию */
 /* уведомления: разрешение спрашиваем только по жесту — в «Войти» (выше) или, если сессия восстановлена, по первому нажатию на доске; уже разрешено — сразу */
 function pushAskNow(){ try{ if(!window.Notification) return Promise.resolve('unsupported'); if(Notification.permission!=='default') return Promise.resolve(Notification.permission); return Promise.resolve(Notification.requestPermission()); }catch(e){ return Promise.resolve('error'); } }
 function pushRestored(s0){ const slug=(window.DB&&DB.slugFromUrl&&DB.slugFromUrl())||s0.slug, role=(s0.srv&&s0.srv.role)||'staff'; if(!slug||slug==='demo'||!window.DB||!window.Notification) return; /* в демо — нет */
@@ -436,16 +437,25 @@ function pushBtnTap(){ const c=pushCtx(); let p; try{ p=Notification.requestPerm
   Promise.resolve(p).then(pm=>{ pm=pm||Notification.permission;
     if(pm==='granted'){ DB.initPush(c.slug,c.role); pushBtnHide(); }
     else if(pm==='denied') toast(L('notifBlocked')); }).catch(()=>{}); }
-(function(){ applyLang(); const s0=sstate();
-  /* новое устройство (нет своего выбора, ?lang= и сохранённого конфига): до ответа шапки отеля — пустая заготовка шапки без текста,
-     первый показ — после get_hotel_head или публичного конфига с языком панели; язык браузера — только если шапка ответила ошибкой или молчит 6 с */
+/* заготовка шапки на время ожидания языка панели: та же разметка, что у настоящей (лист, заголовок в 2 строки, языки, «Выход», «🔔»), — та же высота, без скачка;
+   надписи только в CSS ::before и невидимы: textContent пуст, языка браузера не видно */
+function headSkel(srv){ const g=t=>`<i class="skt" data-t="${esc(t)}"></i>`;
+  const lg='<span class="lg">'+['RU','EN','සිං','தமிழ்'].map(t=>`<b>${g(t)}</b>`).join('')+'</span>';
+  let tail=''; if(srv){ tail=`<button class="logout" type="button" tabindex="-1">${g(L('logout'))}</button>`; if(pushBtn()) tail+=`<button class="nbp" type="button" tabindex="-1">${g(L('notifOn'))}</button>`; }
+  return `<div class="ab" aria-busy="true">${leaf}<div class="abt"><small>${g('HotelService')}</small><b>${g('HotelService')}</b></div>${lg}${tail}</div>`; }
+(function(){ const s0=sstate();
+  /* новое устройство (нет своего выбора, ?lang= и сохранённого конфига): до языка панели — заготовка шапки без текста, заголовок вкладки нейтральный «HotelService», <html lang> не трогаем;
+     первый показ — после get_hotel_head или публичного конфига с языком панели; язык браузера — только если ни шапка, ни конфиг не дали язык панели:
+     оба закончились (ошибка/без языка) или прошло 6 с. Ошибка шапки (сеть или ответ 4xx/5xx) сама по себе не повод — ждём конфиг до того же срока */
   let shown=false; const show=()=>{ if(shown) return; shown=true; if(s0.srv){ _srv=s0.srv; startPoll(); refresh(); try{ pushRestored(s0); }catch(e){} } else { render(); } };
   const waitHead=HEADWAIT&&!savedLang()&&!URL_LANG&&!LNG.includes(cfg().adminLang);
+  if(waitHead) document.title='HotelService'; else applyLang();
+  let headErr=false, pubEnd=false;
   const headDone=()=>{ HEADWAIT=false; LANG=pickLang(); if(shown) render(); else show(); };
-  if(window.__HEADP) window.__HEADP.p.then(h=>{ if(h&&h.name) HEADN=String(h.name).trim(); if(h&&LNG.includes(h.adminLang)) HEADLANG=h.adminLang; headDone(); }).catch(()=>{ if(HEADWAIT) headDone(); });
-  window.__pubLang=()=>{ if(!HEADWAIT) return; if(LNG.includes(cfg().adminLang)) headDone(); else if(shown){ LANG=pickLang(); render(); } }; /* конфиг пришёл раньше шапки: язык панели уже известен */
+  if(window.__HEADP) window.__HEADP.p.then(h=>{ if(h&&h.name) HEADN=String(h.name).trim(); if(h&&LNG.includes(h.adminLang)) HEADLANG=h.adminLang; headDone(); }).catch(()=>{ headErr=true; if(HEADWAIT&&pubEnd) headDone(); });
+  window.__pubEnd=()=>{ pubEnd=true; if(!HEADWAIT) return; if(LNG.includes(cfg().adminLang)||headErr) headDone(); else if(shown){ LANG=pickLang(); render(); } }; /* конфиг закончился раньше шапки: язык панели известен — показ; шапка уже с ошибкой — больше ждать нечего */
   setTimeout(()=>{ if(HEADWAIT) headDone(); },6000);
-  if(!waitHead) show(); else if(!ph.innerHTML) ph.innerHTML='<div class="ab" aria-busy="true"><div style="flex:1;min-width:0"><small>&nbsp;</small><b>&nbsp;</b></div></div>';
+  if(!waitHead) show(); else if(!ph.innerHTML) ph.innerHTML=headSkel(!!s0.srv);
   loadPub(); })();
 </script>
 </body>
