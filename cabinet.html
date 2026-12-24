@@ -1047,7 +1047,7 @@ function renderPreview(){
 // Фото владельца: при входе в облако — ужатие в браузере до двух размеров (превью ~400px и ~1280px, WebP/JPEG) и загрузка в Storage,
 // в конфиг — только адреса {src,big,w,h,c}. Без облака или при сбое загрузки — как раньше, base64 (перенесётся при следующем сохранении).
 function loadPhoto(file, maxW, done){ if(!file) return;
-  if(window.DB&&DB.savePhoto&&S._owner&&S._slug){ DB.savePhoto(S._slug,file).then(done).catch(e=>{ console.warn('[photo] upload',e); loadPhotoData(file,maxW,done); }); return; }
+  if(window.DB&&DB.savePhoto&&S._owner&&S._slug&&!isDemoCab()){ DB.savePhoto(S._slug,file).then(done).catch(e=>{ console.warn('[photo] upload',e); loadPhotoData(file,maxW,done); }); return; }
   loadPhotoData(file,maxW,done); }
 function loadPhotoData(file, maxW, done){ if(!file) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); const sc=Math.min(1, maxW/img.width); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); try{ done(cv.toDataURL('image/jpeg',0.82)); }catch(err){ alert(A('photo_fail')); } }; img.src=r.result; }; r.readAsDataURL(file); }
 function wire(){
@@ -1239,7 +1239,7 @@ async function afterOwner(owner){
       S._hotelId=r.id; S._slug=r.slug; localStorage.removeItem('hs_want_slug');
     }
     localStorage.setItem(KEY,JSON.stringify(S));
-    try{ if(S._slug) DB.initPush(S._slug,'owner'); }catch(e){}
+    try{ if(S._slug&&!isDemoCab()) DB.initPush(S._slug,'owner'); }catch(e){} /* демо: устройство посетителя не записывать в уведомления владельца демо */
   }catch(e){ console.error('[cloud] load',e); alert(cloudErr(e)); }
   render();
 }
