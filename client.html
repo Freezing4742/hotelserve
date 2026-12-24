@@ -223,7 +223,7 @@ const T={
   gm:'Good morning',gd:'Good afternoon',ge:'Good evening',roomN:'Room',photoHint:'The hotel photo is added by the admin',
   services:'Services',secOtel:'Hotel services',secRest:'Restaurant',secBf:'Breakfast & dinner',secExt:'External services',
   wallet:'Your balance',noDebt:'No balance due',cash:'cash, cleared by the administrator',paid:'I paid',close:'Close',
-  myReq:'My requests',hotelServices:'Hotel services',free:'Free',
+  myReq:'My requests',hotelServices:'Hotel services',free:'Free',freeIn:'free',
   stNew:'sent · awaiting response',stAcc:'accepted · ',stDone:'done ✓',order:'Order',cancel:'Cancel',more:'Details',
   restHead:'Restaurant · 08:00–22:00 · room delivery 300 LKR',bfHint:'Choose a breakfast — served to your room or in the restaurant.',chooseTime:'Serving time',notNeeded:'Breakfast not needed',
   extHead:'External services',extDesc:'External services from trusted providers. Pick a card — the request goes to the provider, who will contact you.',extOther:'Other — custom request',aboutTitle:'About',abLicense:'License',abDev:'Developer / contact',abTerms:'Terms of use',extWhat:'What you need (e.g. airport transfer)',extPhone:'Your phone, +94 ...',extContact:'How to reach you',justCall:'Just a call',extSend:'Send to provider',
@@ -387,8 +387,8 @@ function getExt(){
 function getList(s){ if(s==='rest')return getRest(); if(s==='bf')return getBf(); if(s==='ext')return getExt(); return getOtel(); }
 const ORDERCAT={otel:'отель',rest:'ресторан',bf:'завтрак',ext:'сторонние'};
 /* цена — общий формат (HS_PRICE в db.js): число — в локали гостя + LKR (в <bdi>), 0/пусто — «бесплатно», «по запросу»/«/ день» — на языке гостя */
-/* inPhrase — цена внутри фразы («доставка в номер бесплатно»): «бесплатно» со строчной (языки с регистром; ar/zh/ja/si/ta — как есть) */
-function priceLabel(p,inPhrase){ const l=curLang(); const fr=(inPhrase&&!['ar','zh','ja','si','ta'].includes(l))?L('free').toLocaleLowerCase(l):L('free');
+/* inPhrase — цена внутри фразы («доставка в номер бесплатно»): отдельный ключ freeIn — строчная и согласование по роду (fr «livraison … gratuite») */
+function priceLabel(p,inPhrase){ const fr=inPhrase?L('freeIn'):L('free');
   return HS_PRICE.price(p,{loc:locOf(),free:fr,freeHtml:'<span class="free">'+esc(fr)+'</span>',onReq:L('onReq'),perDay:L('perDay'),html:true}); }
 function money(n){ return HS_PRICE.money(n,locOf(),true); }
 
@@ -433,6 +433,7 @@ function render(){ const _l=curLang(); if(langPending(_l)){ ensureLang(_l).then(
   else if(view==='howto') html=vHowto();
   else if(view==='orders') html=vOrders();
   else if(view==='login') html=vLogin();
+  else if((view==='detail'||view==='cat')&&cfgPending()) html=vPending();
   else if(view==='detail') html=vDetail();
   else if(view==='cat') html=vCat();
   else { html=vHome(); home=true; }
@@ -600,7 +601,7 @@ const TILES=[
 ];
 function heroHeader(d){
   const photo=(cfg().hotel&&cfg().hotel.photo)||'';
-  const cover = phSrc(photo) ? phImg(photo,{hi:true}) : `<div class="coverph"><svg viewBox="0 0 92 132"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg><span>${L('photoHint')}</span></div>`;
+  const cover = phSrc(photo) ? phImg(photo,{hi:true}) : `<div class="coverph"><svg viewBox="0 0 92 132"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg>${cfgPending()?'':`<span>${L('photoHint')}</span>`}</div>`;
   return `<div class="topbar">
     <svg class="tbleaf" viewBox="0 0 92 132"><path d="M46 2C18 34 14 92 46 130 78 92 74 34 46 2Z" fill="currentColor"/></svg>
     <div class="tbname">${escH(hotelName())}</div>
@@ -612,7 +613,12 @@ function tilesGrid(){
   const gp=(cfg().groupPhotos)||{};
   return `<div class="tiles">`+TILES.map((t,i)=>{ const ph=phSrc(gp[t[0]])?gp[t[0]]:''; return `<button class="tile${ph?' tphoto':''}" data-sec="${t[0]}">${ph?phImg(ph,{cls:'tbg',hi:i<2}):''}<span class="tic">${ic(t[1])}</span><span class="tn">${L('sec'+cap(t[0]))}</span></button>`; }).join('')+`</div>`;
 }
+/* конфиг отеля ещё не пришёл (нет снимка, supabase-js или сеть подводят): встроенный каталог/цены/историю гостю не показываем —
+   шапка-заготовка и строка «нет связи, повтор» (только при настоящем сбое), пока конфиг не загрузится */
+function cfgPending(){ return !CFG_READY&&!!urlSlug(); }
+function vPending(){ const fail=(!window.DB&&window.__sbErr)?'tNoApp':(_cfgTry>0?'tNoNet':''); return heroHeader(0)+`<div class="bd">${fail?`<div class="mut" style="text-align:center;padding:14px">${L(fail)}</div>`:''}</div>`; }
 function vHome(){
+  if(cfgPending()) return vPending();
   const d=debt();
   return heroHeader(d)+`<div class="bd">
     ${myOrdersBtn()}

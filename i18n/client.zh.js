@@ -94,7 +94,7 @@ HS_I18N('zh',{
   "close":"关闭",
   "myReq":"我的请求",
   "hotelServices":"酒店服务",
-  "free":"免费",
+  "free":"免费","freeIn":"免费",
   "stNew":"已发送 · 等待回应",
   "stAcc":"已接受 · ",
   "stDone":"已完成 ✓",

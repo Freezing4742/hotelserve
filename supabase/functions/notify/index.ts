@@ -87,6 +87,11 @@ function routedChannels(p: Record<string, unknown>, routing: { rules?: Rule[] } 
 function receptionSeesAll(role: string, routing: { receptionAll?: boolean } | undefined): boolean {
   return role === "Ресепшн" && (!routing || routing.receptionAll !== false);
 }
+// Каналы Ресепшн, добавленного через receptionAll: из правила, где указана роль «Ресепшн»; такого нет — из правила категории
+function receptionChannels(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): string[] | null {
+  const x = ruleForRole("Ресепшн", routing && routing.rules) || routedRule(p, routing);
+  return (x && x.channels && x.channels.length) ? x.channels : null; // старое правило — все каналы
+}
 // Владелец (кабинет) и админ получают push по любому заказу
 function isBoss(role: string): boolean { return role === "owner" || role === "Админ" || /^admin/i.test(String(role || "")); }
 // Куда маршрутизируется заказ (зеркало staff.html routedRole): первая роль правила по смыслу.
@@ -196,7 +201,8 @@ Deno.serve(async (req) => {
       const saRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT");
       const fRoles = routedRoles(p, hotel.config?.routing), fChs = routedChannels(p, hotel.config?.routing);
       const appOn = !fChs || fChs.includes("app");
-      const staff = tokens.filter((t) => t.role !== "guest" && (isBoss(t.role) || receptionSeesAll(String(t.role), hotel.config?.routing) || (appOn && fRoles.includes(String(t.role)))));
+      const rChs = receptionChannels(p, hotel.config?.routing), recApp = !rChs || rChs.includes("app");
+      const staff = tokens.filter((t) => t.role !== "guest" && (isBoss(t.role) || (appOn && fRoles.includes(String(t.role))) || (recApp && receptionSeesAll(String(t.role), hotel.config?.routing))));
       if (saRaw && staff.length) {
         const sa = JSON.parse(saRaw);
         const at = await googleAccessToken(sa);
@@ -287,7 +293,8 @@ Deno.serve(async (req) => {
       const chs = routedChannels(p, hotel.config?.routing);
       const staffCfg = (hotel.config?.staff || []) as { role?: string; name?: string; tg?: string; tgOn?: boolean }[];
       const tgOn = !chs || chs.includes("telegram");
-      const targets = staffCfg.filter((s) => s.tg && s.tgOn && (receptionSeesAll(String(s.role), hotel.config?.routing) || (tgOn && roles.includes(String(s.role)))));
+      const rChs = receptionChannels(p, hotel.config?.routing), recTg = !rChs || rChs.includes("telegram");
+      const targets = staffCfg.filter((s) => s.tg && s.tgOn && ((tgOn && roles.includes(String(s.role))) || (recTg && receptionSeesAll(String(s.role), hotel.config?.routing))));
       if (bot && targets.length) {
         const detail = `🔔 ${title}\n${text}`; // комната уже в text
         const sres: Record<string, unknown> = {};

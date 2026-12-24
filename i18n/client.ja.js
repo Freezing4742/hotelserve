@@ -94,7 +94,7 @@ HS_I18N('ja',{
   "close":"閉じる",
   "myReq":"リクエスト",
   "hotelServices":"ホテルサービス",
-  "free":"無料",
+  "free":"無料","freeIn":"無料",
   "stNew":"送信済み · 応答待ち",
   "stAcc":"受付 · ",
   "stDone":"完了 ✓",

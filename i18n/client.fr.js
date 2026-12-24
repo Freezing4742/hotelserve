@@ -94,7 +94,7 @@ HS_I18N('fr',{
   "close":"Fermer",
   "myReq":"Mes demandes",
   "hotelServices":"Services de l’hôtel",
-  "free":"Gratuit",
+  "free":"Gratuit","freeIn":"gratuite",
   "stNew":"envoyé · en attente de réponse",
   "stAcc":"accepté · ",
   "stDone":"effectué ✓",
