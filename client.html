@@ -285,16 +285,16 @@ const T={
 };
 // Тексты стартового экрана выбора языка и подписи «Завтрак»/«Ужин» — на всех 10 языках гостя
 const T_EXTRA={
- ru:{onReq:"по запросу",perDay:"день",hotelFb:"Отель",chooseLang:'Выберите язык',phoneLang:'Язык вашего телефона:',moreLangs:'Ещё {n}',bfOnly:'Завтрак',dnOnly:'Ужин',tOrdErr:'Не удалось отправить. Проверьте интернет и попробуйте ещё раз'},
- en:{onReq:"on request",perDay:"day",hotelFb:"Hotel",chooseLang:'Choose your language',phoneLang:'Your phone language:',moreLangs:'{n} more languages',bfOnly:'Breakfast',dnOnly:'Dinner',tOrdErr:'Could not send. Check your connection and try again'},
- si:{onReq:"ඉල්ලීම මත",perDay:"දිනය",hotelFb:"හෝටලය",chooseLang:'භාෂාව තෝරන්න',phoneLang:'ඔබේ දුරකථනයේ භාෂාව:',moreLangs:'තවත් භාෂා {n}ක්',bfOnly:'උදේ ආහාරය',dnOnly:'රාත්‍රී ආහාරය',tOrdErr:'යැවීමට නොහැකි විය. අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න'},
- es:{onReq:"a consultar",perDay:"día",hotelFb:"Hotel",chooseLang:'Elija su idioma',phoneLang:'Idioma de su teléfono:',moreLangs:'{n} idiomas más',bfOnly:'Desayuno',dnOnly:'Cena',tOrdErr:'No se pudo enviar. Compruebe la conexión e inténtelo de nuevo'},
- fr:{onReq:"sur demande",perDay:"jour",hotelFb:"Hôtel",chooseLang:'Choisissez votre langue',phoneLang:'Langue de votre téléphone :',moreLangs:'{n} langues de plus',bfOnly:'Petit-déjeuner',dnOnly:'Dîner',tOrdErr:'Échec de l’envoi. Vérifiez la connexion et réessayez'},
- de:{onReq:"auf Anfrage",perDay:"Tag",hotelFb:"Hotel",chooseLang:'Sprache wählen',phoneLang:'Sprache Ihres Telefons:',moreLangs:'{n} weitere Sprachen',bfOnly:'Frühstück',dnOnly:'Abendessen',tOrdErr:'Senden fehlgeschlagen. Verbindung prüfen und erneut versuchen'},
- ar:{onReq:"حسب الطلب",perDay:"يوم",hotelFb:"الفندق",chooseLang:'اختر لغتك',phoneLang:'لغة هاتفك:',moreLangs:'{n} لغات أخرى',bfOnly:'الفطور',dnOnly:'العشاء',tOrdErr:'تعذّر الإرسال. تحقّق من الاتصال وحاول مرة أخرى'},
- zh:{onReq:"按需报价",perDay:"天",hotelFb:"酒店",chooseLang:'选择语言',phoneLang:'您手机的语言：',moreLangs:'另外 {n} 种语言',bfOnly:'早餐',dnOnly:'晚餐',tOrdErr:'发送失败。请检查网络后重试'},
- ja:{onReq:"要相談",perDay:"日",hotelFb:"ホテル",chooseLang:'言語を選択',phoneLang:'お使いの端末の言語：',moreLangs:'他の {n} 言語',bfOnly:'朝食',dnOnly:'夕食',tOrdErr:'送信できませんでした。接続を確認して、もう一度お試しください'},
- ta:{onReq:"கோரிக்கையின் பேரில்",perDay:"நாள்",hotelFb:"ஹோட்டல்",chooseLang:"உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",phoneLang:"உங்கள் தொலைபேசியின் மொழி:",moreLangs:"மேலும் {n} மொழிகள்",bfOnly:"காலை உணவு",dnOnly:"இரவு உணவு",tOrdErr:"அனுப்ப முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்"}
+ ru:{tDnOk:'Ужин подтверждён',tCancErr:'Не удалось отменить. Проверьте интернет и попробуйте ещё раз',moreLang1:'Ещё 1 язык',onReq:"по запросу",perDay:"день",hotelFb:"Отель",chooseLang:'Выберите язык',phoneLang:'Язык вашего телефона:',moreLangs:'Ещё {n}',bfOnly:'Завтрак',dnOnly:'Ужин',tOrdErr:'Не удалось отправить. Проверьте интернет и попробуйте ещё раз'},
+ en:{tDnOk:'Dinner confirmed',tCancErr:'Could not cancel. Check your connection and try again',moreLang1:'1 more language',onReq:"on request",perDay:"day",hotelFb:"Hotel",chooseLang:'Choose your language',phoneLang:'Your phone language:',moreLangs:'{n} more languages',bfOnly:'Breakfast',dnOnly:'Dinner',tOrdErr:'Could not send. Check your connection and try again'},
+ si:{tDnOk:'රාත්‍රී ආහාරය තහවුරු කළා',tCancErr:'අවලංගු කිරීමට නොහැකි විය. අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න',moreLang1:'තවත් එක් භාෂාවක්',onReq:"ඉල්ලීම මත",perDay:"දිනය",hotelFb:"හෝටලය",chooseLang:'භාෂාව තෝරන්න',phoneLang:'ඔබේ දුරකථනයේ භාෂාව:',moreLangs:'තවත් භාෂා {n}ක්',bfOnly:'උදේ ආහාරය',dnOnly:'රාත්‍රී ආහාරය',tOrdErr:'යැවීමට නොහැකි විය. අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න'},
+ es:{tDnOk:'Cena confirmada',tCancErr:'No se pudo cancelar. Compruebe la conexión e inténtelo de nuevo',moreLang1:'1 idioma más',onReq:"a consultar",perDay:"día",hotelFb:"Hotel",chooseLang:'Elija su idioma',phoneLang:'Idioma de su teléfono:',moreLangs:'{n} idiomas más',bfOnly:'Desayuno',dnOnly:'Cena',tOrdErr:'No se pudo enviar. Compruebe la conexión e inténtelo de nuevo'},
+ fr:{tDnOk:'Dîner confirmé',tCancErr:'Échec de l’annulation. Vérifiez la connexion et réessayez',moreLang1:'1 langue de plus',onReq:"sur demande",perDay:"jour",hotelFb:"Hôtel",chooseLang:'Choisissez votre langue',phoneLang:'Langue de votre téléphone :',moreLangs:'{n} langues de plus',bfOnly:'Petit-déjeuner',dnOnly:'Dîner',tOrdErr:'Échec de l’envoi. Vérifiez la connexion et réessayez'},
+ de:{tDnOk:'Abendessen bestätigt',tCancErr:'Stornieren fehlgeschlagen. Verbindung prüfen und erneut versuchen',moreLang1:'1 weitere Sprache',onReq:"auf Anfrage",perDay:"Tag",hotelFb:"Hotel",chooseLang:'Sprache wählen',phoneLang:'Sprache Ihres Telefons:',moreLangs:'{n} weitere Sprachen',bfOnly:'Frühstück',dnOnly:'Abendessen',tOrdErr:'Senden fehlgeschlagen. Verbindung prüfen und erneut versuchen'},
+ ar:{tDnOk:'تم تأكيد العشاء',tCancErr:'تعذّر الإلغاء. تحقّق من الاتصال وحاول مرة أخرى',moreLang1:'لغة أخرى واحدة',onReq:"حسب الطلب",perDay:"يوم",hotelFb:"الفندق",chooseLang:'اختر لغتك',phoneLang:'لغة هاتفك:',moreLangs:'{n} لغات أخرى',bfOnly:'الفطور',dnOnly:'العشاء',tOrdErr:'تعذّر الإرسال. تحقّق من الاتصال وحاول مرة أخرى'},
+ zh:{tDnOk:'晚餐已确认',tCancErr:'取消失败。请检查网络后重试',moreLang1:'另外 1 种语言',onReq:"按需报价",perDay:"天",hotelFb:"酒店",chooseLang:'选择语言',phoneLang:'您手机的语言：',moreLangs:'另外 {n} 种语言',bfOnly:'早餐',dnOnly:'晚餐',tOrdErr:'发送失败。请检查网络后重试'},
+ ja:{tDnOk:'夕食を確定しました',tCancErr:'キャンセルできませんでした。接続を確認して、もう一度お試しください',moreLang1:'他の 1 言語',onReq:"要相談",perDay:"日",hotelFb:"ホテル",chooseLang:'言語を選択',phoneLang:'お使いの端末の言語：',moreLangs:'他の {n} 言語',bfOnly:'朝食',dnOnly:'夕食',tOrdErr:'送信できませんでした。接続を確認して、もう一度お試しください'},
+ ta:{tDnOk:"இரவு உணவு உறுதிப்படுத்தப்பட்டது",tCancErr:"ரத்து செய்ய முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்",moreLang1:"மேலும் 1 மொழி",onReq:"கோரிக்கையின் பேரில்",perDay:"நாள்",hotelFb:"ஹோட்டல்",chooseLang:"உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",phoneLang:"உங்கள் தொலைபேசியின் மொழி:",moreLangs:"மேலும் {n} மொழிகள்",bfOnly:"காலை உணவு",dnOnly:"இரவு உணவு",tOrdErr:"அனுப்ப முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்"}
 };
 Object.keys(T_EXTRA).forEach(l=>{ if(T[l]) Object.assign(T[l],T_EXTRA[l]); });
 const ALL_LANGS=['si','ta','es','fr','ru','en','de','ar','zh','ja'];
@@ -313,7 +313,7 @@ function L(k){ const d=T[curLang()]||T.en; return (d&&d[k]!==undefined)?d[k]:(T.
 function setLang(l){ const c=cstate(); c.lang=l; csave(c); }
 function moreLangsLabel(n){
   if(curLang()==='ru'){ const m10=n%10, m100=n%100; const w=(m10===1&&m100!==11)?'язык':(m10>=2&&m10<=4&&(m100<12||m100>14))?'языка':'языков'; return 'Ещё '+n+' '+w; }
-  return L('moreLangs').replace('{n}',n);
+  return n===1?L('moreLang1'):L('moreLangs').replace('{n}',n);
 }
 // Текст элемента каталога на языке гостя: tr[lang][field], иначе основной (hotel.lang)
 function trf(x,f){ if(!x) return ''; const t=(x.tr&&x.tr[curLang()])||{}; return (t[f]!=null&&String(t[f]).trim()!=='')?t[f]:(seedT(x[f])||x[f]||''); }
@@ -565,7 +565,10 @@ async function loadMyOrders(){ const tk=cstate().gtoken; if(!tk||!window.DB||!DB
 function debt(){ return myOrders().filter(o=>o.status==='done').reduce((n,o)=>n+num(o.price),0); }
 function paidSum(){ return myOrders().filter(o=>o.status==='paid').reduce((n,o)=>n+num(o.price),0); }
 function isActive(o){ return o.status==='new'||o.status==='accepted'; }
-function locOf(){ const l=curLang(); return l==='si'?'si-LK':l==='ta'?'ta-LK':l; }
+/* локаль дат/чисел: если в движке нет данных языка (часто si/ta) — en-GB, а не язык системы */
+const _locC={};
+function locOf(){ const l=curLang(); if(_locC[l]) return _locC[l]; const c=l==='si'?['si-LK']:l==='ta'?['ta-LK','ta']:[l]; let r='en-GB';
+  for(const x of c){ try{ if(Intl.DateTimeFormat.supportedLocalesOf([x]).length){ r=x; break; } }catch(e){} } return (_locC[l]=r); }
 function hhmm(ts){ try{ return new Date(ts).toLocaleTimeString(locOf(),{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
 function dayLabel(ts){ const d=new Date(ts), t=new Date(); const k=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate(); const y=new Date(t.getTime()-864e5);
   if(k(d)===k(t)) return L('dToday'); if(k(d)===k(y)) return L('dYest'); try{ return d.toLocaleDateString(locOf(),{day:'numeric',month:'long'}); }catch(e){ return ''; } }
@@ -788,7 +791,7 @@ function wire(){
     if(x.disabled) return; const c=x.dataset.cat; let name=x.dataset.name;
     if(c==='завтрак'){ name = x.dataset.kind==='dn' ? ('Ужин · '+name+(x.dataset.time?' · '+x.dataset.time:'')) : ('Завтрак · '+name+' · '+bfTime); }
     x.disabled=true; const ok=await addOrder({ name:name, price:x.dataset.price||'0', emoji:x.dataset.emoji||'', cat:(c||'отель') }); x.disabled=false;
-    if(!ok) return; go('home'); toast(c==='ресторан'?L('tOrdered'):(c==='завтрак'?L('tBfOk'):L('tSent')));
+    if(!ok) return; go('home'); toast(c==='ресторан'?L('tOrdered'):(c==='завтрак'?(x.dataset.kind==='dn'?L('tDnOk'):L('tBfOk')):L('tSent')));
   });
   document.querySelectorAll('[data-bftime]').forEach(x=>x.onclick=()=>{ bfTime=x.dataset.bftime; document.querySelectorAll('[data-bftime]').forEach(y=>y.classList.remove('on')); x.classList.add('on'); });
   const bfno=document.querySelector('[data-bfno]'); if(bfno) bfno.onclick=()=>{ toast(L('tBfNo')); };
@@ -801,7 +804,7 @@ function wire(){
   const sc=document.getElementById('c_scan'); if(sc) sc.onclick=openScanner;
   document.querySelectorAll('[data-msg]').forEach(x=>x.onclick=()=>{ document.querySelectorAll('[data-msg]').forEach(y=>y.classList.remove('on')); x.classList.add('on'); });
   const xs=document.getElementById('x_send'); if(xs) xs.onclick=async()=>{ if(xs.disabled) return; const nm=(document.getElementById('x_name')||{}).value||T.ru.extHead; /* без названия — нейтральный ключ (как «Завтрак · …»): персонал/оповещения/гость переводят при показе */ const phone=(document.getElementById('x_phone')||{}).value||''; if(!phone){ toast(L('tExtPhone')); return; } xs.disabled=true; const ok=await addOrder({name:nm,price:'0',emoji:'🚕',cat:'сторонние',phone:phone}); xs.disabled=false; if(!ok) return; go('home'); toast(L('tExtSent')); };
-  document.querySelectorAll('[data-cancel]').forEach(x=>x.onclick=async()=>{ const id=x.dataset.cancel; x.disabled=true; try{ if(window.DB&&DB.cancelOrder) await DB.cancelOrder(id); toast(L('tCancel')); }catch(e){ console.error('[cancel]',e); } await loadMyOrders(); render(); });
+  document.querySelectorAll('[data-cancel]').forEach(x=>x.onclick=async()=>{ const id=x.dataset.cancel; x.disabled=true; try{ if(window.DB&&DB.cancelOrder) await DB.cancelOrder(id); toast(L('tCancel')); }catch(e){ console.error('[cancel]',e); x.disabled=false; toast(L('tCancErr')); } await loadMyOrders(); render(); });
   const mo=document.getElementById('myorders'); if(mo) mo.onclick=()=>{ ordTab=myOrders().some(isActive)?'active':'hist'; go('orders'); };
   document.querySelectorAll('[data-otab]').forEach(x=>x.onclick=()=>{ ordTab=x.dataset.otab; render(); });
   const ftog=document.getElementById('faqtoggle'); if(ftog) ftog.onclick=()=>{ faqShow=!faqShow; if(!faqShow) openFaq=-1; render(); };

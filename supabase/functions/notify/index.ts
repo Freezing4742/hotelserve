@@ -45,13 +45,26 @@ async function googleAccessToken(sa: { client_email: string; private_key: string
   return j.access_token as string;
 }
 
-// Правило маршрутизации по категории (зеркало staff.html): индекс правила по категории заказа.
-type Rule = { role?: string; roles?: string[]; channel?: string; channels?: string[] };
+/* правило маршрутизации выбирается по СМЫСЛУ (тип заявки ↔ категория заказа), а не по месту в списке:
+   стандартные типы кабинета (ключ и переводы, которые могли сохраниться) и слова в своём названии владельца.
+   Перестановка/удаление правил не меняет получателя других категорий; нет правила для категории — Ресепшн. Зеркало: staff.html ruleFor */
+const RULE_TYPE: Record<string, string> ={'Уборка / бельё / полотенца':'отель','Cleaning / linen / towels':'отель','පිරිසිදු කිරීම / ඇඳ ඇතිරිලි / තුවා':'отель','சுத்தம் / விரிப்பு / துவாய்':'отель',
+  'Еда и напитки в номер':'завтрак','Food & drinks to the room':'завтрак','කාමරයට කෑම බීම':'завтрак','அறைக்கு உணவும் பானங்களும்':'завтрак',
+  'Ресторан — заказы':'ресторан','Restaurant orders':'ресторан','අවන්හල් ඇණවුම්':'ресторан','உணவக ஆர்டர்கள்':'ресторан',
+  'Трансфер / сторонние':'сторонние','Transfer / third-party':'сторонние','ප්‍රවාහන / තෙවන පාර්ශ්ව':'сторонние','போக்குவரத்து / வெளிச் சேவைகள்':'сторонние'};
+const RULE_WORD: Record<string, string> ={'уборк':'отель','полотен':'отель','clean':'отель','towel':'отель','linen':'отель','housekeep':'отель','පිරිසිදු':'отель','சுத்தம்':'отель',
+  'завтрак':'завтрак','ужин':'завтрак','breakfast':'завтрак','dinner':'завтрак','උදේ ආහාර':'завтрак','රාත්‍රී ආහාර':'завтрак','காலை உணவு':'завтрак','இரவு உணவு':'завтрак',
+  'ресторан':'ресторан','restaurant':'ресторан','අවන්හල':'ресторан','உணவக':'ресторан',
+  'сторон':'сторонние','трансфер':'сторонние','third-party':'сторонние','external':'сторонние','transfer':'сторонние','බාහිර':'сторонние','ප්‍රවාහන':'сторонние','வெளிச்':'сторонние','போக்குவரத்து':'сторонние'};
+type Rule = { type?: string; role?: string; roles?: string[]; channel?: string; channels?: string[] };
+function ruleFor(cat: string, rules: Rule[] | undefined): Rule | null {
+  const r = (rules || []).filter((x) => x && typeof x === "object"), t = (x: Rule) => String(x.type || "").trim();
+  const lt: Record<string, string> = {}; Object.keys(RULE_TYPE).forEach((k) => { lt[k.toLowerCase()] = RULE_TYPE[k]; });
+  return r.find((x) => lt[t(x).toLowerCase()] === cat) ||
+    r.find((x) => { const v = t(x).toLowerCase(); return Object.keys(RULE_WORD).some((w) => RULE_WORD[w] === cat && v.indexOf(w) >= 0); }) || null;
+}
 function routedRule(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): Rule | null {
-  const r = (routing && routing.rules) || [];
-  const cat = (p.cat as string) || "отель";
-  const i = cat === "ресторан" ? 2 : cat === "завтрак" ? 1 : cat === "сторонние" ? 4 : 0;
-  return r[i] || null;
+  return ruleFor((p.cat as string) || "отель", routing && routing.rules);
 }
 // Несколько ролей и несколько каналов на правило (старые правила: role/channel).
 function routedRoles(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): string[] {
@@ -66,16 +79,9 @@ function routedChannels(p: Record<string, unknown>, routing: { rules?: Rule[] } 
   if (x.channels && x.channels.length) return x.channels;
   return null; // старое правило — прежнее поведение (все каналы)
 }
-// Куда маршрутизируется заказ (зеркало staff.html routedRole): по категории через routing.rules.
-function routedRole(p: Record<string, unknown>, routing: { rules?: { role?: string }[] } | undefined): string {
-  if (p.role) return String(p.role);
-  const r = (routing && routing.rules) || [];
-  const byIdx = (i: number) => (r[i] && r[i].role) || "Ресепшн";
-  const cat = (p.cat as string) || "отель";
-  if (cat === "ресторан") return byIdx(2);
-  if (cat === "завтрак") return byIdx(1);
-  if (cat === "сторонние") return byIdx(4);
-  return byIdx(0);
+// Куда маршрутизируется заказ (зеркало staff.html routedRole): первая роль правила по смыслу.
+function routedRole(p: Record<string, unknown>, routing: { rules?: Rule[] } | undefined): string {
+  return routedRoles(p, routing)[0];
 }
 
 // Тексты оповещений на языке панели отеля (config.adminLang: ru/en/si/ta). Нет языка или он другой — English.

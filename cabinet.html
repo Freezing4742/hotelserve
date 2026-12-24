@@ -314,7 +314,8 @@ const STD_TR = {
   'Ресторан — заказы':{en:'Restaurant orders',si:'අවන්හල් ඇණවුම්',ta:"உணவக ஆர்டர்கள்"}, 'Поломки / техника':{en:'Repairs / maintenance',si:'අබලන් / නඩත්තු',ta:"பழுதுகள் / பராமரிப்பு"},
   'Трансфер / сторонние':{en:'Transfer / third-party',si:'ප්‍රවාහන / තෙවන පාර්ශ්ව',ta:"போக்குவரத்து / வெளிச் சேவைகள்"}, 'Прочее / вопросы':{en:'Other / questions',si:'වෙනත් / ප්‍රශ්න',ta:"மற்றவை / கேள்விகள்"}
 };
-function RT(x){ const l=S.adminLang||'ru'; const t=STD_TR[x]; return (t&&t[l])||x; }
+const STD_X={ru:{'Room service':'Обслуживание номеров'}}; /* стандартная роль с латинским ключом — по-русски */
+function RT(x){ const l=S.adminLang||gateLang(); const t=STD_TR[x]; return (t&&t[l])||(l==='ru'&&STD_X.ru[x])||x; }
 // обратно: показанный (переведённый) текст → сохранённый ключ; свой текст владельца — как есть
 function typeKey(v){ const k=Object.keys(STD_TR).find(x=>RT(x)===v); return k||v; }
 // раздел услуг: прежний стартовый «Услуги по отелю» — подпись на языке панели; ключ в данных не меняется
@@ -346,7 +347,12 @@ let S = load();
 save();
 function load(){ try { const o=Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(localStorage.getItem(KEY)||'{}')); if(o.aboutVer!==3){ o.about=JSON.parse(JSON.stringify(DEFAULT.about)); o.aboutVer=3; } if(o.staffVer!==3){ o.staff=JSON.parse(JSON.stringify(DEFAULT.staff)); o.admin=JSON.parse(JSON.stringify(DEFAULT.admin)); o.staffVer=3; } if(o.schemaVer!==4) migrate4(o); return o; } catch(e){ return migrate4(JSON.parse(JSON.stringify(DEFAULT))); } }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); pushCloud(); }
-function cloudConfig(){ const c=JSON.parse(JSON.stringify(S)); delete c._owner; delete c._hotelId; delete c._slug; return c; }
+function cloudConfig(){ const c=JSON.parse(JSON.stringify(S)); delete c._owner; delete c._hotelId; delete c._slug; delete c._cloudLang;
+  if(IS_DEMO){ if(S._cloudLang===undefined) delete c.adminLang; else c.adminLang=S._cloudLang; } /* демо: язык посетителя в облако не пишем */ return c; }
+/* демо-отель (?demo=1, общий логин): язык панели у каждого посетителя свой — выбор на этом устройстве → язык браузера → en */
+const DEMO_EMAIL='demo-owner@hotelserve.test', LANG_PICK='hs-admin-lang'; let IS_DEMO=false;
+function pickedLang(){ try{ const v=localStorage.getItem(LANG_PICK); return ['ru','en','si','ta'].includes(v)?v:''; }catch(e){ return ''; } }
+function setAdminLang(code){ S.adminLang=code; try{ localStorage.setItem(LANG_PICK,code); }catch(e){} if(IS_DEMO){ localStorage.setItem(KEY,JSON.stringify(S)); } else save(); }
 function pushCloud(){ if(!window.DB||!S._owner) return; clearTimeout(_pushT); _pushT=setTimeout(async()=>{ try{ const r=await DB.saveHotel({id:S._hotelId,slug:S._slug,name:(S.hotel&&S.hotel.name)||"",config:cloudConfig()}); S._hotelId=r.id; S._slug=r.slug; localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.error("[cloud] save",e); } },800); }
 
 const BASE = {
@@ -500,14 +506,14 @@ let tab = 'hotel', test = false;
 // <title> и <html lang> — на языке панели (и на экране входа)
 function docLang(l){ const t=AL[l]||AL.en; document.documentElement.lang=l; document.title=t.constructor_title+(l==='ru'?' — '+String(t.pcweb||'').replace(/^·\s*/,''):'')+' · HotelService'; } /* ru — прежний заголовок; en/si/ta — «Admin panel» без «ПК/веб» */
 function setTopBar(){
-  docLang(S.adminLang||'ru');
+  docLang(S.adminLang||gateLang()); /* язык не сохранён — как тексты A() (сохранённый/браузер/en), а не ru */
   document.getElementById('hname').textContent = S.hotel.name || A('constructor_title');
   const set=(id,k)=>{ const el=document.getElementById(id); if(el) el.textContent=A(k); };
   set('pcweb','pcweb'); set('btnClient','btn_client'); set('btnStaff','btn_staff'); set('testBtn','btn_test');
   const _sl=S._slug?('?hotel='+encodeURIComponent(S._slug)):'';
   const _bc=document.getElementById('btnClient'); if(_bc) _bc.href='./client.html'+_sl;
   const _bs=document.getElementById('btnStaff'); if(_bs) _bs.href='./staff.html'+_sl;
-  const al=S.adminLang||'ru';
+  const al=S.adminLang||gateLang();
   [['alRu','ru'],['alEn','en'],['alSi','si'],['alTa','ta']].forEach(([id,code])=>{ const b=document.getElementById(id); if(b) b.classList.toggle('on', al===code); });
 }
 function render(){
@@ -693,7 +699,9 @@ function copyText(t, ok){ const fb=()=>{ try{ const ta=document.createElement('t
 // --- страны (полный список, названия на языке панели) ---
 const COUNTRY_CC="AD AE AF AG AI AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(' ');
 function countryFlag(c){ return String(c||'').toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt())); }
-function countryOptions(sel){ const loc=S.adminLang||'ru'; let rn=null; try{ rn=new Intl.DisplayNames([loc],{type:'region'}); }catch(e){} return `<option value="">${A('cl_country_ph')}</option>`+COUNTRY_CC.map(c=>({c,n:(rn&&rn.of(c))||c})).sort((a,b)=>a.n.localeCompare(b.n,loc)).map(o=>`<option value="${o.c}"${o.c===sel?' selected':''}>${esc(o.n)}</option>`).join(''); }
+/* названия стран: если в движке нет данных языка панели (часто si/ta) — en-GB, а не язык системы */
+function regionLoc(l){ const c=l==='si'?['si-LK']:l==='ta'?['ta-LK','ta']:[l]; try{ for(const x of c){ if(Intl.DisplayNames.supportedLocalesOf([x]).length) return x; } }catch(e){} return 'en-GB'; }
+function countryOptions(sel){ const loc=regionLoc(S.adminLang||gateLang()); let rn=null; try{ rn=new Intl.DisplayNames([loc],{type:'region'}); }catch(e){} return `<option value="">${A('cl_country_ph')}</option>`+COUNTRY_CC.map(c=>({c,n:(rn&&rn.of(c))||c})).sort((a,b)=>a.n.localeCompare(b.n,loc)).map(o=>`<option value="${o.c}"${o.c===sel?' selected':''}>${esc(o.n)}</option>`).join(''); }
 
 function tabHotel(){
   const h = S.hotel;
@@ -1190,13 +1198,13 @@ document.getElementById('testBtn').onclick = async function(){
   document.body.appendChild(ov); document.getElementById('testclose').onclick=()=>ov.remove();
 };
 // Переключатель языка интерфейса админки (верхний бар)
-[['alRu','ru'],['alEn','en'],['alSi','si'],['alTa','ta']].forEach(([id,code])=>{ const b=document.getElementById(id); if(b) b.onclick=()=>{ S.adminLang=code; save(); render(); }; });
+[['alRu','ru'],['alEn','en'],['alSi','si'],['alTa','ta']].forEach(([id,code])=>{ const b=document.getElementById(id); if(b) b.onclick=()=>{ setAdminLang(code); render(); }; });
 function mkSlug(name){ let s=(name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40); return s||'hotel'; }
 async function afterOwner(owner){
-  S._owner=owner.id;
+  S._owner=owner.id; IS_DEMO=String((owner&&owner.email)||'').toLowerCase()===DEMO_EMAIL;
   try{
     const h=await DB.myHotel();
-    if(h){ S=Object.assign(load(), h.config||{}); if((h.config||{}).schemaVer!==4) migrate4(S); if(S.aboutVer!==3){ S.about=JSON.parse(JSON.stringify(DEFAULT.about)); S.aboutVer=3; setTimeout(()=>{ try{ save(); }catch(e){} },0); } S._owner=owner.id; S._hotelId=h.id; S._slug=h.slug; }
+    if(h){ S=Object.assign(load(), h.config||{}); if(IS_DEMO){ S._cloudLang=(h.config||{}).adminLang; S.adminLang=pickedLang()||browserLang(); } if((h.config||{}).schemaVer!==4) migrate4(S); if(S.aboutVer!==3){ S.about=JSON.parse(JSON.stringify(DEFAULT.about)); S.aboutVer=3; setTimeout(()=>{ try{ save(); }catch(e){} },0); } S._owner=owner.id; S._hotelId=h.id; S._slug=h.slug; }
     else {
       if(!S.adminLang) S.adminLang=gateLang(); /* новый отель: язык панели = язык экрана входа/регистрации */
       const want=(localStorage.getItem('hs_want_slug')||'').trim();
@@ -1217,7 +1225,8 @@ function cloudErr(e){ const m=String((e&&e.message)||e||''), c=String((e&&e.code
   if(/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(m)) return A('err_backend')+' — '+A('err_net');
   return A('err_gen'); }
 // Язык экрана входа: выбранный ранее, иначе язык браузера (ru/en/si/ta), иначе English
-function gateLang(){ const ok=['ru','en','si','ta']; if(ok.includes(S.adminLang)) return S.adminLang; const ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+function gateLang(){ const ok=['ru','en','si','ta']; if(ok.includes(S.adminLang)) return S.adminLang; return browserLang(); }
+function browserLang(){ const ok=['ru','en','si','ta']; const ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
   for(const x of ls){ const p=String(x||'').toLowerCase().split(/[-_]/)[0]; if(ok.includes(p)) return p; } return 'en'; }
 // Ошибки Supabase Auth → текст экрана входа (T); неизвестные — общий текст
 function authErr(ex,T){ const c=String((ex&&ex.code)||''), m=String((ex&&ex.message)||ex||'');
@@ -1251,7 +1260,7 @@ function showGate(){
       +'<div id="g_err" style="color:#C62828;font-size:13px;min-height:17px;margin:7px 2px 0"></div>'
       +'<button id="g_btn" class="add" style="width:100%;margin-top:4px">'+(mode==='login'?T.login:T.reg)+'</button>'
       +'<div style="text-align:center;margin-top:12px;font-size:13px"><a href="#" id="g_sw" style="color:#0A5E3C;font-weight:700;text-decoration:none">'+(mode==='login'?T.toreg:T.tologin)+'</a></div></div>';
-    ['ru','en','si','ta'].forEach(c=>{ const b=g.querySelector('#g_'+c); if(b) b.onclick=()=>{ S.adminLang=c; localStorage.setItem(KEY,JSON.stringify(S)); paint(); }; });
+    ['ru','en','si','ta'].forEach(c=>{ const b=g.querySelector('#g_'+c); if(b) b.onclick=()=>{ S.adminLang=c; localStorage.setItem(KEY,JSON.stringify(S)); try{ localStorage.setItem(LANG_PICK,c); }catch(e){} paint(); }; });
     g.querySelector('#g_sw').onclick=e=>{ e.preventDefault(); mode=(mode==='login'?'reg':'login'); paint(); };
     const seterr=m=>{ const el=g.querySelector('#g_err'); if(el) el.textContent=m; };
     const go=async()=>{
