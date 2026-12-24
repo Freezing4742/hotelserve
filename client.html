@@ -6,7 +6,23 @@
 <title>HotelService</title>
 <script>/* язык документа — сразу, до отрисовки: иначе Chrome видит lang=ru и предлагает «перевести с русского» */
 (function(){ try{ var A=['si','ta','es','fr','ru','en','de','ar','zh','ja'], c=JSON.parse(localStorage.getItem('hotelclient-v1')||'{}'), l=c.lang||(navigator.language||'en').slice(0,2).toLowerCase(); document.documentElement.lang=A.indexOf(l)>=0?l:'en'; }catch(e){ document.documentElement.lang='en'; } })();</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap">
+<!-- скорость первого экрана: соединения заранее; supabase-js — асинхронно (db.js создаёт DB по его загрузке, см. window.DBReady); шрифты не блокируют отрисовку -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://grqzrzhqhddcspkrsivt.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script async id="supabase-js" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>/* название отеля (get_hotel_head) — запрос прямо из <head>, параллельно загрузке страницы и supabase-js; loadHead() берёт его ответ */
+(function(){ try{ var m=location.search.match(/[?&]hotel=([a-z0-9-]+)/i), sl=m?m[1].toLowerCase():null;
+  if(!sl){ try{ sl=JSON.parse(localStorage.getItem('hotelclient-v1')||'{}').slug||null; }catch(e){} }
+  if(!sl||typeof SUPABASE_URL==='undefined'||!window.fetch) return;
+  var p=fetch(SUPABASE_URL+'/rest/v1/rpc/get_hotel_head',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_slug:sl})})
+    .then(function(r){ if(!r.ok) throw new Error('get_hotel_head '+r.status); return r.json(); });
+  p.catch(function(){}); window.__HEADP={slug:String(sl).toLowerCase(),p:p};
+}catch(e){} })();</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#16A05C">
 <style>
@@ -142,25 +158,24 @@ bdi.num{unicode-bidi:isolate;white-space:nowrap}
 <div class="ph" id="ph"></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
-<script src="firebase-config.js"></script>
 <script src="db.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<!-- Firebase (push) грузит DB.initPush по требованию; jsQR — при открытии сканера (loadJsQR) -->
 <script>
 (function(){ try{ const k='hotelclient-v1', c=JSON.parse(localStorage.getItem(k)||'{}'), m=location.search.match(/[?&]hotel=([a-z0-9-]+)/i);
   if(m){ const sl=m[1].toLowerCase(); if(c.slug!==sl){ c.slug=sl; localStorage.setItem(k,JSON.stringify(c)); } }
   else if(c.slug){ history.replaceState(null,'',location.pathname+'?hotel='+encodeURIComponent(c.slug)+(location.search?'&'+location.search.slice(1):'')+location.hash); } }catch(e){} })();
+function urlSlug(){ const m=location.search.match(/[?&]hotel=([a-z0-9-]+)/i); return m?m[1].toLowerCase():null; } /* = DB.slugFromUrl, доступно до загрузки supabase-js */
 const CFG='hotelpub-v1', /* отдельно от кабинета (hotelcfg-v1), чтобы публичный конфиг не перетирал конфиг владельца */ CLI='hotelclient-v1', ORD='hotelorders-v1';
 let ROOM=(function(){ try{ return (JSON.parse(localStorage.getItem(CLI)||'{}').room)||'201'; }catch(e){ return '201'; } })();
 let _pubcfg=null, HEAD={}, CFG_READY=false;
-function cfg(){ if(_pubcfg) return _pubcfg; try{ const c=JSON.parse(localStorage.getItem(CFG)||'{}'), slug=window.DB&&DB.slugFromUrl&&DB.slugFromUrl(); return (c&&c._slug&&slug&&c._slug!==slug)?{}:c; }catch(e){ return {}; } }
-async function loadCfg(){ try{ const slug=window.DB&&DB.slugFromUrl(); if(slug){ const h=await DB.getHotelPublic(slug); if(h&&h.config){ _pubcfg=Object.assign({}, h.config); _pubcfg._hotelId=h.id; _pubcfg._slug=slug; try{ localStorage.setItem(CFG, JSON.stringify(_pubcfg)); }catch(e){} } } }catch(e){ console.error('[cfg]',e); } CFG_READY=true; }
+function cfg(){ if(_pubcfg) return _pubcfg; try{ const c=JSON.parse(localStorage.getItem(CFG)||'{}'), slug=urlSlug(); return (c&&c._slug&&slug&&c._slug!==slug)?{}:c; }catch(e){ return {}; } }
+async function loadCfg(){ try{ const slug=urlSlug(); if(slug&&window.DB){ const h=await DB.getHotelPublic(slug); if(h&&h.config){ _pubcfg=Object.assign({}, h.config); _pubcfg._hotelId=h.id; _pubcfg._slug=slug; try{ localStorage.setItem(CFG, JSON.stringify(_pubcfg)); }catch(e){} } } }catch(e){ console.error('[cfg]',e); } CFG_READY=true; }
 /* название отеля — сразу: из снимка прошлого открытия (тот же отель) или лёгкой RPC get_hotel_head, не дожидаясь полного конфига */
-function cachedCfgOk(){ try{ const c=JSON.parse(localStorage.getItem(CFG)||'{}'), slug=window.DB&&DB.slugFromUrl(); return !!(c&&c.hotel&&String(c.hotel.name||'').trim()&&(!c._slug||!slug||c._slug===slug)); }catch(e){ return false; } }
-async function loadHead(){ try{ const slug=window.DB&&DB.slugFromUrl(); if(!slug||!DB.getHotelHead) return; const h=await DB.getHotelHead(slug); if(h&&!_pubcfg){ HEAD=h; render(); } }catch(e){ /* нет функции на сервере — ждём полный конфиг */ } }
+function cachedCfgOk(){ try{ const c=JSON.parse(localStorage.getItem(CFG)||'{}'), slug=urlSlug(); return !!(c&&c.hotel&&String(c.hotel.name||'').trim()&&(!c._slug||!slug||c._slug===slug)); }catch(e){ return false; } }
+async function loadHead(){ try{ const slug=urlSlug(); if(!slug) return; let h; const E=window.__HEADP;
+  if(E&&E.slug===slug){ try{ h=await E.p; }catch(e){ h=undefined; } } /* ранний запрос из <head> */
+  if(h===undefined){ if(window.DBReady) await window.DBReady; if(!window.DB||!DB.getHotelHead) return; h=await DB.getHotelHead(slug); }
+  if(h&&!_pubcfg){ HEAD=h; render(); } }catch(e){ /* нет функции на сервере — ждём полный конфиг */ } }
 function cstate(){ try{ return JSON.parse(localStorage.getItem(CLI)||'{}'); }catch(e){ return {}; } }
 function csave(c){ localStorage.setItem(CLI, JSON.stringify(c)); }
 function orders(){ try{ return JSON.parse(localStorage.getItem(ORD)||'[]'); }catch(e){ return []; } }
@@ -796,9 +811,9 @@ function notifyDone(){
   if(fresh.length){ toast(L('tDone')+orderName(fresh[0])); c.seenDone=seen.concat(fresh.map(o=>o.id)); csave(c); }
 }
 // Заказ: с сервером — считается отправленным только после ответа сервера; ошибка — тост гостю на его языке, заказ не сохраняется (можно повторить)
-async function addOrder(o){ const rec=Object.assign({id:Date.now()+Math.floor(Math.random()*1000),room:ROOM,cat:'отель',status:'new',offer:'',ts:Date.now()},o); let slug=null, tk=null; try{ slug=window.DB&&DB.slugFromUrl(); tk=cstate().gtoken; }catch(e){}
+async function addOrder(o){ const rec=Object.assign({id:Date.now()+Math.floor(Math.random()*1000),room:ROOM,cat:'отель',status:'new',offer:'',ts:Date.now()},o); let slug=null, tk=null; try{ slug=urlSlug(); tk=cstate().gtoken; }catch(e){} if(slug&&tk&&window.DBReady) await window.DBReady;
   const keep=()=>{ const a=orders(); a.push(rec); osave(a); };
-  if(!(slug&&tk&&DB.placeOrderGuest)){ keep(); return true; } // без сервера (демо) — как раньше, локально
+  if(!(slug&&tk&&window.DB&&DB.placeOrderGuest)){ keep(); return true; } // без сервера (демо) — как раньше, локально
   try{ rec.srvId=await DB.placeOrderGuest(tk, rec); keep(); setTimeout(loadMyOrders,300); return true; }
   catch(e){ console.error('[order]',e); toast(L('tOrdErr')); return false; } }
 function wire(){
@@ -861,7 +876,8 @@ function LS(k){ const d=SCANT[curLang()]||SCANT.en; return (d&&d[k]!==undefined)
 function setRoom(r){ ROOM=String(r); const c=cstate(); c.room=ROOM; csave(c); }
 // Вход гостя проверяет сервер (логин+пароль из «Клиентов»); номер и токен сессии запоминаются
 async function guestSignIn(login,pwd){
-  const slug=window.DB&&DB.slugFromUrl(); if(!slug||!login) return false;
+  const slug=urlSlug(); if(!slug||!login) return false;
+  if(window.DBReady) await window.DBReady; if(!window.DB) return false;
   try{ const r=await DB.guestLogin(slug,login,pwd); if(!r||!r.token) return false; const c=cstate(); c.gtoken=r.token; c.gname=String(r.name||'').trim(); csave(c); setRoom(r.room||''); SRV_ORD=null; loadMyOrders(); return true; }
   catch(e){ console.warn('[guest login]',e&&e.message); return false; }
 }
@@ -873,11 +889,13 @@ async function applyQR(payload, boot){
   if(!ok){ const c=cstate(); delete c.gtoken; delete c.gname; csave(c); if(view!=='intro'&&view!=='howto') view='login'; render(); toast(L('badLogin')); return; }
   if(view!=='intro'&&view!=='howto') view='home'; render(); if(!boot) toast(LS('ok')+ROOM);
 }
+const JSQR_URL='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+function loadJsQR(){ return window.jsQR?Promise.resolve():HS_loadScript(JSQR_URL); }
 function openScanner(){
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ toast(LS('nocam')); return; }
   const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px';
   ov.innerHTML='<video playsinline muted style="width:100%;max-width:460px;max-height:68vh;object-fit:cover;border-radius:14px"></video><div style="color:#fff;font-weight:700;text-align:center;padding:0 22px;font-family:inherit">'+LS('aim')+'</div><button style="border:0;border-radius:12px;padding:12px 24px;font-weight:800;font-family:inherit;cursor:pointer;background:#fff;color:#17301C">'+LS('close')+'</button>';
-  document.body.appendChild(ov);
+  document.body.appendChild(ov); loadJsQR().catch(e=>console.warn('[jsQR]',e)); /* кадры распознаются, как только библиотека загрузится */
   const video=ov.querySelector('video'), btn=ov.querySelector('button');
   const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
   let stream=null, raf=0, done=false;
@@ -895,7 +913,7 @@ function openScanner(){
 // На время активной разработки кэш отключён: снимаем старый service worker и чистим кэши, чтобы правки были видны сразу.
 if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); }
 if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>{ if(!/^hotel-photos/.test(k)) caches.delete(k); })).catch(()=>{}); } /* кэш фото (sw.js, имена неизменны) — не трогаем */
-(async()=>{ if(cachedCfgOk()||!(window.DB&&DB.slugFromUrl())) CFG_READY=true; render(); loadHead(); await loadCfg(); render(); loadMyOrders(); setInterval(loadMyOrders,8000); try{ const slug=window.DB&&DB.slugFromUrl(); if(slug) DB.initPush(slug,'guest'); }catch(e){} })();
+(async()=>{ if(cachedCfgOk()||!urlSlug()) CFG_READY=true; render(); loadHead(); if(window.DBReady) await window.DBReady; await loadCfg(); render(); loadMyOrders(); setInterval(loadMyOrders,8000); try{ const slug=urlSlug(); if(slug) DB.initPush(slug,'guest'); }catch(e){} })();
 </script>
 </body>
 </html>

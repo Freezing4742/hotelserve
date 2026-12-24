@@ -70,9 +70,7 @@ body{margin:0;font-family:Manrope,'Noto Sans Sinhala','Noto Sans Tamil',system-u
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
-<script src="firebase-config.js"></script>
+<!-- Firebase (push) подгружает DB.initPush по требованию -->
 <script src="db.js"></script>
 <script>
 const CFG='hotelpub-v1', /* отдельно от кабинета (hotelcfg-v1) */ ORD='hotelorders-v1', STF='hotelstaff-v1';

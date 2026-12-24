@@ -169,22 +169,58 @@
   global.HS_REGION = region; global.HS_CC_SI = CC_SI;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+// ——— Загрузка внешнего скрипта по требованию (jsQR, Firebase): один раз на адрес, промис ———
+(function (global) {
+  if (typeof document === 'undefined') return;
+  const P = {};
+  global.HS_loadScript = function (src) {
+    if (!P[src]) P[src] = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = src;
+      s.onload = () => res(); s.onerror = () => { delete P[src]; rej(new Error('[load] ' + src)); };
+      (document.head || document.documentElement).appendChild(s);
+    });
+    return P[src];
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* global supabase, SUPABASE_URL, SUPABASE_KEY, firebase, firebaseConfig, VAPID_KEY */
+// DB появляется, когда загружен supabase-js. Страница может подключать его синхронно до db.js (DB сразу)
+// или асинхронно: <script async id="supabase-js" src="…supabase-js@2"> — тогда DB создаётся по его onload.
+// window.DBReady — промис: DB (или null, если supabase-js/конфиг не загрузились).
 (function (global) {
   'use strict';
+  let readyRes; global.DBReady = new Promise(r => { readyRes = r; });
+  const hasSb = () => !!(global.supabase && global.supabase.createClient);
+  if (hasSb()) boot();
+  else {
+    const tag = global.document && global.document.getElementById('supabase-js');
+    if (tag) {
+      tag.addEventListener('load', boot);
+      tag.addEventListener('error', () => { console.error('[db] supabase-js не загрузился'); readyRes(null); });
+    } else boot(); // нет ни библиотеки, ни тега — boot() сообщит об ошибке
+  }
 
-  if (!global.supabase || !global.supabase.createClient) {
+  function boot() {
+  if (!hasSb()) {
     console.error('[db] supabase-js не загружен — подключите CDN до db.js');
-    return;
+    readyRes(null); return;
   }
   if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') {
     console.error('[db] нет supabase-config.js (SUPABASE_URL / SUPABASE_KEY)');
-    return;
+    readyRes(null); return;
   }
 
   const sb = global.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true }
   });
+
+  // Firebase для push — по требованию (не на старте страницы); уже подключённое не грузится повторно
+  const FB = 'https://www.gstatic.com/firebasejs/10.12.0/';
+  async function loadFirebase() {
+    if (typeof firebase === 'undefined') await global.HS_loadScript(FB + 'firebase-app-compat.js');
+    if (!firebase.messaging) await global.HS_loadScript(FB + 'firebase-messaging-compat.js');
+    if (typeof firebaseConfig === 'undefined') await global.HS_loadScript('firebase-config.js');
+  }
 
   const PHOTO_BUCKET = 'hotel-photos';
   // содержимое blob → ArrayBuffer (FileReader — для старых браузеров без Blob.arrayBuffer)
@@ -360,14 +396,15 @@
       if (error) throw error;
     },
     // Инициализация web-push (FCM). Мягкая деградация: нет поддержки/отказ → false, приложение работает дальше.
-    // Требует в HTML подключённых firebase-app/messaging (compat) и firebase-config.js (firebaseConfig, VAPID_KEY).
+    // Firebase (app+messaging compat и firebase-config.js) грузится здесь, лениво — только когда разрешение на уведомления дано.
     async initPush(slug, role) {
       try {
         if (!slug) return false;
-        if (typeof firebase === 'undefined' || !firebase.messaging) return false;
         if (!('serviceWorker' in navigator) || !('Notification' in window)) return false;
         const perm = await Notification.requestPermission();
         if (perm !== 'granted') return false;
+        await loadFirebase();
+        if (typeof firebase === 'undefined' || !firebase.messaging) return false;
         const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const token = await firebase.messaging().getToken({
@@ -393,4 +430,6 @@
   };
 
   global.DB = DB;
+  readyRes(DB);
+  } // boot
 })(window);
