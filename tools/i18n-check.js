@@ -94,6 +94,21 @@ check('index.html T (лендинг)', ev('{' + between(read('index.html'), 'con
 check('notify NT (пуш/Telegram)', ev('{' + between(read('supabase/functions/notify/index.ts'), 'const NT: Record<string, NTx> = {', '\n};\n') + '}'), 'ru', PANEL);
 check('tg-webhook TG_TEXT (бот)', ev('{' + between(read('supabase/functions/tg-webhook/index.ts'), '}> = {', '\n};\n') + '}'), 'ru', PANEL);
 
+// ---- названия стартового/демо-набора: notify SEED_N — копия названий HS_SEED (db.js), держать в согласии ----
+{
+  const nt = read('supabase/functions/notify/index.ts');
+  const N = ev('{' + between(nt, 'const SEED_N: Record<string, Record<string, string>> = {', '\n};\n') + '}');
+  const g = { window: {} }; new Function('window', 'globalThis', 'console', read('db.js') + '\n;')(g.window, g.window, { log() {}, warn() {}, error() {} });
+  const S = g.window.HS_SEED || {};
+  // названия = ключи HS_SEED, стоящие значением name: в стартовом наборе кабинета или в демо-наборе гостя
+  const src = read('cabinet.html') + read('client.html');
+  const names = Object.keys(S).filter(k => new RegExp('name:\\s*[\'"]' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\'"]').test(src));
+  const p = [];
+  names.filter(k => !N[k]).forEach(k => p.push('нет в notify SEED_N: ' + k));
+  Object.keys(N).forEach(k => { if (!S[k]) p.push('в SEED_N, но нет в HS_SEED: ' + k); else if (JSON.stringify(N[k]) !== JSON.stringify(S[k])) p.push('переводы расходятся с HS_SEED: ' + k); });
+  bad += p.length;
+  report.push(`${p.length ? '✗' : '✓'} notify SEED_N = названия HS_SEED (db.js): ${Object.keys(N).length} из ${names.length}` + (p.length ? '\n    ' + p.slice(0, 10).join('\n    ') : ''));
+}
 // ---- кириллица в коде вне словарей ----
 // Строковые литералы JS с кириллицей допустимы только: в ru-словарях (ru:{…}, ru:'…', AL.ru), в комментариях,
 // как ключи данных (сохранённые значения по-русски: категории, роли, TIMES, стартовые тексты — они же ключи словарей
